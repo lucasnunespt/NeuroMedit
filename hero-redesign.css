@@ -142,6 +142,7 @@ body.settings-muted-motion .hero-aura-breathe {
   transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 }
 
+
 .hero-redesign .hero-textlink:hover {
   background: color-mix(in srgb, var(--text, #1a1712) 7%, transparent);
   border-color: color-mix(in srgb, var(--text, #1a1712) 44%, transparent);
@@ -256,4 +257,51 @@ body.settings-muted-motion .hero-aura-breathe {
   .hero-redesign .hero-sensory-hint {
     margin-top: 1.6rem;
   }
+}
+
+/* =========================
+   HOME — tudo alinhado ao centro
+   Iniciar sessão, Explorar a biblioteca e Entrar na comunidade
+   empilhados com a mesma largura; partilhar fica por baixo, ao centro.
+========================= */
+.home-page .hero-redesign .hero-content {
+  transform: none;
+}
+
+.home-page .hero-redesign h1.home-tagline {
+  text-align: center;
+}
+
+.home-page .hero-redesign .hero-actions {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 26rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.home-page .hero-redesign .hero-actions .button,
+.home-page .hero-redesign .hero-actions .hero-textlink {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-height);
+  padding-top: 0;
+  padding-bottom: 0;
+  justify-content: center;
+  text-align: center;
+}
+
+.home-page .hero-redesign .hero-actions .share-button--page {
+  align-self: center;
+}
+
+.home-page .hero-redesign .hero-sensory-hint {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
 }

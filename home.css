@@ -801,8 +801,9 @@ a.featured-card:focus-visible {
 ========================= */
 .home-breath {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   align-items: center;
+  text-align: center;
   height: clamp(4.5rem, 12vh, 6.5rem);
   margin: clamp(1rem, 4vh, 2.5rem) 0;
 }
@@ -815,7 +816,7 @@ a.featured-card:focus-visible {
   letter-spacing: 0.02em;
   line-height: 1;
   opacity: 0;
-  transform-origin: left center;
+  transform-origin: center center;
   animation: 8s ease-out infinite both;
 }
 
@@ -837,7 +838,7 @@ a.featured-card:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-breath { display: flex; gap: 0.3em; height: auto; }
+  .home-breath { display: flex; justify-content: center; gap: 0.3em; height: auto; }
   .home-breath-word { animation: none; opacity: 0.9; font-size: clamp(1.5rem, 5vw, 2rem); }
   .home-breath-in::after { content: " · "; }
 }
@@ -881,6 +882,7 @@ a.featured-card:focus-visible {
    as palavras terminavam invisíveis. Mostra a versão estática. */
 body.settings-muted-motion .home-breath {
   display: flex;
+  justify-content: center;
   gap: 0.3em;
   height: auto;
 }

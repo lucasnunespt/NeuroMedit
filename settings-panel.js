@@ -26,7 +26,10 @@
     silenceEnd: "07:00",
     hideMetrics: false,
     handedness: "right",
-    altDesign: false,
+    // O ser de luz é o design oficial ao meditar. altDesign é derivado:
+    // fica ligado a não ser que a pessoa escolha a versão com orbe.
+    altDesign: true,
+    orbDesign: false,
     captions: false,
   };
 
@@ -105,10 +108,10 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <p class="setting-label" data-i18n="set_alt">Versão alternativa do design</p>
-          <p class="setting-hint" data-i18n="set_alt_hint">Experimental. Ao começar uma meditação, tudo se dissolve numa pessoa feita de luz.</p>
+          <p class="setting-label" data-i18n="set_alt">Versão com orbe</p>
+          <p class="setting-hint" data-i18n="set_alt_hint">Menos movimento: um orbe que respira no centro, no lugar do ser de luz.</p>
         </div>
-        <input type="checkbox" class="setting-toggle" data-setting-key="altDesign" id="toggle-alt-design" aria-label="Versão alternativa do design" data-i18n="set_alt" data-i18n-attr="aria-label">
+        <input type="checkbox" class="setting-toggle" data-setting-key="orbDesign" id="toggle-orb-design" aria-label="Versão com orbe" data-i18n="set_alt" data-i18n-attr="aria-label">
       </div>
     </section>
 
@@ -523,6 +526,9 @@
       normalized.handedness = "right";
     }
 
+    normalized.orbDesign = Boolean(normalized.orbDesign);
+    normalized.altDesign = !normalized.orbDesign;
+
     return normalized;
   }
 
@@ -556,6 +562,7 @@
             hideMetrics: state.hideMetrics,
             handedness: state.handedness,
             altDesign: Boolean(state.altDesign),
+            orbDesign: Boolean(state.orbDesign),
             captions: Boolean(state.captions)
           }
         }, { merge: true });
@@ -771,7 +778,7 @@
       const value = control.matches('input[type="checkbox"]') ? control.checked : control.value;
       const wasAltDesign = Boolean(state.altDesign);
       setSettings({ [key]: value });
-      if (key === "altDesign" && value === true && !wasAltDesign) welcomeAltDesign();
+      if (key === "orbDesign" && value === false && !wasAltDesign) welcomeAltDesign();
     });
 
     panel.querySelectorAll(".setting-select-group").forEach((group) => {
@@ -981,7 +988,7 @@
     },
     enableAltDesign: () => {
       const was = Boolean(state.altDesign);
-      setSettings({ altDesign: true });
+      setSettings({ orbDesign: false });
       if (!was) welcomeAltDesign();
     },
   };

@@ -5,6 +5,7 @@
  * Guarda sozinho, 700 ms depois da última mudança, como os outros Ajustes.
  */
 import { lerPerfil, guardarPerfil } from "./perfil-dados.js";
+import { montarEditorAulas } from "./aulas.js";
 import { lerAjustes } from "./reservas-dados.js";
 import { proPainel } from "./conta-pro.js";
 import { AREAS, aplicarTermos } from "./termos.js";
@@ -361,5 +362,10 @@ export function iniciarPerfil(raiz, user) {
     pintarMoradas();
     pintarPendentes();
     pintarPerguntas();
+    // Aulas de grupo (ClassCard, 3 dez 2026): guardam já, como os depoimentos.
+    montarEditorAulas(raiz.querySelector("[data-pf-aulas]"), {
+      ler: () => perfil?.aulas || [],
+      guardar: async (lista) => { perfil.aulas = lista; await guardarPerfil(perfil, pro); }
+    });
   })();
 }

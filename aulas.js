@@ -1,0 +1,393 @@
+/**
+ * aulas.js — aulas de grupo de um profissional (ClassCard do design system, decidido a 3 dez 2026).
+ *
+ * Caso de origem: a Micaela dá aulas de yoga em estúdios. As aulas são pagas aos estúdios, mas ela quer mostrá-las
+ * no NeuroMedit com um link direto para marcar. O Lucas preenche tudo por ela; ela só aprova.
+ *
+ * Dados: perfil.aulas = [{ id, titulo, dia (0 = domingo … 6 = sábado), inicio "HH:MM", fim "HH:MM", lugar, bairro,
+ *   nivel, idiomas, preco, reserva: { tipo: "estudio" | "mensagem", link }, pausa, volta "AAAA-MM-DD",
+ *   revisto "AAAA-MM-DD" }].
+ * Vive no próprio perfil (/pros/{id}.perfil, /settings/perfil ou o perfil de um convite): lê-se e escreve-se com ele.
+ *
+ * Regras do ClassCard: sem vagas nem contagens; o botão diz sempre para onde leva; "Por confirmar" quando o horário
+ * não é revisto há mais de 30 dias; "Em pausa" sem botão de marcar; um perfil com todas as aulas.
+ * Revisto a 3 dez 2026 pelos artigos da NN/g: lista numa coluna agrupada por dia, links na mesma aba, botão sempre
+ * secundário (um só primário por ecrã), "Por confirmar" em tom destaque, "Como chegar", erros junto ao campo.
+ */
+
+export const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0]; // segunda a domingo
+export const NIVEIS = ["Todos os níveis", "Iniciantes", "Intermédio", "Avançado"];
+export const RESERVAS = {
+  estudio: "No site do estúdio",
+  mensagem: "Por mensagem (WhatsApp)"
+};
+// "No NeuroMedit" fica para quando houver marcação de aulas de grupo: reservar.html marca sessões individuais.
+const DIAS_POR_CONFIRMAR = 30;
+
+const hojeISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Só links https: nada de javascript: nem outros esquemas. */
+function linkSeguro(link) {
+  const t = String(link || "").trim();
+  return /^https:\/\/[^\s]+$/i.test(t) ? t : "";
+}
+/** Um número de telefone vira link do WhatsApp; um link https fica como está. */
+function linkMensagem(valor) {
+  const t = String(valor || "").trim();
+  if (linkSeguro(t)) return t;
+  const num = t.replace(/[^\d]/g, "");
+  return num.length >= 9 ? `https://wa.me/${num.length === 9 ? "351" + num : num}` : "";
+}
+
+export function normalizar(a = {}) {
+  const tipo = RESERVAS[a.reserva?.tipo] ? a.reserva.tipo : "estudio";
+  return {
+    id: a.id || Math.random().toString(36).slice(2, 10),
+    titulo: String(a.titulo || "").slice(0, 60),
+    dia: Number.isInteger(+a.dia) && +a.dia >= 0 && +a.dia <= 6 ? +a.dia : 1,
+    inicio: HORA.test(a.inicio) ? a.inicio : "",
+    fim: HORA.test(a.fim) ? a.fim : "",
+    lugar: String(a.lugar || "").slice(0, 60),
+    bairro: String(a.bairro || "").slice(0, 40),
+    nivel: NIVEIS.includes(a.nivel) ? a.nivel : "",
+    idiomas: String(a.idiomas || "").slice(0, 20),
+    preco: String(a.preco || "").slice(0, 30),
+    reserva: { tipo, link: String(a.reserva?.link || "").trim().slice(0, 300) },
+    pausa: !!a.pausa,
+    volta: /^\d{4}-\d{2}-\d{2}$/.test(a.volta || "") ? a.volta : "",
+    revisto: /^\d{4}-\d{2}-\d{2}$/.test(a.revisto || "") ? a.revisto : hojeISO()
+  };
+}
+
+/** Segunda a domingo; dentro do dia, por hora. */
+export function ordenar(lista = []) {
+  return [...lista].sort((x, y) => ORDEM_DIAS.indexOf(x.dia) - ORDEM_DIAS.indexOf(y.dia) || String(x.inicio).localeCompare(String(y.inicio)));
+}
+
+export function porConfirmar(a, hoje = new Date()) {
+  const r = Date.parse(a.revisto || "");
+  return !r || (hoje - r) / 864e5 > DIAS_POR_CONFIRMAR;
+}
+export function emPausa(a, hoje = new Date()) {
+  if (!a.pausa) return false;
+  return !a.volta || Date.parse(a.volta + "T23:59:59") >= hoje.getTime();
+}
+
+/** A próxima vez que a aula acontece (ou a data de regresso, se estiver em pausa). */
+export function proximaData(a, hoje = new Date()) {
+  const [h, m] = (a.inicio || "00:00").split(":").map(Number);
+  const base = a.pausa && a.volta ? new Date(a.volta + "T00:00:00") : new Date(hoje);
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m);
+  while (d.getDay() !== a.dia || d < hoje) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+/** Para onde leva o botão, e o que diz. */
+export function reservaDe(a) {
+  const t = a.reserva?.tipo;
+  if (t === "mensagem") {
+    const href = linkMensagem(a.reserva?.link);
+    return href ? { href, texto: "Marcar por mensagem", externo: true, nota: "" } : null;
+  }
+  const href = linkSeguro(a.reserva?.link);
+  return href ? { href, texto: `Marcar no ${a.lugar || "estúdio"}`, externo: true, nota: "Abre o site do estúdio. A marcação e o pagamento são feitos lá." } : null;
+}
+
+// ---------- Adicionar ao calendário (sem servidor)
+const p2 = (n) => String(n).padStart(2, "0");
+const carimbo = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
+function intervalo(a) {
+  const ini = proximaData(a);
+  const [h, m] = (a.fim || a.inicio || "00:00").split(":").map(Number);
+  const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), h, m);
+  if (fim <= ini) fim.setTime(ini.getTime() + 60 * 6e4);
+  return [ini, fim];
+}
+const ondeTexto = (a) => [a.lugar, a.bairro].filter(Boolean).join(", ");
+/** "Como chegar": abre o mapa com o lugar e o bairro. */
+export const linkMapa = (a) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ondeTexto(a));
+
+export function linkGoogle(a, nomePro = "") {
+  const [ini, fim] = intervalo(a);
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: a.titulo + (nomePro ? ` · ${nomePro}` : ""),
+    dates: `${carimbo(ini)}/${carimbo(fim)}`,
+    ctz: "Europe/Lisbon",
+    location: ondeTexto(a),
+    details: "Aula de grupo, vista no NeuroMedit. A marcação é feita no estúdio.",
+    recur: "RRULE:FREQ=WEEKLY"
+  });
+  return "https://calendar.google.com/calendar/render?" + q.toString();
+}
+
+export function ficheiroIcs(a, nomePro = "") {
+  const [ini, fim] = intervalo(a);
+  const esc = (s) => String(s || "").replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+  const texto = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NeuroMedit//Aulas//PT", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${a.id}@neuromedit.com`,
+    `DTSTAMP:${carimbo(new Date())}`,
+    `DTSTART:${carimbo(ini)}`,
+    `DTEND:${carimbo(fim)}`,
+    "RRULE:FREQ=WEEKLY",
+    `SUMMARY:${esc(a.titulo + (nomePro ? " · " + nomePro : ""))}`,
+    `LOCATION:${esc(ondeTexto(a))}`,
+    "DESCRIPTION:Aula de grupo\\, vista no NeuroMedit.",
+    "END:VEVENT", "END:VCALENDAR"
+  ].join("\r\n");
+  return URL.createObjectURL(new Blob([texto], { type: "text/calendar" }));
+}
+
+// ---------- ClassCard (página pública)
+const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  clock: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  pin: SVG('<path d="M12 20.5s-6.5-5.6-6.5-10.7a6.5 6.5 0 0 1 13 0c0 5.1-6.5 10.7-6.5 10.7z"/><circle cx="12" cy="9.8" r="2.4"/>'),
+  external: SVG('<path d="M14 4.5h5.5V10M19.5 4.5L11 13M17 14v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8.5A1.5 1.5 0 0 1 6 7h4"/>'),
+  message: SVG('<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/>'),
+  alert: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5"/><path d="M12 16.2h.01"/>'),
+  check: SVG('<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>')
+};
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const dataCurta = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+
+export function cartaoAula(aBruta, { nomePro = "" } = {}) {
+  const a = normalizar(aBruta);
+  const pausa = emPausa(a);
+  const card = el("article", "cc" + (pausa ? " cc--pausa" : ""));
+
+  const quando = el("p", "cc-quando");
+  quando.innerHTML = ICO.clock;
+  // O dia já está no título do grupo (pintarAulas); o aria-label repete-o para quem ouve só o cartão.
+  quando.append(`${a.inicio}${a.fim ? "–" + a.fim : ""}`);
+  quando.setAttribute("aria-label", `${DIAS[a.dia]}, ${a.inicio}${a.fim ? " às " + a.fim : ""}`);
+  const confirmar = !pausa && porConfirmar(a);
+  if (pausa) quando.append(el("span", "cc-badge cc-badge--neutro", "Em pausa"));
+  else if (confirmar) quando.append(el("span", "cc-badge cc-badge--destaque", "Por confirmar"));
+
+  const onde = el("p", "cc-onde");
+  onde.innerHTML = ICO.pin;
+  onde.append([a.lugar, a.bairro].filter(Boolean).join(" · ") || "Lugar a confirmar");
+  if (a.lugar && !pausa) {
+    const mapa = el("a", "cc-mapa", "Como chegar");
+    mapa.href = linkMapa(a);
+    onde.append(" ", mapa);
+  }
+
+  card.append(quando, el("h4", "cc-titulo", a.titulo || "Aula de grupo"), onde);
+
+  if (pausa) {
+    card.append(el("p", "cc-nota", a.volta ? `Volta a ${dataCurta(a.volta)}.` : "Sem data de regresso, por agora."));
+    return card;
+  }
+
+  const chips = el("div", "cc-chips");
+  [a.nivel, a.idiomas, a.preco].filter(Boolean).forEach((t) => chips.append(el("span", "cc-chip", t)));
+  if (chips.children.length) card.append(chips);
+
+  const acoes = el("div", "cc-acoes");
+  const r = reservaDe(a);
+  if (r) {
+    // Sempre secundário: o único primário da página é a ação principal do perfil. Mesma aba (NN/g): volta-se com Voltar.
+    const b = el("a", "btn btn--secondary button cc-marcar");
+    b.href = r.href;
+    b.rel = "noopener";
+    b.append(r.texto);
+    b.insertAdjacentHTML("beforeend", a.reserva.tipo === "mensagem" ? ICO.message : ICO.external);
+    acoes.append(b);
+  }
+  // Adicionar ao calendário: dois caminhos, sem conta nem servidor.
+  const cal = el("details", "cc-cal");
+  const sum = el("summary", "", "Adicionar ao calendário");
+  const lista = el("div", "cc-cal-lista");
+  const g = el("a", "", "Google Calendar"); g.href = linkGoogle(a, nomePro); g.rel = "noopener";
+  const i = el("a", "", "Outro calendário (.ics)"); i.download = `${(a.titulo || "aula").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+  i.addEventListener("click", () => { i.href = ficheiroIcs(a, nomePro); });
+  i.href = "#";
+  lista.append(g, i);
+  cal.append(sum, lista);
+  acoes.append(cal);
+  card.append(acoes);
+  if (confirmar) card.append(el("p", "cc-nota", "Confirme o horário com o estúdio antes de ir."));
+  else if (r?.nota) card.append(el("p", "cc-nota", r.nota));
+  return card;
+}
+
+/** A secção inteira: uma coluna, agrupada por dia (segunda a domingo). Só aparece se houver aulas. */
+export function pintarAulas(caixa, aulas, opcoes) {
+  if (!caixa) return 0;
+  caixa.textContent = "";
+  const lista = ordenar((aulas || []).map(normalizar).filter((a) => a.titulo && a.inicio));
+  let dia = -1;
+  lista.forEach((a) => {
+    if (a.dia !== dia) { dia = a.dia; caixa.append(el("h3", "aulas-dia", DIAS[dia])); }
+    caixa.append(cartaoAula(a, opcoes));
+  });
+  return lista.length;
+}
+
+// ---------- Editor (painel): o Lucas ou o próprio profissional
+/**
+ * caixa: onde desenhar. ler(): devolve a lista atual. guardar(lista): grava (Promise).
+ * Uma aula de cada vez, como o resto do painel: lista em cima, formulário em baixo.
+ */
+export function montarEditorAulas(caixa, { ler, guardar }) {
+  if (!caixa) return;
+  caixa.textContent = "";
+  const lista = el("div", "aulas-lista");
+  const form = el("div", "aj-grelha aulas-form");
+  const estado = el("p", "ag-estado"); estado.setAttribute("aria-live", "polite");
+  const campo = (rot, inp, largo) => { const l = el("label", "aj-campo-rot" + (largo ? " aj-largo" : "")); l.append(rot, inp); return l; };
+  // Erro junto do campo (NN/g, Krause 2019): ícone alert + frase, nunca só a cor.
+  let nErro = 0;
+  const erros = new Map();
+  const erroDe = (input) => {
+    if (!erros.has(input)) {
+      const p = el("p", "aj-erro"); p.id = `aulas-erro-${++nErro}`; p.hidden = true;
+      input.closest("label").append(p);
+      input.setAttribute("aria-describedby", p.id);
+      erros.set(input, p);
+    }
+    return erros.get(input);
+  };
+  const mostrarErro = (input, msg) => {
+    const p = erroDe(input);
+    p.innerHTML = msg ? ICO.alert : "";
+    if (msg) p.append(msg);
+    p.hidden = !msg;
+    if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+    return !msg;
+  };
+  const inp = (tipo, extra = {}) => Object.assign(el("input", "aj-campo"), { type: tipo }, extra);
+  const sel = (opcoes) => { const s = el("select", "aj-campo"); opcoes.forEach(([v, t]) => s.append(new Option(t, v))); return s; };
+
+  const f = {
+    titulo: inp("text", { maxLength: 60, placeholder: "Vinyasa Flow" }),
+    dia: sel(ORDEM_DIAS.map((d) => [String(d), DIAS[d]])),
+    inicio: inp("time"),
+    fim: inp("time"),
+    lugar: inp("text", { maxLength: 60, placeholder: "Nome do estúdio ou do parque" }),
+    bairro: inp("text", { maxLength: 40, placeholder: "Arroios" }),
+    nivel: sel([["", "—"], ...NIVEIS.map((n) => [n, n])]),
+    idiomas: inp("text", { maxLength: 20, placeholder: "PT · EN" }),
+    preco: inp("text", { maxLength: 30, placeholder: "12 € a aula" }),
+    tipo: sel(Object.entries(RESERVAS)),
+    link: inp("text", { maxLength: 300, placeholder: "https://…" }),
+    pausa: inp("checkbox"),
+    volta: inp("date")
+  };
+  const rotLink = el("span", "", "Link de marcação do estúdio");
+  const lLink = el("label", "aj-campo-rot aj-largo"); lLink.append(rotLink, f.link);
+  const lPausa = el("label", "aj-check"); lPausa.append(f.pausa, "Em pausa (férias, época baixa)");
+  const lVolta = campo("Volta a (opcional)", f.volta);
+  const ajustarTipo = () => {
+    const t = f.tipo.value;
+    rotLink.textContent = t === "mensagem" ? "Número de WhatsApp ou link" : "Link de marcação do estúdio";
+    f.link.placeholder = t === "mensagem" ? "912 345 678" : "https://…";
+  };
+  const ajustarPausa = () => { lVolta.hidden = !f.pausa.checked; };
+  f.tipo.addEventListener("change", ajustarTipo);
+  f.pausa.addEventListener("change", ajustarPausa);
+
+  const guardarBtn = el("button", "btn btn--primary", "Guardar aula"); guardarBtn.type = "button";
+  const limparBtn = el("button", "btn btn--secondary", "Limpar"); limparBtn.type = "button";
+  const botoes = el("div", "dep-acoes aj-largo"); botoes.append(guardarBtn, limparBtn);
+
+  form.append(
+    campo("Nome da aula", f.titulo, true), campo("Dia", f.dia), campo("Início", f.inicio), campo("Fim", f.fim),
+    campo("Onde (estúdio ou parque)", f.lugar), campo("Bairro (opcional)", f.bairro), campo("Nível (opcional)", f.nivel), campo("Idiomas (opcional)", f.idiomas),
+    campo("Preço (opcional)", f.preco), campo("Como se marca", f.tipo), lLink, lPausa, lVolta, botoes
+  );
+
+  // Validação: ao sair do campo e ao guardar. Cada regra devolve a frase de erro, ou "".
+  const regras = {
+    titulo: () => (f.titulo.value.trim() ? "" : "Escreva o nome da aula."),
+    inicio: () => (HORA.test(f.inicio.value) ? "" : "Escolha a hora de início."),
+    fim: () => (!HORA.test(f.fim.value) ? "Escolha a hora de fim." : f.inicio.value && f.fim.value <= f.inicio.value ? "A aula acaba depois de começar." : ""),
+    lugar: () => (f.lugar.value.trim() ? "" : "Escreva onde a aula acontece."),
+    link: () => (reservaDe({ lugar: "x", reserva: { tipo: f.tipo.value, link: f.link.value } }) ? ""
+      : f.tipo.value === "mensagem" ? "Escreva um número de WhatsApp ou um link que comece por https://." : "O link de marcação tem de começar por https://.")
+  };
+  const validar = (k) => mostrarErro(f[k], regras[k]());
+  Object.keys(regras).forEach((k) => f[k].addEventListener("blur", () => { if (f[k].value || erros.get(f[k])?.hidden === false) validar(k); }));
+
+  let editando = "";
+  const limpar = () => {
+    editando = "";
+    Object.entries(f).forEach(([k, e]) => { if (e.type === "checkbox") e.checked = false; else if (e.tagName === "SELECT") e.selectedIndex = 0; else e.value = ""; });
+    f.dia.value = "1";
+    guardarBtn.textContent = "Guardar aula";
+    Object.keys(regras).forEach((k) => mostrarErro(f[k], ""));
+    ajustarTipo(); ajustarPausa();
+  };
+  const preencher = (a) => {
+    editando = a.id;
+    ["titulo", "inicio", "fim", "lugar", "bairro", "nivel", "idiomas", "preco", "volta"].forEach((k) => { f[k].value = a[k] || ""; });
+    f.dia.value = String(a.dia); f.tipo.value = a.reserva.tipo; f.link.value = a.reserva.link || ""; f.pausa.checked = a.pausa;
+    guardarBtn.textContent = "Guardar alterações";
+    ajustarTipo(); ajustarPausa();
+    f.titulo.focus();
+  };
+
+  // Estado visível (NN/g, Harley 2018): "Guardando…" no botão, depois "Salvo" com o ícone check.
+  async function gravar(nova) {
+    const texto = guardarBtn.textContent;
+    guardarBtn.disabled = true; guardarBtn.textContent = "Guardando…";
+    estado.textContent = "";
+    try {
+      await guardar(nova);
+      estado.innerHTML = ICO.check; estado.append("Salvo");
+      pintar(); return true;
+    } catch (e) {
+      estado.innerHTML = ICO.alert; estado.append("Não consegui guardar. Verifique a ligação e tente de novo.");
+      return false;
+    } finally { guardarBtn.disabled = false; guardarBtn.textContent = texto; }
+  }
+
+  function pintar() {
+    const atuais = ordenar((ler() || []).map(normalizar));
+    lista.textContent = "";
+    if (!atuais.length) { lista.append(el("p", "muted", "Ainda sem aulas. Quando houver, aparecem na página pública, de segunda a domingo.")); return; }
+    atuais.forEach((a) => {
+      const item = el("div", "item aulas-item");
+      const txt = el("span", "", `${DIAS[a.dia]} ${a.inicio}–${a.fim} · ${a.titulo} · ${a.lugar}`);
+      if (emPausa(a)) txt.append(" · em pausa");
+      else if (porConfirmar(a)) txt.append(" · por confirmar");
+      const acoes = el("span", "dep-acoes");
+      const ed = el("button", "btn btn--secondary", "Editar"); ed.type = "button"; ed.onclick = () => preencher(a);
+      const ok = el("button", "btn btn--secondary", "Horário confirmado"); ok.type = "button";
+      ok.hidden = !porConfirmar(a);
+      ok.onclick = () => gravar(atuais.map((x) => (x.id === a.id ? { ...x, revisto: hojeISO() } : x)));
+      const rm = el("button", "btn btn--secondary", "Remover"); rm.type = "button";
+      rm.onclick = () => { if (confirm(`Remover a aula "${a.titulo}"?`)) gravar(atuais.filter((x) => x.id !== a.id)); };
+      acoes.append(ed, ok, rm);
+      item.append(txt, acoes);
+      lista.append(item);
+    });
+  }
+
+  guardarBtn.addEventListener("click", async () => {
+    const base = editando ? (ler() || []).find((x) => x.id === editando) || {} : {};
+    const a = normalizar({
+      ...base, id: editando || undefined,
+      titulo: f.titulo.value.trim(), dia: +f.dia.value, inicio: f.inicio.value, fim: f.fim.value,
+      lugar: f.lugar.value.trim(), bairro: f.bairro.value.trim(), nivel: f.nivel.value, idiomas: f.idiomas.value.trim(), preco: f.preco.value.trim(),
+      reserva: { tipo: f.tipo.value, link: f.link.value.trim() }, pausa: f.pausa.checked, volta: f.volta.value, revisto: hojeISO()
+    });
+    const invalidos = Object.keys(regras).filter((k) => !validar(k));
+    if (invalidos.length) { estado.textContent = ""; f[invalidos[0]].focus(); return; }
+    const atuais = (ler() || []).map(normalizar);
+    const nova = editando ? atuais.map((x) => (x.id === editando ? a : x)) : [...atuais, a];
+    if (await gravar(nova)) limpar();
+  });
+  limparBtn.addEventListener("click", limpar);
+
+  caixa.append(lista, form, estado);
+  limpar();
+  pintar();
+  return { pintar };
+}

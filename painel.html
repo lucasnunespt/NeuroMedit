@@ -113,6 +113,16 @@
     .aj-switch[aria-checked="true"] { background: var(--accent); border-color: transparent; }
     .aj-switch[aria-checked="true"] span { left: 23px; background: var(--button-text); }
     .aj-grelha { display: grid; gap: 16px; }
+    /* Aulas de grupo (ClassCard, 3 dez 2026): lista + formulário, uma aula de cada vez. */
+    .aulas-lista { display: grid; gap: 8px; margin: 12px 0 16px; }
+    .aulas-item { flex-wrap: wrap; gap: 8px; }
+    .aulas-item .dep-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .aulas-form .dep-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .aj-erro { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 0.88rem; line-height: 1.4; color: var(--accent-dark); }
+    .aj-erro svg, .ag-estado svg { width: 18px; height: 18px; flex: none; vertical-align: -4px; margin-right: 6px; }
+    .aj-erro svg { margin-right: 0; }
+    .aj-campo[aria-invalid="true"] { border-color: var(--accent-dark); }
+    .aulas-admin { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
     .aj-campo-rot { display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; color: var(--text-soft); }
     .aj-campo { box-sizing: border-box; width: 100%; min-height: var(--control-height); padding: 0 16px; border-radius: var(--radius-sm);
       border: 1px solid var(--line); background: var(--surface-strong); color: var(--text); font: inherit; font-size: 1rem; color-scheme: dark; }
@@ -510,6 +520,12 @@
         </div>
 
         <div class="card">
+          <p class="aj-titulo">Aulas de grupo</p>
+          <p class="muted">Aulas que dá noutros sítios (estúdios, ginásios, parques). Aparecem na sua página com um botão para marcar onde a pessoa paga: no estúdio, por mensagem ou aqui. Sem vagas nem contagens.</p>
+          <div data-pf-aulas></div>
+        </div>
+
+        <div class="card">
           <p class="aj-titulo">Perguntas na sua página</p>
           <p class="muted">Quem visita a sua página pode fazer uma pergunta. Ela só aparece a todos depois de você responder.</p>
           <div class="dep-pend-lista" data-pf-perguntas></div>
@@ -538,12 +554,13 @@
   <script type="module">
     import { watchPainel, entrar, sair, ouvirPedidos } from "./painel-guard.js";
     import { desenharPedidos, definirMoradas } from "./painel-pedidos.js";
-    import { lerPerfil } from "./perfil-dados.js";
+    import { lerPerfil, guardarPerfil } from "./perfil-dados.js";
     import { iniciarDinheiro } from "./painel-dinheiro.js";
     import { mensagemDoDia } from "./painel-mensagens.js";
     import { iniciarAgenda } from "./painel-agenda.js";
     import { iniciarAjustes } from "./painel-ajustes.js";
     import { iniciarPerfil } from "./painel-perfil.js";
+    import { montarEditorAulas } from "./aulas.js";
     import { definirProPainel, pedirAprovacao, perfisPendentes, aprovarPro, devolverPro, todosPros, moverParaLixeira, restaurarPro, apagarProParaSempre, criarConvite, listarConvites, apagarConvite, emailValido } from "./conta-pro.js";
     import { AREAS } from "./termos.js";
     import { comPro } from "./reservas-dados.js";
@@ -673,6 +690,19 @@
       item.append(caixa);
     };
 
+    // O Lucas preenche as aulas de grupo por um professor (ou por um convite ainda por reclamar):
+    // a pessoa não tem de fazer nada, só ver e aprovar. Abre no próprio cartão.
+    async function abrirAulas(item, ler, gravar) {
+      const aberto = item.querySelector("[data-aulas-admin]");
+      if (aberto) { aberto.remove(); return; }
+      const caixa = novo("div", "aulas-admin"); caixa.dataset.aulasAdmin = "";
+      item.append(caixa);
+      caixa.append(novo("p", "muted", "Carregando…"));
+      let pf2 = {};
+      try { pf2 = await ler(); } catch (e) { caixa.textContent = "Não consegui ler o perfil agora."; return; }
+      montarEditorAulas(caixa, { ler: () => pf2.aulas || [], guardar: async (lista) => { pf2 = { ...pf2, aulas: lista }; await gravar(pf2); } });
+    }
+
     async function pintarPessoas() {
       const blocoP = $("[data-pessoas]"), listaP = $("[data-pros-lista]");
       const blocoL = $("[data-lixeira]"), listaL = $("[data-lixeira-lista]");
@@ -697,7 +727,9 @@
         lixo.onclick = () => confirmarCom(item,
           `Retirar a página de ${pf.nome || "esta pessoa"}? Deixa de ser pública e de aceitar reservas. Pode restaurá-la na lixeira.`,
           "Mover para a lixeira", async () => { await moverParaLixeira(c.id, c.estado); pintarPessoas(); });
-        acoes.append(ver, lixo);
+        const aulas = novo("button", "btn btn--secondary", "Aulas de grupo"); aulas.type = "button";
+        aulas.onclick = () => abrirAulas(item, async () => (await lerPerfil(c.id)) || {}, (pf2) => guardarPerfil(pf2, c.id));
+        acoes.append(ver, aulas, lixo);
         item.append(acoes);
         listaP.append(item);
       });
@@ -736,7 +768,9 @@
         const acoes = novo("div", "pedido-acoes");
         const tirar = novo("button", "btn btn--secondary", "Remover o convite"); tirar.type = "button";
         tirar.onclick = () => confirmarCom(item, `Remover o convite para ${c.email}? A página reservada deixa de existir.`, "Remover", async () => { await apagarConvite(c.email); pintarConvites(); });
-        acoes.append(tirar); item.append(acoes); caixa.append(item);
+        const aulas = novo("button", "btn btn--secondary", "Aulas de grupo"); aulas.type = "button";
+        aulas.onclick = () => abrirAulas(item, async () => ({ ...(c.perfil || {}) }), (pf2) => criarConvite(c.email, pf2));
+        acoes.append(aulas, tirar); item.append(acoes); caixa.append(item);
       });
     }
 

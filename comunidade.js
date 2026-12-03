@@ -64,7 +64,8 @@ const PRATICAS = [
   ["Respiração Calma", "library_calm_session_1_title"],
   ["Quem está falando?", "library_radio_1_title"],
   ["Desacelerar à Noite", "library_sleep_session_1_title"],
-  ["Antes de Dormir", "library_sleep_session_3_title"]
+  ["Antes de Dormir", "library_sleep_session_3_title"],
+  ["Luz Emprestada", "library_healing_luz_title"]
 ];
 const pratica = (v) => { const p = PRATICAS.find((x) => x[0] === v); return !p ? v : (p[1] ? tGlobal(p[1], v) : t("prat_nenhuma")); };
 const papel = (p) => t("papel_" + (["admin", "professor", "membro"].includes(p) ? p : "membro"));
@@ -385,7 +386,8 @@ const CAPA = {
   "Respiração Calma": { href: "calm.html", planeta: "venus" },
   "Quem está falando?": { href: "radio.html", planeta: "saturno" },
   "Desacelerar à Noite": { href: "sleep.html", planeta: "lua" },
-  "Antes de Dormir": { href: "antesdedormir.html", planeta: "netuno" }
+  "Antes de Dormir": { href: "antesdedormir.html", planeta: "netuno" },
+  "Luz Emprestada": { href: "luz-emprestada.html", planeta: "lua" }
 };
 /** Mini-cartão da prática dentro da partilha: diz o que é e convida a fazê-la. */
 function cartaoPratica(v) {

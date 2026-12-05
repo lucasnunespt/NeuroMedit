@@ -817,23 +817,23 @@ a.featured-card:focus-visible {
   line-height: 1;
   opacity: 0;
   transform-origin: center center;
-  animation: 8s ease-out infinite both;
+  animation: var(--duration-breath) ease-in-out infinite both;
 }
 
 .home-breath-in { animation-name: home-breathe-in; }
-.home-breath-out { animation-name: home-breathe-out; animation-delay: 4s; }
+.home-breath-out { animation-name: home-breathe-out; }
 
+/* Ciclo-mestre de 11 s (token --duration-breath): Inspire de 0 a 41 % (4,5 s), Expire de 41 a 100 % (6,5 s). */
 @keyframes home-breathe-in {
   0%   { opacity: 0; transform: scale(0.94); }
-  8%   { opacity: 0.9; }
-  50%  { opacity: 0; transform: scale(1.06); }
+  7%   { opacity: 0.9; }
+  41%  { opacity: 0; transform: scale(1.06); }
   100% { opacity: 0; transform: scale(1.06); }
 }
 
 @keyframes home-breathe-out {
-  0%   { opacity: 0; transform: scale(1.06); }
-  8%   { opacity: 0.9; }
-  50%  { opacity: 0; transform: scale(0.94); }
+  0%, 41% { opacity: 0; transform: scale(1.06); }
+  48%  { opacity: 0.9; }
   100% { opacity: 0; transform: scale(0.94); }
 }
 

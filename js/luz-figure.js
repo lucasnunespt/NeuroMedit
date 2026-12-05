@@ -110,6 +110,7 @@
       const breath = o.breath == null ? 0.5 : o.breath;  // 0..1 inspiração
       const glow = o.glow == null ? 1 : o.glow;
       const still = !!o.still;                           // movimento reduzido
+      const soPontos = !!o.soPontos;                     // sem névoa nem centros (para pintar a silhueta noutra cor)
       if (form <= 0.001 || size < 8) return;
       const s = size / 200;
       const k = 1 + 0.03 * (breath - 0.5);               // o corpo expande ao inspirar
@@ -120,9 +121,11 @@
       ctx.globalCompositeOperation = "lighter";
 
       // 1. névoa do corpo
+      if (!soPontos) {
       const hw = haze.width * (size / hazeSize) * k, hh = haze.height * (size / hazeSize) * k;
       ctx.globalAlpha = Math.min(1, form * 1.2) * glow * (0.7 + 0.3 * breath);
       ctx.drawImage(haze, cx - hw / 2, cy - hh / 2, hw, hh);
+      }
 
       // 2. pontos de luz
       const visible = Math.floor(pts.length * Math.min(1, form * 1.15));
@@ -152,7 +155,7 @@
         { p: HEAD, r: 34, a: 0.5 },
         { p: HEART, r: 42, a: 0.28 },
       ];
-      for (const c of cores) {
+      for (const c of (soPontos ? [] : cores)) {
         const x = cx + (c.p.x - CX) * s * k, y = cy + (c.p.y - CY) * s * k;
         const r = c.r * s * (0.9 + 0.25 * breath);
         const g = ctx.createRadialGradient(x, y, 0, x, y, r);

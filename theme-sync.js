@@ -3,6 +3,17 @@
   // Se o JS não rodar, a classe não é adicionada e nada fica escondido.
   try { document.documentElement.classList.add("nm-anim"); } catch (e) {}
 
+  // Endereços limpos (dez 2026): no site publicado, a barra de endereço mostra neuromedit.com/home
+  // em vez de neuromedit.com/home.html. Só muda o que se vê (sem recarregar): o servidor já serve
+  // /home a partir de home.html, por isso o endereço limpo também funciona se for copiado ou partilhado.
+  // No computador do Lucas (ficheiros locais, Live Server) nada muda, e index.html fica como está.
+  try {
+    const h = location.hostname, p = location.pathname;
+    if (/(^|\.)neuromedit\.com$|\.netlify\.app$|\.github\.io$/i.test(h) && /\.html$/i.test(p) && !/(^|\/)index\.html$/i.test(p)) {
+      history.replaceState(history.state, "", p.replace(/\.html$/i, "") + location.search + location.hash);
+    }
+  } catch (e) {}
+
   // Lista com exatamente os 10 termos do contrato CSS
   const themes = ["morning", "dawn", "afternoon", "day", "sunset", "evening", "night", "warm-night", "sleep", "late-night"];
   const themeClasses = themes.map((theme) => `theme-${theme}`);

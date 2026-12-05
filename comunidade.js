@@ -33,6 +33,8 @@ const IC = {
   play: I('<path d="M8.5 6.2v11.6L18 12z"/>'),
   pontos: I('<circle cx="6" cy="12" r="0.9"/><circle cx="12" cy="12" r="0.9"/><circle cx="18" cy="12" r="0.9"/>'),
   fechar: I('<path d="M7 7l10 10M17 7L7 17"/>'),
+  minimizar: I('<path d="M6 12h12"/>'),
+  expandir: I('<path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/>'),
   pin: I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   globo: I('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5z"/>'),
   video: I('<rect x="3.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>'),
@@ -786,17 +788,103 @@ function telaConversa() {
   const menu = dentro ? `<details class="com-menu"><summary aria-label="${t("mais_opcoes")}" title="${t("mais_opcoes")}">${IC.pontos}</summary><div class="com-menu-lista">
       ${c.estado === "bloqueada" ? (c.bloqueadaPor === eu ? `<button type="button" class="com-acao" data-a="desbloquear-conversa" data-v="${c.id}">${t("msg_desbloquear")}</button>` : "") : `<button type="button" class="com-acao" data-a="bloquear-conversa" data-v="${c.id}">${t("msg_bloquear")}</button>`}
       ${c.denunciada ? "" : `<button type="button" class="com-acao com-acao--perigo" data-a="denunciar-conversa" data-v="${c.id}">${IC.bandeira}<span>${t("msg_denunciar")}</span></button>`}</div></details>` : "";
-  return `<a class="com-acao com-acao--solta" href="#mensagens">${IC.voltar}<span>${t("msgs_t")}</span></a>
-    <div class="com-linha">${rosto(o?.foto, o?.nome)}<div class="com-quem"><a class="com-nome-link" href="#u=${esc(o?.uid || "")}"><strong>${esc(o?.nome || t("papel_membro"))}</strong></a>${o?.usuario ? `<span>@${esc(o.usuario)}</span>` : ""}</div><span class="com-esp"></span>${menu}</div>
+  // Dez 2026 (NN/g, chat): o topo e o campo ficam parados; só a conversa rola. No telemóvel ocupa o ecrã inteiro
+  // e a página por trás fica presa (como no WhatsApp); no computador é um cartão da altura do ecrã.
+  return `<section class="com-chat" aria-label="${esc(t("msg_com", { n: o?.nome || t("papel_membro") }))}">
+    <div class="com-chat-topo"><a class="com-chat-ic" href="#mensagens" aria-label="${t("msgs_t")}" title="${t("msgs_t")}">${IC.voltar}</a>${rosto(o?.foto, o?.nome)}<div class="com-quem"><a class="com-nome-link" href="#u=${esc(o?.uid || "")}"><strong>${esc(o?.nome || t("papel_membro"))}</strong></a>${o?.usuario ? `<span>@${esc(o.usuario)}</span>` : ""}</div><span class="com-esp"></span>${menu}</div>
     ${!dentro ? `<p class="com-aviso-dm">${t("msg_admin_denuncia")}</p>${S.eu.admin ? `<div class="com-linha"><button class="com-opt" type="button" data-a="arquivar-conversa" data-v="${c.id}">${t("msg_arquivar")}</button></div>` : ""}` : ""}
     ${pedidoParaMim ? `<section class="com-cartao com-cartao--p com-novo"><p>${esc(t("msg_pedido_de", { n: o?.nome || "" }))}</p><div class="com-linha"><button class="com-pri" type="button" data-a="aceitar-conversa" data-v="${c.id}">${t("msg_aceitar")}</button><button class="com-acao" type="button" data-a="bloquear-conversa" data-v="${c.id}">${t("msg_bloquear")}</button></div></section>` : ""}
-    <section class="com-cartao com-conversa" id="com-msgs" aria-label="${t("mensagens")}" aria-live="polite">${mensagensDiretas()}</section>
-    ${escrevo ? `<form class="com-linha" data-f="dm"><label class="com-so-leitor" for="com-dm">${t("mensagem")}</label><input id="com-dm" class="com-campo com-campo--cresce" name="texto" type="text" maxlength="1000" placeholder="${t("msg_ph")}" autocomplete="off" required><button class="com-pri" type="submit" aria-label="${t("enviar")}">${IC.enviar}</button></form>` : ""}
-    <p class="com-suave com-peq">${c.estado === "bloqueada" ? t("msg_estado_bloq_d") : (c.estado === "pedido" && c.de === eu ? t("msg_espera_d") : t("msg_privada_d"))}</p>`;
+    <div class="com-conversa com-chat-msgs" id="com-msgs" role="log" aria-label="${t("mensagens")}" aria-live="polite">${mensagensDiretas()}</div>
+    ${escrevo ? campoChat("dm", "com-dm") : ""}
+    <p class="com-chat-nota com-suave com-peq">${c.estado === "bloqueada" ? t("msg_estado_bloq_d") : (c.estado === "pedido" && c.de === eu ? t("msg_espera_d") : t("msg_privada_d"))}</p>
+  </section>`;
 }
+/** Campo de escrever (o mesmo na página e na doca): cresce até 5 linhas; Enter envia no computador. */
+const campoChat = (f, id) => `<form class="com-chat-form" data-f="${f}"><label class="com-so-leitor" for="${id}">${t("mensagem")}</label><textarea id="${id}" class="com-campo com-campo--balao com-chat-campo" name="texto" rows="1" maxlength="1000" placeholder="${t("msg_ph")}" autocomplete="off" enterkeyhint="send" required></textarea><button class="com-pri com-chat-enviar" type="submit" aria-label="${t("enviar")}" title="${t("enviar")}">${IC.enviar}</button></form>`;
 function mensagensDiretas() {
   return bolhas(S.msgs, { nome: () => S.convOutro?.nome || "", apagar: (m) => m.uid === S.eu.uid, acao: "apagar-dm", grupo: false });
 }
+
+/* ---------- Conversa na doca (dez 2026) ----------
+   Como no LinkedIn e no Facebook, e como as janelas não modais da NN/g: no computador, abrir uma
+   conversa não tira a pessoa da página. A conversa abre num cartão no canto inferior direito, que se
+   minimiza para uma barra, se abre em página inteira (⤢) ou se fecha. Fica aberta ao mudar de ecrã
+   dentro da Comunidade (sessionStorage). No telemóvel não há doca: a conversa ocupa o ecrã. */
+const DOCA_KEY = "nm-com-doca";
+const D = { id: "", min: false, conv: null, outro: null, msgs: [], parar: null };
+const ecraLargo = () => matchMedia("(min-width: 941px)").matches;
+let docaEl = null;
+function guardarDoca() { try { sessionStorage.setItem(DOCA_KEY, JSON.stringify(D.id ? { id: D.id, min: D.min } : {})); } catch (e) {} }
+function retomarDoca() {
+  if (!ecraLargo() || !S.eu || S.eu.estado !== "aprovado") return;
+  let g = {}; try { g = JSON.parse(sessionStorage.getItem(DOCA_KEY) || "{}"); } catch (e) {}
+  if (g.id && !(rota().chave === "m" && rota().valor === g.id)) abrirDoca(g.id, { min: !!g.min, foco: false });
+}
+async function abrirDoca(id, { min = false, foco = true } = {}) {
+  if (D.id !== id) {
+    D.parar?.(); Object.assign(D, { id, min, conv: null, outro: null, msgs: [], parar: null });
+    const c = await dados.conversa(id).catch(() => null);
+    if (!c || D.id !== id) { if (!c) fecharDoca(); return; }
+    D.conv = c;
+    D.outro = await dados.membro(c.membros.find((x) => x !== S.eu.uid) || c.membros[0]).catch(() => null);
+    D.parar = dados.ouvirConversa(id, (m) => { D.msgs = m; desenharDoca(true); }, () => {});
+  }
+  D.min = min; guardarDoca(); desenharDoca();
+  if (!min) {
+    if (D.conv?.novaPara === S.eu.uid) { await dados.marcarLida(id).catch(() => {}); D.conv.novaPara = ""; S.convs = (S.convs || []).map((c) => (c.id === id ? { ...c, novaPara: "" } : c)); }
+    if (foco) docaEl?.querySelector(".com-chat-campo")?.focus();
+  }
+}
+function fecharDoca() { D.parar?.(); Object.assign(D, { id: "", min: false, conv: null, outro: null, msgs: [], parar: null }); guardarDoca(); docaEl?.remove(); docaEl = null; }
+function desenharDoca(soMensagens) {
+  if (!D.id || !D.conv) return;
+  if (soMensagens && docaEl) { const caixa = docaEl.querySelector(".com-chat-msgs"); if (caixa) { caixa.innerHTML = msgsDoca(); caixa.scrollTop = caixa.scrollHeight; } return; }
+  const c = D.conv, o = D.outro, eu = S.eu.uid;
+  const nome = o?.nome || t("papel_membro");
+  const nova = c.novaPara === eu;
+  const escrevo = c.membros.includes(eu) && (c.estado === "aberta" || (c.estado === "pedido" && c.de === eu));
+  if (!docaEl) { docaEl = document.createElement("aside"); docaEl.className = "com-doca"; document.body.appendChild(docaEl); ligarDoca(docaEl); }
+  docaEl.classList.toggle("is-min", D.min);
+  docaEl.setAttribute("aria-label", t("msg_com", { n: nome }));
+  const rascunho = docaEl.querySelector(".com-chat-campo")?.value || "";
+  docaEl.innerHTML = `<div class="com-doca-topo">
+      <button class="com-doca-quem" type="button" data-d="alternar" aria-expanded="${!D.min}" title="${D.min ? t("doca_abrir") : t("doca_min")}">${rosto(o?.foto, o?.nome)}<strong>${esc(nome)}</strong>${nova ? `<span class="com-dm-ponto" aria-label="${t("msg_nova")}"></span>` : ""}</button>
+      <a class="com-chat-ic" href="#m=${esc(c.id)}" data-d="pagina" aria-label="${t("doca_pagina")}" title="${t("doca_pagina")}">${IC.expandir}</a>
+      <button class="com-chat-ic" type="button" data-d="alternar" aria-label="${D.min ? t("doca_abrir") : t("doca_min")}" title="${D.min ? t("doca_abrir") : t("doca_min")}">${D.min ? IC.mais : IC.minimizar}</button>
+      <button class="com-chat-ic" type="button" data-d="fechar" aria-label="${t("doca_fechar")}" title="${t("doca_fechar")}">${IC.fechar}</button>
+    </div>
+    ${D.min ? "" : `<div class="com-conversa com-chat-msgs" role="log" aria-label="${t("mensagens")}" aria-live="polite">${msgsDoca()}</div>
+    ${escrevo ? campoChat("dm-doca", "com-dm-doca") : `<p class="com-chat-nota com-suave com-peq">${c.estado === "bloqueada" ? t("msg_estado_bloq_d") : t("msg_espera_d")}</p>`}`}`;
+  const campo = docaEl.querySelector(".com-chat-campo"); if (campo && rascunho) campo.value = rascunho;
+  const caixa = docaEl.querySelector(".com-chat-msgs"); if (caixa) caixa.scrollTop = caixa.scrollHeight;
+}
+const msgsDoca = () => bolhas(D.msgs, { nome: () => D.outro?.nome || "", apagar: (m) => m.uid === S.eu.uid, acao: "apagar-dm-doca", grupo: false });
+function ligarDoca(el) {
+  el.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-d], [data-a]"); if (!b) return;
+    const d = b.dataset.d, a = b.dataset.a;
+    if (d === "alternar") { D.min = !D.min; guardarDoca(); desenharDoca(); if (!D.min) abrirDoca(D.id); }
+    else if (d === "fechar") fecharDoca();
+    else if (d === "pagina") { e.preventDefault(); const id = D.id; fecharDoca(); ir("#m=" + id); }
+    else if (a === "msg-acoes") { const on = !b.classList.contains("is-acoes"); el.querySelectorAll(".com-msg.is-acoes").forEach((x) => x.classList.remove("is-acoes")); b.classList.toggle("is-acoes", on); }
+    else if (a === "apagar-dm-doca") { e.stopPropagation(); if (await tentar(() => dados.apagarMensagemDireta(D.id, b.dataset.v))) aviso(t("msg_apagada")); }
+  });
+  el.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campo = e.target.elements.texto; const texto = campo.value.trim(); if (!texto || !D.conv) return;
+    campo.value = ""; campo.style.height = "";
+    if (!await tentar(() => dados.escrever(D.conv, { texto, nome: S.eu.nome }))) campo.value = texto;
+    campo.focus();
+  });
+  el.addEventListener("input", (e) => { const c = e.target; if (c.matches?.(".com-chat-campo")) crescer(c); });
+  el.addEventListener("keydown", (e) => {
+    const c = e.target;
+    if (e.key === "Escape") { D.min = true; guardarDoca(); desenharDoca(); el.querySelector(".com-doca-quem")?.focus(); }
+    else if (e.key === "Enter" && !e.shiftKey && !e.isComposing && c.matches?.(".com-chat-campo")) { e.preventDefault(); c.form?.requestSubmit(); }
+  });
+}
+/** O campo cresce com o texto até 5 linhas; depois rola por dentro. */
+function crescer(c) { c.style.height = "auto"; c.style.height = `${Math.min(c.scrollHeight, 132)}px`; }
 
 function telaGestao() {
   const { membros, convites, denuncias } = S.gestao;
@@ -992,7 +1080,10 @@ function desenhar() {
   app.innerHTML = `<div class="com-lay">${lateral(tela)}<main class="com-meio">${meio}</main>${direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
+  document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);
+  if (tela === "conversa" && D.id && D.id === S.conv?.id) fecharDoca();
   if (tela === "grupo" || tela === "conversa") rolarConversa();
+  if (!D.id) retomarDoca();
 }
 const rolarConversa = () => { const c = document.getElementById("com-msgs"); if (c) c.scrollTop = c.scrollHeight; };
 
@@ -1201,7 +1292,7 @@ const ACOES = {
   "abrir-lugares": () => { S.esqAberta = true; desenhar(); app.querySelector('[data-a="fechar-lugares"]')?.focus(); },
   "fechar-lugares": () => { S.esqAberta = false; desenhar(); app.querySelector('[data-a="abrir-lugares"]')?.focus(); },
   "quem-escreve": async (_, el) => { if (await tentar(() => dados.guardarQuemEscreve(el.value))) { S.eu.quemEscreve = el.value; aviso(t("a_perfil")); } },
-  conversar: async (v) => { let id = ""; if (await tentar(async () => { id = await dados.abrirConversa(v); }, t("msg_nao_pode")) && id) location.hash = "m=" + id; },
+  conversar: async (v) => { let id = ""; if (await tentar(async () => { id = await dados.abrirConversa(v); }, t("msg_nao_pode")) && id) { if (ecraLargo()) abrirDoca(id); else location.hash = "m=" + id; } },
   "aceitar-conversa": async (v) => { if (await tentar(() => dados.aceitarConversa(v))) { aviso(t("msg_aceite")); await carregarRota(); } },
   "bloquear-conversa": async (v) => { if (confirm(t("msg_bloquear_q")) && await tentar(() => dados.bloquearConversa(v))) { aviso(t("msg_bloqueada")); await carregarRota(); } },
   "desbloquear-conversa": async (v) => { if (await tentar(() => dados.desbloquearConversa(v))) await carregarRota(); },
@@ -1279,7 +1370,7 @@ const FORMS = {
   },
   "por-no-grupo": async (f) => { if (await tentar(() => dados.porNoGrupo(S.grupo, new FormData(f).get("pessoa")))) await carregarRota(); },
   apoio: async (f) => { const d = new FormData(f); const v = { quem: d.get("quem").trim(), titulo: d.get("titulo").trim(), texto: d.get("texto").trim(), link: d.get("link").trim() }; if (await tentar(() => dados.guardarApoio(v))) { S.apoio = { ...v, ativo: true }; aviso(t("apoio_ok")); desenhar(); } },
-  dm: async (f) => { const campo = f.elements.texto; const texto = campo.value.trim(); if (!texto || !S.conv) return; campo.value = ""; if (await tentar(() => dados.escrever(S.conv, { texto, nome: S.eu.nome }))) { S.conv.ultimaPor = S.eu.uid; } else campo.value = texto; campo.focus(); },
+  dm: async (f) => { const campo = f.elements.texto; const texto = campo.value.trim(); if (!texto || !S.conv) return; campo.value = ""; campo.style.height = ""; if (await tentar(() => dados.escrever(S.conv, { texto, nome: S.eu.nome }))) { S.conv.ultimaPor = S.eu.uid; } else campo.value = texto; campo.focus(); },
   mensagem: async (f) => { const campo = f.elements.texto; const texto = campo.value.trim(); if (!texto) return; campo.value = ""; if (!await tentar(() => dados.enviarMensagem(S.grupo.id, { texto, nome: S.eu.nome }))) campo.value = texto; campo.focus(); },
   canal: async (f) => { const d = new FormData(f); const titulo = d.get("titulo").trim(); if (await tentar(() => dados.publicarNoCanal({ titulo, texto: d.get("texto").trim(), nome: S.eu.nome }))) { await carregarLados(); desenhar(); dados.avisarSeguidores(t("av_seg_aviso", { n: S.eu.nome, a: titulo }), "comunidade.html"); } },
   "pedir-anfitriao": async (f) => {
@@ -1321,6 +1412,9 @@ const FORMS = {
 };
 
 app.addEventListener("click", (e) => {
+  // No computador, uma conversa abre na doca (canto inferior direito) e a página fica onde está.
+  const lk = e.target.closest('a[href^="#m="]');
+  if (lk && ecraLargo() && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); abrirDoca(lk.getAttribute("href").slice(3)); return; }
   const el = e.target.closest("[data-a]");
   if (!el || el.tagName === "INPUT" || el.tagName === "SELECT") return;
   ACOES[el.dataset.a]?.(el.dataset.v, el);
@@ -1334,6 +1428,18 @@ app.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && c.matches?.(".com-campo--balao") && matchMedia("(hover: hover) and (pointer: fine)").matches) { e.preventDefault(); c.form?.requestSubmit(); }
 });
 window.addEventListener("hashchange", () => { S.esqAberta = false; carregarRota(); });
+// Telemóvel: com a conversa aberta a página não rola; a altura segue o ecrã visível (teclado aberto
+// incluído, como no WhatsApp), para o campo de escrever nunca ficar escondido.
+function ajustarEcra() {
+  const v = window.visualViewport; if (!v) return;
+  document.documentElement.style.setProperty("--com-vvh", `${Math.round(v.height)}px`);
+  if (document.documentElement.classList.contains("com-chat-fixo") && window.scrollY) window.scrollTo(0, 0);
+}
+window.visualViewport?.addEventListener("resize", ajustarEcra);
+window.visualViewport?.addEventListener("scroll", ajustarEcra);
+ajustarEcra();
+// Passar para ecrã estreito com a doca aberta: a doca fecha-se (no telemóvel a conversa é a página).
+matchMedia("(min-width: 941px)").addEventListener?.("change", (e) => { if (!e.matches && D.id) { docaEl?.remove(); docaEl = null; D.parar?.(); D.parar = null; D.id = ""; } });
 // Painel "onde estou" (telemóvel): fecha com Escape e ao escolher um destino (mesmo que seja a página onde já está).
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.esqAberta) ACOES["fechar-lugares"](); });
 app.addEventListener("click", (e) => { if (S.esqAberta && e.target.closest(".com-esq.is-aberta a[href]")) { S.esqAberta = false; if (e.target.closest("a").getAttribute("href") === location.hash) desenhar(); } });

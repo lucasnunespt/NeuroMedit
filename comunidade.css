@@ -931,3 +931,56 @@ a.com-circ[href="#mensagens"] { position: relative; }
   .com-esq.is-aberta { animation: com-subir var(--duration-calm) var(--easing-calm); }
 }
 @keyframes com-subir { from { opacity: 0; transform: translateY(var(--rise-distance)); } to { opacity: 1; transform: none; } }
+
+/* ---------- Conversa (dez 2026): só a conversa rola ----------
+   Revisto pelos artigos da NN/g (chat UX; diálogos modais e não modais): topo com quem é e as ações,
+   bolhas no meio (única zona que rola), campo de escrever sempre visível em baixo.
+   Telemóvel: ecrã inteiro e página por trás presa, como no WhatsApp (overscroll-behavior: contain
+   para o gesto não passar para a página). Computador: cartão da altura do ecrã; e a doca no canto. */
+.com-chat { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+.com-chat-topo { display: flex; align-items: center; gap: 0.6rem; min-height: 60px; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); }
+.com-chat-topo .com-quem { min-width: 0; }
+.com-chat-topo .com-quem strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.com-chat-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--text-soft); cursor: pointer; text-decoration: none; }
+.com-chat-ic svg { width: 20px; height: 20px; }
+.com-chat-ic:hover { background: var(--surface-strong); color: var(--text); }
+.com-chat-ic:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.com-chat .com-aviso-dm,
+.com-chat > .com-cartao { margin: 0.75rem; }
+.com-chat-msgs { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 0; }
+.com-chat-nota { order: -1; margin: 0; padding: 0.35rem 0.75rem; text-align: center; background: var(--bg-soft); }
+.com-chat-topo { order: -2; }
+.com-chat-form { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.6rem 0.75rem; border-top: 1px solid var(--line); background: var(--surface); }
+.com-chat-form .com-chat-campo { flex: 1 1 auto; min-height: 44px; max-height: 132px; padding: 0.65rem 1rem; border-radius: var(--radius-md); resize: none; overflow-y: auto; line-height: 1.4; }
+.com-chat-enviar { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; height: 44px; padding: 0; }
+.com-chat-enviar svg { width: 20px; height: 20px; }
+
+@media (min-width: 941px) {
+  .com-meio > .com-chat { height: calc(100dvh - 8.5rem); min-height: 420px; }
+}
+@media (max-width: 940px) {
+  html.com-chat-fixo,
+  html.com-chat-fixo body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+  html.com-chat-fixo body { position: fixed; inset: 0; width: 100%; }
+  .com-meio > .com-chat { position: fixed; top: 0; left: 0; right: 0; z-index: 110; height: var(--com-vvh, 100dvh);
+    border: 0; border-radius: 0; padding-top: env(safe-area-inset-top); background: var(--bg); }
+  .com-chat-topo { padding-left: 0.25rem; }
+  .com-chat-form { padding-bottom: calc(0.6rem + env(safe-area-inset-bottom)); }
+}
+
+/* Doca (computador): janela não modal no canto inferior direito, que se minimiza para uma barra. */
+.com-doca { position: fixed; right: 24px; bottom: 0; z-index: 85; display: flex; flex-direction: column; width: 352px; height: min(500px, calc(100dvh - 7rem));
+  background: var(--bg); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: var(--shadow-card); overflow: hidden; }
+.com-doca.is-min { height: auto; }
+.com-doca-topo { display: flex; align-items: center; gap: 0.1rem; padding: 0.3rem 0.35rem 0.3rem 0.5rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.com-doca.is-min .com-doca-topo { border-bottom: 0; }
+.com-doca-quem { flex: 1 1 auto; display: flex; align-items: center; gap: 0.55rem; min-width: 0; min-height: 44px; padding: 0 0.25rem; border: 0;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; border-radius: var(--radius-sm); }
+.com-doca-quem .com-ini { flex: none; width: 32px; height: 32px; font-size: 0.8rem; }
+.com-doca-quem strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.com-doca-quem:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.com-doca .com-chat-ic { width: 40px; height: 40px; }
+.com-doca .com-chat-msgs { flex: 1 1 auto; }
+.com-doca .com-msg { max-width: 85%; }
+@media (max-width: 940px) { .com-doca { display: none; } }

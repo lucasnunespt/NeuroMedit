@@ -95,6 +95,12 @@ const S = {
   gestao: { membros: [], convites: [], denuncias: [] }
 };
 let pararConversa = null;
+/* Introdução da Comunidade (dez 2026): três cartões só na primeira visita, antes do passo "País".
+   NN/g (onboarding): poucos cartões, uma ideia por cartão, "Saltar" sempre visível, mostrada uma vez
+   e fácil de rever. Acaba no mesmo globo da entrada: o país escolhe-se só uma vez. */
+const INTRO_KEY = "nm-com-intro";
+const INTRO_N = 3;
+S.intro = (() => { try { return localStorage.getItem(INTRO_KEY) ? null : 0; } catch (e) { return null; } })();
 
 /* ---------- Pequenas ajudas ---------- */
 function aviso(texto) {
@@ -207,7 +213,7 @@ const cidadeAberta = (id) => cidadeDe(id)?.estado === "aberta";
 function passosPorta() {
   const p = S.paisEscolhido, c = S.cidadeEscolhida || S.semCidade || p === "outro";
   const passo = !p ? 1 : (!c ? 2 : 3);
-  const itens = [1, 2, 3].map((i) => `<li class="${i < passo ? "is-feito" : ""}" ${i === passo ? 'aria-current="step"' : ""}><span aria-hidden="true">${i < passo ? IC.certo : i}</span>${t("passo" + i)}</li>`).join("");
+  const itens = [1, 2, 3, 4].map((i) => `<li class="${i < passo ? "is-feito" : ""}" ${i === passo ? 'aria-current="step"' : ""}><span aria-hidden="true">${i < passo ? IC.certo : i}</span>${t("passo" + i)}</li>`).join("");
   let corpo;
   if (passo === 1) {
     corpo = `<h2 class="com-porta-q">${t("q_pais_t")}</h2><p class="com-suave com-porta-d">${t("q_pais_d")}</p>
@@ -230,12 +236,31 @@ function passosPorta() {
   return `<ol class="com-passos" aria-label="${t("passos_aria")}">${itens}</ol><div class="com-porta-passo" aria-live="polite">${corpo}</div>`;
 }
 const legendaGlobo = () => `<ul class="terra-legenda"><li><i></i>${t("leg_aberta")}</li><li class="is-breve"><i></i>${t("leg_breve")}</li><li class="is-fechado"><i></i>${t("leg_fechado")}</li></ul>`;
-const porta = () => `
+function introPorta() {
+  const i = S.intro;
+  const pontos = Array.from({ length: INTRO_N }, (_, k) => `<span class="${k === i ? "is-on" : ""}"></span>`).join("");
+  const lista = i === 2 ? `<ul class="com-intro-lista">${[1, 2, 3].map((k) => `<li><strong>${t(`intro_f${k}_t`)}</strong><span>${t(`intro_f${k}_d`)}</span></li>`).join("")}</ul>` : "";
+  return `<div class="com-porta-cab com-intro" role="group" aria-label="${esc(t("intro_aria", { n: i + 1, total: INTRO_N }))}">
+      <p class="com-sobre">${t("porta_eyebrow")}</p>
+      <h1 id="com-porta-t" class="com-porta-t" tabindex="-1">${t(`intro${i + 1}_t`)}</h1>
+      <p class="com-lead com-porta-lead">${t(`intro${i + 1}_d`)}</p>${lista}
+      <div class="com-intro-acoes">
+        <button class="com-pri" type="button" data-a="intro-seguinte">${i < INTRO_N - 1 ? t("intro_continuar") : t("intro_comecar")}</button>
+        <div class="com-intro-pe"><button class="com-porta-trocar" type="button" data-a="intro-saltar">${t("intro_saltar")}</button><span class="com-intro-pontos" aria-hidden="true">${pontos}</span></div>
+      </div>
+    </div>`;
+}
+const porta = () => S.intro !== null ? `
+  <section class="com-porta com-porta--intro" aria-labelledby="com-porta-t">
+    ${introPorta()}
+    <div class="com-porta-globo"><div data-terra></div>${S.intro === 1 ? legendaGlobo() : ""}</div>
+  </section>` : `
   <section class="com-porta" aria-labelledby="com-porta-t">
     <div class="com-porta-cab">
       <p class="com-sobre">${t("porta_eyebrow")}</p>
       <h1 id="com-porta-t" class="com-porta-t">${t("porta_t")}</h1>
       <p class="com-lead com-porta-lead">${t("porta_lead")}</p>
+      <button class="com-porta-trocar" type="button" data-a="intro-ver">${t("intro_ver")}</button>
     </div>
     <div class="com-porta-globo"><div data-terra></div>${legendaGlobo()}</div>
     <div class="com-porta-passos">${passosPorta()}</div>
@@ -259,19 +284,24 @@ function telaFora() {
   }
   const convidado = S.eu.convidado;
   const cidAnf = S.eu.conviteAnfitriao ? cidadeDe(S.eu.conviteCidade) : null;
-  return `<main class="com-entrada">${capa()}
+  const nomeCid = S.cidadeEscolhida ? nomeCidade(S.cidadeEscolhida) : "";
+  const passos4 = `<ol class="com-passos" aria-label="${t("passos_aria")}">${[1, 2, 3, 4].map((i) => `<li class="${i < 4 ? "is-feito" : ""}" ${i === 4 ? 'aria-current="step"' : ""}><span aria-hidden="true">${i < 4 ? IC.certo : i}</span>${t("passo" + i)}</li>`).join("")}</ol>`;
+  const resumoCid = nomeCid && !S.trocarCid
+    ? `<div class="com-linha com-resumo-lugar">${IC.pin}<span>${esc([PAISES.includes(S.paisEscolhido) ? nomePais(S.paisEscolhido) : "", nomeCid].filter(Boolean).join(" · "))}</span><button class="com-porta-trocar" type="button" data-a="fora-trocar-cidade">${t("trocar")}</button></div>`
+    : "";
+  return `<main class="com-entrada">${passos4}${capa()}
     ${cidAnf ? `<section class="com-destaque com-destaque--anf" aria-labelledby="com-fa"><span class="com-ic com-ic--prof">${IC.pin}</span><div class="com-quem"><strong id="com-fa">${esc(t("fora_anf_t", { c: cidAnf.nome }))}</strong><span>${t("fora_anf_d")}</span></div></section>` : ""}
     <section class="com-cartao" aria-labelledby="com-q1"><h2 id="com-q1">${t("q1_t")}</h2>
       <p class="com-suave">${t("q1_d")}</p>
       <div class="com-linha">${MOTIVOS.map((k) => `<button class="com-opt ${S.motivos[k] ? "is-on" : ""}" type="button" aria-pressed="${Boolean(S.motivos[k])}" data-a="motivo" data-v="${k}">${motivo(k)}</button>`).join("")}</div>
-      ${S.cidades.length && !cidAnf ? `<div class="com-sel com-sel--larga"><label class="com-peq com-suave" for="com-cid">${t("cid_entrada_l")}</label><select id="com-cid" class="com-campo" data-a="escolher-cidade">${opcoesCidades(S.cidadeEscolhida)}</select><span class="com-peq com-suave">${t("cid_entrada_d")}</span></div>` : ""}
+      ${resumoCid}${S.cidades.length && !cidAnf && !resumoCid ? `<div class="com-sel com-sel--larga"><label class="com-peq com-suave" for="com-cid">${t("cid_entrada_l")}</label><select id="com-cid" class="com-campo" data-a="escolher-cidade">${opcoesCidades(S.cidadeEscolhida)}</select><span class="com-peq com-suave">${t("cid_entrada_d")}</span></div>` : ""}
     </section>
     <section class="com-cartao" aria-labelledby="com-q2"><h2 id="com-q2">${t("q2_t")}</h2>
       <p class="com-suave">${t("q2_d")}</p>
       ${cuidados()}
       <label class="com-chk"><input type="checkbox" data-a="aceitar" ${S.aceito ? "checked" : ""}>${t("aceito")}</label>
       <p class="com-suave com-peq">${t("dados_aviso")}</p>
-      <div class="com-linha"><button class="com-pri" data-a="pedir" type="button" ${S.aceito ? "" : "disabled"}>${convidado ? t("entrar_com") : t("pedir")}</button>
+      <div class="com-linha"><button class="com-pri" data-a="pedir" type="button" ${S.aceito ? "" : "disabled"}>${convidado ? t("entrar_com") : (nomeCid ? esc(t("pedir_em", { c: nomeCid })) : t("pedir"))}</button>
       <span class="com-suave com-peq">${convidado ? t("convidado_d") : t("pedido_d")}</span></div>
     </section></main>`;
 }
@@ -1072,6 +1102,8 @@ function montarGlobo() {
 function desenhar() {
   if (!S.pronto) { app.innerHTML = `<p class="com-suave com-centro com-espera">${t("um_momento")}</p>`; return; }
   if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; return; }
+  // Durante a introdução, a barra de baixo some (como durante a prática): a saída é "Saltar introdução".
+  document.body.classList.toggle("com-intro-aberta", !S.user && S.intro !== null);
   if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); return; }
   const { chave } = rota();
   const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade" }[chave] || "circulo";
@@ -1222,6 +1254,22 @@ const ACOES = {
     if (anf) { location.hash = `#cidade=${anf}`; await arrancar(S.user); aviso(t("a_agora_anf", { c: nomeCid })); } else await arrancar(S.user);
   },
   "escolher-cidade": (_, el) => { S.cidadeEscolhida = el.value; guardarEscolha(); },
+  "intro-seguinte": () => {
+    if (S.intro === null) return;
+    if (S.intro < INTRO_N - 1) {
+      S.intro += 1; desenhar();
+      if (S.intro === 1) globo().escolherPais("PT");
+      app.querySelector("#com-porta-t")?.focus({ preventScroll: true });
+    } else ACOES["intro-saltar"]();
+  },
+  "intro-saltar": () => {
+    try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+    S.intro = null; globo().limpar(); desenhar();
+    app.querySelector(".com-porta-passos")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    focarPasso();
+  },
+  "intro-ver": () => { S.intro = 0; desenhar(); app.querySelector("#com-porta-t")?.focus({ preventScroll: true }); },
+  "fora-trocar-cidade": () => { S.trocarCid = true; desenhar(); app.querySelector("#com-cid")?.focus(); },
   "porta-pais": (v) => {
     S.paisEscolhido = v; S.cidadeEscolhida = ""; S.semCidade = false; guardarEscolha();
     if (v && v !== "outro") globo().escolherPais(v); else globo().limpar();

@@ -984,3 +984,35 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-doca .com-chat-msgs { flex: 1 1 auto; }
 .com-doca .com-msg { max-width: 85%; }
 @media (max-width: 940px) { .com-doca { display: none; } }
+
+/* ---------- Introdução da Comunidade (dez 2026) ----------
+   Três cartões antes do passo "País", só na primeira visita. O globo é o mesmo da entrada.
+   "Saltar introdução" sempre visível; os pontos mostram onde se está (decorativos). */
+.com-porta--intro { grid-template-areas: "cab globo"; }
+.com-intro { justify-content: center; }
+.com-intro .com-porta-t:focus { outline: none; }
+.com-intro-lista { display: flex; flex-direction: column; gap: 0.6rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
+.com-intro-lista li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.com-intro-lista span { color: var(--text-soft); font-size: 0.92rem; }
+.com-intro-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin-top: 0.75rem; }
+.com-intro-acoes .com-pri { min-width: 220px; }
+.com-intro-pe { display: flex; align-items: center; gap: 1rem; }
+.com-intro-pontos { display: inline-flex; gap: 6px; }
+.com-intro-pontos span { width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line); }
+.com-intro-pontos span.is-on { width: 18px; background: var(--luz-gold); }
+.com-resumo-lugar { gap: 0.5rem; color: var(--text-soft); }
+.com-resumo-lugar svg { width: 18px; height: 18px; color: var(--accent-dark); }
+.com-entrada > .com-passos { margin-bottom: 0.5rem; }
+@media (max-width: 940px) {
+  .com-porta--intro { grid-template-areas: "globo" "cab"; padding-bottom: calc(var(--bottom-bar-h) + 2rem); }
+  /* Globo mais pequeno na introdução: título, texto e "Continuar" cabem no ecrã, acima da barra. */
+  .com-porta--intro .terra { width: min(100%, 36vh); margin: 0 auto; }
+  .com-porta--intro .terra-legenda { justify-content: center; }
+  .com-passos { gap: 0.4rem 0.9rem; }
+  body.com-intro-aberta .bottom-header { display: none; }
+  .com-porta--intro { padding-bottom: 2rem; }
+  .com-intro > .com-sobre { display: none; }
+  .com-intro-lista span { display: none; }
+  .com-intro-acoes { align-items: stretch; width: 100%; }
+  .com-intro-pe { justify-content: space-between; }
+}

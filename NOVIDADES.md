@@ -2,6 +2,19 @@
 
 O que mudou no [neuromedit.com](https://neuromedit.com), do mais recente para o mais antigo. Cada linha corresponde a um ou mais pedidos de alteração (PR) neste repositório.
 
+## 3 a 5 de dezembro de 2026: a Comunidade vira a porta principal
+
+- **A Comunidade é a página principal.** Quem abre neuromedit.com entra direto na Comunidade, o lugar que nasceu de todas as meditações. (#51)
+- **Introdução na primeira visita.** O globo gira, os países onde já há gente acendem, e uma boas-vindas curta explica o que é a Comunidade antes de pedir qualquer coisa. Depois, a entrada já sabe o país e a cidade: nenhuma pergunta repetida. (#49)
+- **O ser de luz dentro da Terra.** Uma pessoa meditando, feita de pontos dourados em 3D, mora no centro do globo: o mar fica transparente, os países passam por cima e a escondem, e ela gira com o planeta. (#50)
+- **Um só ritmo de respiração.** Tudo o que pulsa no site respira junto, num ciclo de 11 segundos. (#50)
+- **Comunidade no iPhone.** Corrigido o erro "Não foi possível acessar agora" no Safari; quando algo falha, aparece um código para sabermos o porquê. (#48)
+- **Conversas mais calmas.** No celular, só a conversa rola e a página fica parada; no computador, o chat abre numa doca no canto, que se pode minimizar. (#48)
+- **Home no computador** com os botões em degraus, e endereços limpos, sem ".html". (#48)
+- **Aulas de grupo no perfil dos professores.** O perfil público de cada professor mostra as suas aulas de grupo. (#48)
+- **Nova meditação: Luz Emprestada.** Já está na biblioteca. (#47)
+- **Ser de Luz é a meditação oficial** do Início; a versão com a bola fica como alternativa. (#46)
+
 ## 27 de novembro de 2026: perfis, mensagens e privacidade
 
 - **Perfil único.** A página profissional (agenda, preços, onde, depoimentos) é também o perfil da comunidade, e encontra-se pelo @: `neuromedit.com/@nome`. Para membros, mostra também os encontros, as fotos publicadas e as comunidades em comum. (#38, #39, #42)

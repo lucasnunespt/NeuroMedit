@@ -305,3 +305,56 @@ body.settings-muted-motion .hero-aura-breathe {
   justify-content: center;
   text-align: center;
 }
+
+/* =========================
+   HOME NO COMPUTADOR (dez 2026)
+   A pilha de três botões serve o polegar no telemóvel; num ecrã largo parece um formulário.
+   No computador: uma linha com a ação principal e a secundária lado a lado (e partilhar),
+   e "Entrar na comunidade" por baixo como link discreto (Button "link" do design system).
+   Uma só ação em destaque, as outras em degraus de importância.
+========================= */
+@media (min-width: 941px) {
+  .home-page .hero-redesign .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: none;
+    gap: 0.75rem 1rem;
+  }
+
+  .home-page .hero-redesign .hero-actions .button,
+  .home-page .hero-redesign .hero-actions .hero-textlink {
+    width: auto;
+    padding-left: var(--button-pad-x);
+    padding-right: var(--button-pad-x);
+  }
+
+  .home-page .hero-redesign .hero-actions .primary-button {
+    padding-left: calc(var(--button-pad-x) * 1.5);
+    padding-right: calc(var(--button-pad-x) * 1.5);
+  }
+
+  .home-page .hero-redesign .hero-actions .share-button--page {
+    order: 3;
+  }
+
+  /* "Entrar na comunidade": numa linha própria, como link (sem contorno), cor text-soft. */
+  .home-page .hero-redesign .hero-actions .hero-comunidade-link {
+    order: 4;
+    flex-basis: 100%;
+    min-height: 44px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+  }
+
+  .home-page .hero-redesign .hero-actions .hero-comunidade-link:hover {
+    color: var(--text);
+    background: transparent;
+    text-decoration-color: currentColor;
+    transform: none;
+  }
+}

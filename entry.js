@@ -4,7 +4,8 @@
  *  · Quem vem do TikTok (ligação da bio com ?from=tiktok) fica em index.html,
  *    no alívio: um toque e começa. Sem "Explorar antes".
  *  · Quem chega à raiz de outro modo (Google, endereço escrito, partilha) vai
- *    direto para home.html, antes de qualquer áudio.
+ *    direto para a Comunidade (comunidade.html), antes de qualquer áudio.
+ *    Dez 2026: a Comunidade passa a ser a página principal (antes era home.html).
  *  · Voltas internas ao alívio não são redirecionadas: index.html#airlock
  *    (botões "Começar" da Home e da Filosofia), "repetir sessão" do feedback e
  *    qualquer ligação vinda de uma página do próprio site.
@@ -46,7 +47,7 @@
 
   if (onIndex && cold) {
     try { sessionStorage.setItem(KEY, "other"); } catch (error) {}
-    window.location.replace("home.html");
+    window.location.replace("comunidade.html");
     return;
   }
 

@@ -1075,6 +1075,7 @@ function globo() {
     inicio: fora ? { lon: -75, lat: 5, zoom: 0.7 } : { lon: -20, lat: 25, zoom: 1.05 },
     chegada: fora && !S.paisEscolhido ? { lon: -20, lat: 25, zoom: 1.05 } : null,
     vista: { lon: -20, lat: 25, zoom: 1.05 },
+    ser: { lon: -20, lat: 25 },
     rotulos: { aria: t("globo_aria"), dica: t("globo_dica"), mais: t("globo_mais"), menos: t("globo_menos"), inicio: t("globo_inicio") },
     aoEscolherPais: (p) => escolherNoGlobo(p, ""),
     aoEscolherCidade: (id) => escolherNoGlobo(dados.CIDADES_INICIAIS.find((c) => c.id === id)?.pais || "", id),

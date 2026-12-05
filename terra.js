@@ -69,6 +69,17 @@ export function criarTerra(o) {
   const v = { ...o.inicio, oy: 0 };
   let T = null, W = 0, H = 0, dpr = 1, R0 = 0, sujo = true, vivo = true;
   let paisSel = "", cidSel = "", hover = null, voo = null, vel = { lon: 0, lat: 0 }, arrasto = null, chegou = !o.chegada;
+  // Ser de luz no centro da Terra (dez 2026, opção o.ser = { lon, lat }: para onde está virado).
+  // A figura das meditações (js/luz-figure.js) medita no núcleo; o mar fica quase transparente
+  // e vê-se a Terra de trás em pontos ténues, por isso os continentes passam à frente e atrás dela.
+  // Roda com o globo (de perfil fica estreita, de costas espelhada) e respira no ciclo-mestre de 11 s.
+  let fig = null, figT0 = 0, figBuf = null;
+  // Fundo escuro? Lê-se pela cor do texto do tema (clara = tema escuro), sem depender do nome do tema.
+  const temaEscuro = () => {
+    cx.fillStyle = COR?.terra || "#000"; const c = cx.fillStyle;   // o canvas normaliza: "#rrggbb" ou "rgba(...)"
+    const [r, g, b] = c[0] === "#" ? [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)) : (c.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5;
+  };
 
   const medir = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; R0 = Math.min(W, H) * 0.42; sujo = true; };
   const ro = new ResizeObserver(medir); ro.observe(cv);
@@ -97,13 +108,14 @@ export function criarTerra(o) {
     atm.addColorStop(0, COR.halo); atm.addColorStop(1, "transparent");
     cx.globalAlpha = 0.34; cx.fillStyle = atm; cx.beginPath(); cx.arc(ox, oy, R * 1.12, 0, Math.PI * 2); cx.arc(ox, oy, R, 0, Math.PI * 2, true); cx.fill("evenodd");
     // Oceano: um véu dourado e uma luz de cima à esquerda. De perto, o mar volta ao escuro e a terra sobressai.
-    const perto = Math.min(1, 1.6 / v.zoom);
+    const perto = Math.min(1, 1.6 / v.zoom) * (o.ser ? 0.3 : 1);
     cx.globalAlpha = 0.22 * perto; cx.fillStyle = COR.mar; cx.beginPath(); cx.arc(ox, oy, R, 0, Math.PI * 2); cx.fill();
     const mar = cx.createRadialGradient(ox - R * 0.35, oy - R * 0.4, R * 0.1, ox, oy, R);
     mar.addColorStop(0, COR.mar); mar.addColorStop(1, "transparent");
     cx.globalAlpha = 0.16 * perto; cx.fillStyle = mar; cx.fill();
     cx.globalAlpha = 0.5; cx.strokeStyle = COR.halo; cx.lineWidth = 1; cx.stroke();
     if (!T) { cx.globalAlpha = 1; return; }
+    if (o.ser) desenharNucleo(t, R, ox, oy);
     // Pontos de terra: o resto do mundo ténue; os países ativos quase brancos.
     const tam = Math.max(1, Math.min(2.6, 1.1 * Math.sqrt(v.zoom))), tamD = Math.max(0.9, Math.min(2.2, 0.55 * Math.sqrt(v.zoom) + 0.3));
     for (let i = 0; i < T.N; i++) {
@@ -145,6 +157,51 @@ export function criarTerra(o) {
     const hc = hover?.cidade && o.cidades.find((c) => c.id === hover.cidade);
     if (hc) { const [x, y, c] = projLL(hc.lat, hc.lon); if (c > 0) { etq.style.left = `${x}px`; etq.style.top = `${y}px`; etq.textContent = hc.nome; etq.classList.add("is-on"); } }
     else etq.classList.remove("is-on");
+  }
+
+  function desenharNucleo(t, R, ox, oy) {
+    // 1. A Terra de trás, vista através do mar: pontos ténues (espelhados pela projeção, c < 0).
+    for (let i = 0; i < T.N; i += 2) {
+      const [x, y, c] = proj(T.pts[i * 3], T.pts[i * 3 + 1], T.pts[i * 3 + 2]);
+      if (c >= 0) continue;
+      cx.globalAlpha = 0.1 * -c; cx.fillStyle = T.cod[i] ? COR.ativo : COR.terra; cx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+    }
+    // 2. O ser de luz: some ao aproximar (de perto vê-se a superfície, não o núcleo).
+    const F = window.NeuroMeditLuzFigure;
+    const vis = Math.max(0, Math.min(1, 2.4 - v.zoom));
+    if (!F || vis <= 0) return;
+    if (!fig) { fig = F.create({ points: 420 }); figT0 = t; }
+    const seg = t / 1000, b = reduz ? 0.5 : F.breath(seg);
+    const form = reduz ? 1 : Math.min(1, (t - figT0) / 3200);   // forma-se devagar, discreto
+    // Energia: um brilho que se expande a cada inspiração.
+    const rr = R * (0.32 + 0.16 * b);
+    const g = cx.createRadialGradient(ox, oy, 0, ox, oy, rr);
+    g.addColorStop(0, COR.halo); g.addColorStop(1, "transparent");
+    cx.globalAlpha = (0.16 + 0.14 * b) * vis * form; cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, rr, 0, Math.PI * 2); cx.fill();
+    // Rotação com o globo: largura = cos da diferença de longitude (de costas, espelhado).
+    const dl = (v.lon - o.ser.lon) * Math.PI / 180, df = (v.lat - o.ser.lat) * Math.PI / 180;
+    const sx = Math.cos(dl), sy = Math.max(0.55, Math.cos(df));
+    const largura = Math.sign(sx || 1) * Math.max(0.16, Math.abs(sx));
+    const tam = R * 0.5;
+    cx.globalAlpha = 1;
+    if (temaEscuro()) {
+      cx.save(); cx.translate(ox, oy); cx.scale(largura, sy);
+      fig.draw(cx, 0, tam * 0.06, tam, seg, { form, breath: b, glow: 0.85 * vis, still: reduz });
+      cx.restore();
+    } else {
+      // Temas claros: a luz "lighter" desapareceria no fundo claro. Desenha-se à parte e pinta-se
+      // a silhueta na cor do acento do tema (como os pontos da Terra).
+      const n = Math.ceil(tam * 1.4 * dpr);
+      if (!figBuf || figBuf.width !== n) { figBuf = document.createElement("canvas"); figBuf.width = figBuf.height = n; }
+      const bx = figBuf.getContext("2d"); bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, n, n);
+      bx.globalCompositeOperation = "source-over";
+      fig.draw(bx, n / 2, n / 2 + tam * 0.06 * dpr, tam * dpr, seg, { form, breath: b, glow: vis, still: reduz, soPontos: true });
+      bx.globalCompositeOperation = "source-in"; bx.globalAlpha = 1; bx.fillStyle = COR.ouro; bx.fillRect(0, 0, n, n);
+      cx.save(); cx.translate(ox, oy); cx.scale(largura, sy);
+      cx.globalAlpha = 1; cx.drawImage(figBuf, -n / dpr / 2, -n / dpr / 2, n / dpr, n / dpr); cx.drawImage(figBuf, -n / dpr / 2, -n / dpr / 2, n / dpr, n / dpr); // duas vezes: os pontos ficam nítidos no claro
+      cx.restore();
+    }
+    cx.globalAlpha = 1;
   }
 
   function voar(alvo, dur = DUR) {

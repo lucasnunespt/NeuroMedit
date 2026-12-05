@@ -155,10 +155,13 @@ function confirmar({ titulo, texto, botao, nome }) {
   });
 }
 
+/** Código técnico do erro, entre parênteses, para quem nos manda uma captura (ex.: "permission-denied").
+ *  Assim um erro que só acontece num aparelho (iPhone) deixa de ser um mistério. */
+const codigoErro = (e) => { const c = String(e?.code || e?.name || "").replace(/^(auth|firestore)\//, ""); return c && c !== "Error" ? ` (${c})` : ""; };
 async function tentar(fn, falha = t("erro_geral")) {
   if (S.ocupado) return false;
   S.ocupado = true;
-  try { await fn(); return true; } catch (e) { console.error(e); aviso(falha); return false; } finally { S.ocupado = false; }
+  try { await fn(); return true; } catch (e) { console.error(e); aviso(falha + codigoErro(e)); return false; } finally { S.ocupado = false; }
 }
 
 /* ---------- Peças ---------- */
@@ -980,7 +983,7 @@ function montarGlobo() {
 /* ---------- Desenhar ---------- */
 function desenhar() {
   if (!S.pronto) { app.innerHTML = `<p class="com-suave com-centro com-espera">${t("um_momento")}</p>`; return; }
-  if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; return; }
+  if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; return; }
   if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); return; }
   const { chave } = rota();
   const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade" }[chave] || "circulo";
@@ -1109,7 +1112,7 @@ async function arrancar(user) {
     }
   } catch (e) {
     console.error(e);
-    S.erro = "erro_volte";
+    S.erro = "erro_volte"; S.erroCodigo = codigoErro(e);
   }
   S.pronto = true;
   await carregarRota();

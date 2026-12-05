@@ -45,7 +45,9 @@ export async function carregarEu() {
   if (!u) return null;
   const [admin, membro, convite] = await Promise.all([
     getDoc(ref("admins", u.uid)).then((s) => s.exists()).catch(() => false),
-    getDoc(ref("comMembros", u.uid)).then((s) => (s.exists() ? s.data() : null)),
+    // Uma segunda tentativa se a primeira leitura falhar (rede do telemóvel a acordar).
+    getDoc(ref("comMembros", u.uid)).catch(() => new Promise((r) => setTimeout(r, 1200)).then(() => getDoc(ref("comMembros", u.uid))))
+      .then((s) => (s.exists() ? s.data() : null)),
     u.emailVerified ? getDoc(ref("comConvites", email())).then((s) => (s.exists() ? s.data() : null)).catch(() => null) : null
   ]);
   return {

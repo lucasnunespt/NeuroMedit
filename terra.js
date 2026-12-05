@@ -70,10 +70,9 @@ export function criarTerra(o) {
   let T = null, W = 0, H = 0, dpr = 1, R0 = 0, sujo = true, vivo = true;
   let paisSel = "", cidSel = "", hover = null, voo = null, vel = { lon: 0, lat: 0 }, arrasto = null, chegou = !o.chegada;
   // Ser de luz no centro da Terra (dez 2026, opção o.ser = { lon, lat }: para onde está virado).
-  // A figura das meditações (js/luz-figure.js) medita no núcleo; o mar fica quase transparente
-  // e vê-se a Terra de trás em pontos ténues, por isso os continentes passam à frente e atrás dela.
-  // Roda com o globo (de perfil fica estreita, de costas espelhada) e respira no ciclo-mestre de 11 s.
-  let fig = null, figT0 = 0, figBuf = null;
+  // O mar fica transparente (só existe ele); um corpo de luz em 3D medita no núcleo, roda com o
+  // globo, respira no ciclo-mestre de 11 s e fica escondido onde um país passa à frente.
+  let figT0 = 0;
   // Fundo escuro? Lê-se pela cor do texto do tema (clara = tema escuro), sem depender do nome do tema.
   const temaEscuro = () => {
     cx.fillStyle = COR?.terra || "#000"; const c = cx.fillStyle;   // o canvas normaliza: "#rrggbb" ou "rgba(...)"
@@ -108,7 +107,7 @@ export function criarTerra(o) {
     atm.addColorStop(0, COR.halo); atm.addColorStop(1, "transparent");
     cx.globalAlpha = 0.34; cx.fillStyle = atm; cx.beginPath(); cx.arc(ox, oy, R * 1.12, 0, Math.PI * 2); cx.arc(ox, oy, R, 0, Math.PI * 2, true); cx.fill("evenodd");
     // Oceano: um véu dourado e uma luz de cima à esquerda. De perto, o mar volta ao escuro e a terra sobressai.
-    const perto = Math.min(1, 1.6 / v.zoom) * (o.ser ? 0.3 : 1);
+    const perto = Math.min(1, 1.6 / v.zoom) * (o.ser ? 0 : 1);
     cx.globalAlpha = 0.22 * perto; cx.fillStyle = COR.mar; cx.beginPath(); cx.arc(ox, oy, R, 0, Math.PI * 2); cx.fill();
     const mar = cx.createRadialGradient(ox - R * 0.35, oy - R * 0.4, R * 0.1, ox, oy, R);
     mar.addColorStop(0, COR.mar); mar.addColorStop(1, "transparent");
@@ -159,48 +158,96 @@ export function criarTerra(o) {
     else etq.classList.remove("is-on");
   }
 
+  // Corpo de luz em 3D: nuvem de pontos com a silhueta da pessoa de luz (js/luz-figure.js),
+  // com profundidade (corte elíptico do corpo; as pernas cruzadas avançam). Roda de verdade com
+  // o globo: de lado vê-se a espessura do corpo, os pontos de trás ficam mais ténues.
+  function criarCorpo(F) {
+    const base = F.create({ points: 900 }), n = 1100, pts = [];
+    for (let k = 0; k < 2400; k++) pts.push(base.randomPoint());
+    const lin = new Map();   // meia-largura do corpo por faixa de altura (a cada 6 unidades)
+    for (const p of pts) { const b = Math.round(p.y / 6); const l = lin.get(b) || [p.x, p.x]; lin.set(b, [Math.min(l[0], p.x), Math.max(l[1], p.x)]); }
+    const corpo = [];
+    for (let k = 0; k < n; k++) {
+      const p = pts[(Math.random() * pts.length) | 0], [a, b] = lin.get(Math.round(p.y / 6)) || [p.x - 1, p.x + 1];
+      const meio = (a + b) / 2, mw = Math.max(4, (b - a) / 2), u = Math.max(-1, Math.min(1, (p.x - meio) / mw));
+      const fundo = mw * 0.55 * Math.sqrt(1 - u * u);                 // espessura: elipse no corte
+      const pernas = p.y > 150 ? (p.y - 150) * 0.9 : 0;               // joelhos à frente
+      corpo.push({ x: (p.x - 100) / 200, y: (p.y - 106) / 200, z: ((Math.random() * 2 - 1) * fundo + pernas * 0.5) / 200,
+        s: 0.6 + Math.random() * 0.9, f: 0.4 + Math.random() * 0.8, ph: Math.random() * 6.28 });
+    }
+    return corpo;
+  }
+  let corpo = null, brilho = null, nucleoBuf = null;
+  function sprite() {
+    if (brilho) return brilho;
+    brilho = document.createElement("canvas"); brilho.width = brilho.height = 32;
+    const g = brilho.getContext("2d"), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, "rgba(255,250,232,1)"); gr.addColorStop(0.25, "rgba(255,228,168,.55)"); gr.addColorStop(0.6, "rgba(233,196,106,.14)"); gr.addColorStop(1, "rgba(233,196,106,0)");   // as cores da Luz (luz-glow-core, luz-glow-mid, luz-gold)
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return brilho;
+  }
   function desenharNucleo(t, R, ox, oy) {
-    // 1. A Terra de trás, vista através do mar: pontos ténues (espelhados pela projeção, c < 0).
-    for (let i = 0; i < T.N; i += 2) {
-      const [x, y, c] = proj(T.pts[i * 3], T.pts[i * 3 + 1], T.pts[i * 3 + 2]);
-      if (c >= 0) continue;
-      cx.globalAlpha = 0.1 * -c; cx.fillStyle = T.cod[i] ? COR.ativo : COR.terra; cx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
-    }
-    // 2. O ser de luz: some ao aproximar (de perto vê-se a superfície, não o núcleo).
     const F = window.NeuroMeditLuzFigure;
-    const vis = Math.max(0, Math.min(1, 2.4 - v.zoom));
+    const vis = Math.max(0, Math.min(1, 2.4 - v.zoom));   // de perto vê-se a superfície, não o núcleo
     if (!F || vis <= 0) return;
-    if (!fig) { fig = F.create({ points: 420 }); figT0 = t; }
+    if (!corpo) { corpo = criarCorpo(F); figT0 = t; }
     const seg = t / 1000, b = reduz ? 0.5 : F.breath(seg);
-    const form = reduz ? 1 : Math.min(1, (t - figT0) / 3200);   // forma-se devagar, discreto
-    // Energia: um brilho que se expande a cada inspiração.
-    const rr = R * (0.32 + 0.16 * b);
-    const g = cx.createRadialGradient(ox, oy, 0, ox, oy, rr);
+    const form = reduz ? 1 : Math.min(1, (t - figT0) / 3200);
+    const escuro = temaEscuro();
+    // Tudo num desenho à parte: depois, os países da frente "apagam" o corpo onde passam por cima.
+    const bw = Math.ceil(W * dpr), bh = Math.ceil(H * dpr);
+    if (!nucleoBuf || nucleoBuf.width !== bw || nucleoBuf.height !== bh) { nucleoBuf = document.createElement("canvas"); nucleoBuf.width = bw; nucleoBuf.height = bh; }
+    const bx = nucleoBuf.getContext("2d");
+    bx.setTransform(dpr, 0, 0, dpr, 0, 0); bx.globalCompositeOperation = "source-over"; bx.globalAlpha = 1; bx.clearRect(0, 0, W, H);
+    // 1. Energia: um brilho que se expande a cada inspiração.
+    const rr = R * (0.26 + 0.14 * b);
+    const g = bx.createRadialGradient(ox, oy, 0, ox, oy, rr);
     g.addColorStop(0, COR.halo); g.addColorStop(1, "transparent");
-    cx.globalAlpha = (0.16 + 0.14 * b) * vis * form; cx.fillStyle = g; cx.beginPath(); cx.arc(ox, oy, rr, 0, Math.PI * 2); cx.fill();
-    // Rotação com o globo: largura = cos da diferença de longitude (de costas, espelhado).
-    const dl = (v.lon - o.ser.lon) * Math.PI / 180, df = (v.lat - o.ser.lat) * Math.PI / 180;
-    const sx = Math.cos(dl), sy = Math.max(0.55, Math.cos(df));
-    const largura = Math.sign(sx || 1) * Math.max(0.16, Math.abs(sx));
-    const tam = R * 0.5;
-    cx.globalAlpha = 1;
-    if (temaEscuro()) {
-      cx.save(); cx.translate(ox, oy); cx.scale(largura, sy);
-      fig.draw(cx, 0, tam * 0.06, tam, seg, { form, breath: b, glow: 0.85 * vis, still: reduz });
-      cx.restore();
-    } else {
-      // Temas claros: a luz "lighter" desapareceria no fundo claro. Desenha-se à parte e pinta-se
-      // a silhueta na cor do acento do tema (como os pontos da Terra).
-      const n = Math.ceil(tam * 1.4 * dpr);
-      if (!figBuf || figBuf.width !== n) { figBuf = document.createElement("canvas"); figBuf.width = figBuf.height = n; }
-      const bx = figBuf.getContext("2d"); bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, n, n);
-      bx.globalCompositeOperation = "source-over";
-      fig.draw(bx, n / 2, n / 2 + tam * 0.06 * dpr, tam * dpr, seg, { form, breath: b, glow: vis, still: reduz, soPontos: true });
-      bx.globalCompositeOperation = "source-in"; bx.globalAlpha = 1; bx.fillStyle = COR.ouro; bx.fillRect(0, 0, n, n);
-      cx.save(); cx.translate(ox, oy); cx.scale(largura, sy);
-      cx.globalAlpha = 1; cx.drawImage(figBuf, -n / dpr / 2, -n / dpr / 2, n / dpr, n / dpr); cx.drawImage(figBuf, -n / dpr / 2, -n / dpr / 2, n / dpr, n / dpr); // duas vezes: os pontos ficam nítidos no claro
-      cx.restore();
+    bx.globalAlpha = (0.14 + 0.12 * b) * form; bx.fillStyle = g; bx.beginPath(); bx.arc(ox, oy, rr, 0, Math.PI * 2); bx.fill();
+    // 2. O corpo: rodar à volta do eixo vertical (longitude) e inclinar com a latitude.
+    const th = (v.lon - o.ser.lon) * Math.PI / 180, ph = (v.lat - o.ser.lat) * Math.PI / 180;
+    const ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph);
+    const tam = R * 0.5 * (1 + 0.03 * (b - 0.5)), spr = sprite();
+    const proj3 = corpo.map((p) => {
+      const x1 = p.x * ct - p.z * st, z1 = p.x * st + p.z * ct;
+      const y2 = p.y * cp - z1 * sp, z2 = p.y * sp + z1 * cp;
+      return [x1, y2, z2, p];
+    }).sort((a, c) => a[2] - c[2]);     // de trás para a frente
+    const visiveis = Math.floor(proj3.length * form);
+    bx.globalCompositeOperation = escuro ? "lighter" : "source-over";
+    for (let k = 0; k < proj3.length; k++) {
+      const [x, y, z, p] = proj3[k];
+      if (p.s * 1000 % proj3.length > visiveis && form < 1) continue;
+      const tw = reduz ? 1 : 0.75 + 0.25 * Math.sin(seg * p.f * 2 + p.ph);
+      const prof = Math.max(0.25, Math.min(1, 0.6 + z * 6));        // mais perto = mais brilhante
+      const d = Math.max(1.2, tam * 0.02 * p.s * (0.8 + 0.4 * prof));
+      bx.globalAlpha = (escuro ? 0.42 : 0.5) * prof * tw;
+      const px = ox + x * tam, py = oy + y * tam;
+      if (escuro) bx.drawImage(spr, px - d, py - d, d * 2, d * 2);
+      else { bx.fillStyle = COR.ouro; bx.beginPath(); bx.arc(px, py, d * 0.45, 0, Math.PI * 2); bx.fill(); }
     }
+    if (escuro) { // núcleo de luz na cabeça e no coração, com a cor dourada do tema
+      for (const [hy, hr, ha] of [[-0.3, 0.09, 0.5], [0.09, 0.12, 0.28]]) {
+        const hx = ox + (-0 * ct) * tam, yy = oy + hy * cp * tam, r = hr * tam * (0.9 + 0.25 * b);
+        const gg = bx.createRadialGradient(hx, yy, 0, hx, yy, r); gg.addColorStop(0, COR.ativo); gg.addColorStop(1, "transparent");
+        bx.globalAlpha = ha * form; bx.fillStyle = gg; bx.beginPath(); bx.arc(hx, yy, r, 0, Math.PI * 2); bx.fill();
+      }
+    }
+    // 3. Os países da frente passam por cima: apagam o corpo onde estão (como se o escondessem).
+    bx.globalCompositeOperation = "destination-out"; bx.globalAlpha = 1; bx.fillStyle = "#000";
+    const raio = Math.max(2, R * 0.017), lim = tam * 0.7;
+    bx.beginPath();
+    for (let i = 0; i < T.N; i++) {
+      const [x, y, c] = proj(T.pts[i * 3], T.pts[i * 3 + 1], T.pts[i * 3 + 2]);
+      if (c <= 0 || Math.abs(x - ox) > lim + rr || Math.abs(y - oy) > lim + rr) continue;
+      bx.moveTo(x + raio, y); bx.arc(x, y, raio, 0, Math.PI * 2);
+    }
+    bx.fill();
+    bx.globalCompositeOperation = "source-over";
+    // 4. Para o globo.
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalCompositeOperation = escuro ? "lighter" : "source-over"; cx.globalAlpha = vis;
+    cx.drawImage(nucleoBuf, 0, 0);
+    cx.restore();
     cx.globalAlpha = 1;
   }
 

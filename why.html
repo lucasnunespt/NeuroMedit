@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <link rel="canonical" href="about.html">
   <meta http-equiv="refresh" content="0; url=about.html">
-  <script>window.location.replace("about.html" + window.location.hash);</script>
+  <script>window.location.replace((/(^|\.)neuromedit\.com$|\.netlify\.app$|\.github\.io$/i.test(window.location.hostname) ? "about" : "about.html") + window.location.hash);</script>
 </head>
 <body>
   <p><a href="about.html">NeuroMedit</a></p>

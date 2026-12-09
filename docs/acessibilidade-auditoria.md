@@ -12,8 +12,8 @@ Ferramentas automáticas apanham cerca de um terço dos problemas. O resto só a
 
 ## Corrigido na 2.ª leva (branch `a11y-correcoes`, 9 dez)
 
-- **Links do rodapé**: área de toque de 44 px (eram 23 px), regra única em theme-sync.css.
-- **Configurações**: as opções passaram a ter 44 px de altura; os interruptores continuam a parecer 48×28, mas a área de toque é de 52×44.
+- **Links do rodapé**: área de toque com o token `--control-height` (50 px; eram 23 px), regra única em theme-sync.css.
+- **Configurações**: as opções passaram a ter a altura de `--control-height`; os interruptores continuam a parecer 48×28, mas a área de toque tem essa mesma altura.
 - **Botão principal da home**: o texto claro sobre dourado dava 3,07:1. Agora o texto é escuro (4,62:1) e o hover clareia (5,17:1). Os 10 temas passam no axe.
 - **Conversa a dois**: tem h1 (só para leitores de ecrã) e o nome no topo tem área de toque de 44 px.
 - **Cartão de Apoio**: sem título, já não mostra um h3 vazio.

@@ -588,9 +588,10 @@ body ::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb {
 body ::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:hover { background: var(--text-soft); background-clip: padding-box; }
 body ::-webkit-scrollbar-corner { background: transparent; }
 
-/* Acessibilidade (dez 2026): os links do rodapé tinham 23 px de altura. Alvo de toque de 44 px
+/* Acessibilidade (dez 2026): os links do rodapé tinham 23 px de altura. Alvo de toque com o token
+   control-height
    (NN/g, zona do polegar; WCAG 2.5.8), sem mudar o tamanho do texto. Regra única para todas as páginas. */
-body .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+body .footer-links a { display: inline-flex; align-items: center; min-height: var(--control-height); }
 
 /* Acessibilidade (dez 2026): reflow a 320 px e com o texto a 200 % (WCAG 1.4.4 e 1.4.10).
    Nada pode obrigar a rolar para o lado: os links do rodapé passam à linha seguinte, os e-mails

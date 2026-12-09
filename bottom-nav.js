@@ -24,7 +24,13 @@
     search: '<svg viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle><path d="M15.8 15.8L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>'
   };
 
-  const page = (window.location.pathname.split("/").pop() || "home.html").toLowerCase();
+  /* Endereços limpos (dez 2026): no site publicado o endereço é /home e não /home.html.
+     Tudo aqui compara com o nome do ficheiro, por isso devolvemos o ".html" a quem não o tem. */
+  const pageName = (path, vazio) => {
+    const p = (path.split("/").pop() || vazio).toLowerCase();
+    return p.includes(".") ? p : p + ".html";
+  };
+  const page = pageName(window.location.pathname, "home.html");
   const LIBRARY_PAGES = [
     "library.html", "calm.html", "focus.html", "sleep.html", "states.html",
     "healing-return-to-yourself.html", "healing-remember-your-value.html",
@@ -87,7 +93,7 @@
       let usableHistory = false;
       try {
         const ref = document.referrer ? new URL(document.referrer) : null;
-        const refPage = ref ? (ref.pathname.split("/").pop() || "index.html").toLowerCase() : "";
+        const refPage = ref ? pageName(ref.pathname, "index.html") : "";
         usableHistory = Boolean(ref) &&
           ref.origin === window.location.origin &&
           ref.pathname !== window.location.pathname &&

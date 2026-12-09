@@ -697,7 +697,7 @@
   community.setAttribute("aria-label", "Comunidade");
   community.title = "Comunidade";
   community.innerHTML = ICON_PEOPLE;
-  if (/comunidade\.html$/.test(window.location.pathname)) community.setAttribute("aria-current", "page");
+  if (/comunidade(\.html)?$/.test(window.location.pathname)) community.setAttribute("aria-current", "page");
 
   // Novidades: os avisos da comunidade para esta pessoa (pedido aprovado, respostas,
   // grupos). Só se leem ao abrir: sem contagem, sem ponto a chamar a atenção.

@@ -48,6 +48,28 @@ Antes de criar um componente novo, usa um destes:
 
 Fora do design system por agora (não copiar como modelo sem o propor antes): cabeçalho, folha "Menu", painel de definições e ecrã de feedback. Estão por documentar, por esta ordem, em `project/07-roadmap.md` do design system.
 
+## Propostas para o design system (por aprovar)
+
+Já estão no site, mas ainda não estão no design system. Ficam aqui descritas para o Lucas decidir se entram como componentes, com este nome ou outro. Até lá, não se copiam como modelo noutras páginas.
+
+### SerDeLuzNoGlobo — a pessoa de luz no centro da Terra (dez 2026, PR #50)
+
+- **O que é**: a figura da Luz (a mesma das meditações, `js/luz-figure.js`) em 3D, sentada a meditar no núcleo do globo da Comunidade. É decorativa: o globo continua a ser o único elemento com significado (`role="img"` e descrição).
+- **Onde**: só no globo da Comunidade (`terra.js`, opção `ser: { lon, lat }`). Um por ecrã.
+- **Forma**: cerca de 1100 pontos de brilho, com profundidade elíptica e as pernas para a frente. Roda com o globo, porque está "dentro" dele.
+- **Camadas**: o mar fica transparente enquanto o ser está ligado. Os países que passam à frente apagam o ser onde lhe tocam (`destination-out`), por isso a terra prevalece sempre.
+- **Cor**: as cores da Luz, `--luz-glow-core`, `--luz-glow-mid` e `--luz-gold`, em todos os temas. Nos temas claros, os pontos ganham a cor da terra para não desaparecerem (deteção pela luminância de `--terra-*`).
+- **Tamanho**: pequeno e discreto. Quando se aproxima (zoom acima de ~1,4), desvanece, porque de perto vê-se a superfície e não o núcleo.
+- **Movimento**: respira em `--duration-breath` (11 s: inspira 4,5 s, expira 6,5 s), o único loop permitido. Com "Reduzir animações" ou `prefers-reduced-motion`, fica parado a meio da respiração.
+
+### IntroducaoComunidade — primeira visita à Comunidade (dez 2026, PR #49)
+
+- **O que é**: três passos curtos sobre o globo da entrada, antes de qualquer pergunta. Aparece só na primeira visita (`localStorage` `nm-com-intro`) e pode ser revista.
+- **Passos**: 1) boas-vindas; 2) as cidades que brilham já têm comunidade, com a legenda do globo, que depois voa até Portugal; 3) o que se encontra lá, numa lista de três (sem feed infinito, sem contagens). Termina no passo do país, para a pessoa nunca escolher o país duas vezes.
+- **Estrutura**: título h1 com foco programático a cada passo, texto de apoio, um só botão primário ("Continuar", e no fim "Começar"), "Saltar introdução" sempre visível como link secundário e pontos de progresso (`aria-hidden`; o grupo anuncia "passo n de 3").
+- **Navegação**: durante a introdução, a barra de baixo some, como durante a prática, e a saída é "Saltar introdução". Depois, a entrada mostra os passos País · Cidade · Entrar · Cuidados, e a cidade aparece só como resumo com "trocar" (NN/g: não pedir o que já se sabe).
+- **Telemóvel**: o globo fica mais pequeno (`min(100%, 36vh)`) para o botão caber sempre na zona do polegar, sem rolar.
+
 ## Dívida conhecida
 
 O código atual ainda tem muitos valores literais que não correspondem a nenhum token (gradientes `--surface-static-*`, tokens `--header-*`, cores e durações soltas em várias páginas). Estão listados ficheiro a ficheiro, sem alterar nada, em [`docs/valores-fora-do-sistema.md`](docs/valores-fora-do-sistema.md). Ao tocar num desses ficheiros, não acrescentes valores novos; se puderes, troca o literal pelo token equivalente.

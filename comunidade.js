@@ -379,7 +379,9 @@ function direita(tela) {
 function cartaoApoio() {
   const a = S.apoio;
   if (!a) return "";
-  return `<section class="com-cartao com-cartao--p com-apoio" aria-labelledby="com-apoio-t"><p class="com-apoio-etq">${t("apoio_etq")} · ${esc(a.quem)}</p><h3 id="com-apoio-t" class="com-apoio-t">${esc(a.titulo)}</h3>${a.texto ? `<p class="com-suave com-peq">${esc(a.texto)}</p>` : ""}<a class="com-acao" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer sponsored">${t("apoio_ver")}</a></section>`;
+  // Dez 2026 (acessibilidade): sem título, o cartão não mostra um h3 vazio e é anunciado pela etiqueta.
+  const etq = `${t("apoio_etq")}${a.quem ? ` · ${esc(a.quem)}` : ""}`;
+  return `<section class="com-cartao com-cartao--p com-apoio" ${a.titulo ? `aria-labelledby="com-apoio-t"` : `aria-label="${etq}"`}><p class="com-apoio-etq">${etq}</p>${a.titulo ? `<h3 id="com-apoio-t" class="com-apoio-t">${esc(a.titulo)}</h3>` : ""}${a.texto ? `<p class="com-suave com-peq">${esc(a.texto)}</p>` : ""}<a class="com-acao" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer sponsored">${t("apoio_ver")}</a></section>`;
 }
 
 /* ---------- Capa da prática: um planeta de pontos de brilho ----------
@@ -820,7 +822,7 @@ function telaConversa() {
       ${c.denunciada ? "" : `<button type="button" class="com-acao com-acao--perigo" data-a="denunciar-conversa" data-v="${c.id}">${IC.bandeira}<span>${t("msg_denunciar")}</span></button>`}</div></details>` : "";
   // Dez 2026 (NN/g, chat): o topo e o campo ficam parados; só a conversa rola. No telemóvel ocupa o ecrã inteiro
   // e a página por trás fica presa (como no WhatsApp); no computador é um cartão da altura do ecrã.
-  return `<section class="com-chat" aria-label="${esc(t("msg_com", { n: o?.nome || t("papel_membro") }))}">
+  return `<section class="com-chat" aria-labelledby="com-chat-h1"><h1 id="com-chat-h1" class="com-so-leitor">${esc(t("msg_com", { n: o?.nome || t("papel_membro") }))}</h1>
     <div class="com-chat-topo"><a class="com-chat-ic" href="#mensagens" aria-label="${t("msgs_t")}" title="${t("msgs_t")}">${IC.voltar}</a>${rosto(o?.foto, o?.nome)}<div class="com-quem"><a class="com-nome-link" href="#u=${esc(o?.uid || "")}"><strong>${esc(o?.nome || t("papel_membro"))}</strong></a>${o?.usuario ? `<span>@${esc(o.usuario)}</span>` : ""}</div><span class="com-esp"></span>${menu}</div>
     ${!dentro ? `<p class="com-aviso-dm">${t("msg_admin_denuncia")}</p>${S.eu.admin ? `<div class="com-linha"><button class="com-opt" type="button" data-a="arquivar-conversa" data-v="${c.id}">${t("msg_arquivar")}</button></div>` : ""}` : ""}
     ${pedidoParaMim ? `<section class="com-cartao com-cartao--p com-novo"><p>${esc(t("msg_pedido_de", { n: o?.nome || "" }))}</p><div class="com-linha"><button class="com-pri" type="button" data-a="aceitar-conversa" data-v="${c.id}">${t("msg_aceitar")}</button><button class="com-acao" type="button" data-a="bloquear-conversa" data-v="${c.id}">${t("msg_bloquear")}</button></div></section>` : ""}
@@ -1091,7 +1093,7 @@ function escolherNoGlobo(pais, cidade) {
     S.paisEscolhido = pais; S.cidadeEscolhida = cidade; S.semCidade = false; guardarEscolha(); desenhar();
   } else {
     S.paisAberto = pais; S.cidadeMarcada = cidade; desenhar();
-    if (cidade) document.querySelector(`.com-cid-linha[data-cid="${cidade}"]`)?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (cidade) document.querySelector(`.com-cid-linha[data-cid="${cidade}"]`)?.scrollIntoView({ block: "nearest", behavior: (matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("settings-muted-motion")) ? "auto" : "smooth" });
   }
 }
 function montarGlobo() {
@@ -1266,7 +1268,7 @@ const ACOES = {
   "intro-saltar": () => {
     try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
     S.intro = null; globo().limpar(); desenhar();
-    app.querySelector(".com-porta-passos")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    app.querySelector(".com-porta-passos")?.scrollIntoView({ block: "start", behavior: (matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("settings-muted-motion")) ? "auto" : "smooth" });
     focarPasso();
   },
   "intro-ver": () => { S.intro = 0; desenhar(); app.querySelector("#com-porta-t")?.focus({ preventScroll: true }); },
@@ -1309,7 +1311,7 @@ const ACOES = {
   "cancelar-edicao": () => { S.editando = ""; desenhar(); },
   "denunciar-resposta": async (v) => { if (await tentar(() => dados.denunciarResposta(S.aberto.id, v))) { aviso(t("a_denuncia")); await carregarRota(); } },
   "manter-resposta": async (v) => { if (await tentar(() => dados.manterResposta(S.aberto.id, v))) { aviso(t("a_mantida")); await carregarRota(); } },
-  "focar-comentario": () => { const c = document.getElementById("com-resp"); if (c) { c.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); c.focus({ preventScroll: true }); } },
+  "focar-comentario": () => { const c = document.getElementById("com-resp"); if (c) { c.scrollIntoView({ block: "center", behavior: (matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("settings-muted-motion")) ? "auto" : "smooth" }); c.focus({ preventScroll: true }); } },
   "tirar-anfitriao": async (v) => {
     const c = cidadeDe(S.cidadeId); if (!c) return;
     const nome = S.cidadeInfo.anfitrioes.find((a) => a.id === v)?.nome || "";

@@ -113,6 +113,8 @@ body{
   max-width:44ch; font-size:1rem; color:var(--text-soft); line-height:1.7; margin-bottom:2.4rem;
 }
 .closing-actions{ display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; }
+/* Dez 2026: com o texto a 200 % o botão passava da largura do ecrã (WCAG 1.4.10). */
+.closing-actions .button{ max-width:100%; white-space:normal; text-align:center; overflow-wrap:break-word; }
 .button{
   display:inline-flex; align-items:center; justify-content:center;
   min-height:50px; padding:.95rem 1.7rem; border-radius:999px;

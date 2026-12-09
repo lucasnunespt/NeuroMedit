@@ -26,7 +26,7 @@ Afinal não eram problemas: a entrada da Comunidade tem `<main>` e h1, e o globo
 
 - [ ] **Contraste sobre gradientes e imagens**: o axe deixou 23 a 57 elementos por página "por decidir". Verificar à mão nos 10 temas (hero, cartões da biblioteca).
 - [ ] **Sessões de meditação com VoiceOver**: confirmar que o play, a pausa e o Sair se anunciam com nome e estado, e que a respiração animada não rouba o foco.
-- [ ] **Chat dos grupos (PR #54)**: ganhar o mesmo h1 só para leitores de ecrã da conversa a dois, depois do merge.
+- [x] **Chat dos grupos**: o mesmo h1 só para leitores de ecrã foi acrescentado ao PR #54.
 
 ## 2.ª ronda (precisa do Lucas e de um telemóvel)
 1. iPhone com VoiceOver: Início → Biblioteca → uma sessão → Comunidade (entrada, mensagem, grupo).

@@ -311,7 +311,7 @@ function lugarAtual(tela) {
   if (tela === "cidade") return cidadeDe(S.cidadeId)?.nome || t("cid_todas");
   if (tela === "cidades") return t("cid_todas");
   if (tela === "circulo" || tela === "partilha") return circ(S.circulos.find((x) => x.id === S.circuloId) || {}).nome || t("circulos");
-  if (tela === "grupos" || tela === "grupo") return t("grupos_t");
+  if (tela === "grupos" || tela === "grupo" || tela === "grupo-pessoas") return t("grupos_t");
   if (tela === "mensagens" || tela === "conversa") return t("msgs_t");
   if (tela === "perfil") return t("ajustes_t");
   if (tela === "gestao") return t("gestao");
@@ -342,7 +342,7 @@ function lateral(tela) {
     <p class="com-cap">${t("circulos")}</p>
     <nav class="com-lista">
       ${S.circulos.map(circ).map((c) => `<a class="com-circ ${(tela === "circulo" || tela === "partilha") && c.id === S.circuloId ? "is-on" : ""}" href="#c=${c.id}"${(tela === "circulo" || tela === "partilha") && c.id === S.circuloId ? ' aria-current="page"' : ""}><span>${esc(c.nome)}</span><small>${esc(c.sub || "")}</small></a>`).join("")}
-      <a class="com-circ ${tela === "grupos" || tela === "grupo" ? "is-on" : ""}" href="#grupos"><span>${t("grupos_t")}</span><small>${t("grupos_s")}</small></a>
+      <a class="com-circ ${tela === "grupos" || tela === "grupo" || tela === "grupo-pessoas" ? "is-on" : ""}" href="#grupos"><span>${t("grupos_t")}</span><small>${t("grupos_s")}</small></a>
     </nav>
     <div class="com-esq-fim">
       <a class="com-calma" href="index.html">${IC.sol}<span>${t("calma")}<small>${t("calma_s")}</small></span></a>
@@ -742,16 +742,30 @@ function telaGrupo() {
       <p class="com-suave com-peq">${t("grupo_vitrine_d")}</p>
       <div class="com-linha" style="justify-content:center"><button class="com-pri" type="button" data-a="entrar-grupo" data-v="${g.id}">${t("entrar_grupo")}</button></div></section>`;
   const dono = eu.admin || g.criador === eu.uid;
+  const saio = g.criador !== eu.uid && (g.membros || []).includes(eu.uid);
+  const menu = dono || saio ? `<details class="com-menu"><summary aria-label="${t("mais_opcoes")}" title="${t("mais_opcoes")}">${IC.pontos}</summary><div class="com-menu-lista">
+      ${dono ? `<a class="com-acao" href="#gp=${g.id}">${t("quem_grupo")}</a>` : ""}
+      ${saio ? `<button class="com-acao" type="button" data-a="sair-grupo" data-v="${g.id}">${t("sair_grupo")}</button>` : ""}</div></details>` : "";
+  // Dez 2026 (NN/g, chat): o mesmo modelo das mensagens diretas. O topo e o campo ficam parados e só a
+  // conversa rola; no telemóvel ocupa o ecrã inteiro e a página por trás fica presa. Quem está no grupo
+  // (só para quem o criou) passou para uma página própria, aberta pelo menu.
+  return `<section class="com-chat" aria-label="${esc(g.nome)}">
+    <div class="com-chat-topo"><a class="com-chat-ic" href="#grupos" aria-label="${t("grupos_t")}" title="${t("grupos_t")}">${IC.voltar}</a><span class="com-ic" aria-hidden="true">${IC.conversa}</span><div class="com-quem"><strong>${esc(g.nome)}</strong><span>${g.tipo === "privado" ? t("so_inclusao") : t("aberto")}</span></div><span class="com-esp"></span>${menu}</div>
+    <div class="com-conversa com-chat-msgs" id="com-msgs" role="log" aria-label="${t("mensagens")}" aria-live="polite">${mensagens()}</div>
+    ${campoChat("mensagem", "com-msg")}
+    <p class="com-chat-nota com-suave com-peq">${t("privacidade_grupo")}</p>
+  </section>`;
+}
+/** Quem está no grupo: tirar e incluir pessoas. Só para quem criou o grupo (e a gestão). */
+function telaGrupoPessoas() {
+  const g = S.grupo, eu = S.eu;
+  if (!g || g.vitrine || !(eu.admin || g.criador === eu.uid)) return telaGrupo();
   const fora = S.pessoas.filter((m) => !(g.membros || []).includes(m.id));
   const dentro = S.pessoas.filter((m) => (g.membros || []).includes(m.id));
-  return `<a class="com-acao com-acao--solta" href="#grupos">${IC.voltar}<span>${t("grupos_t")}</span></a>
-    <div class="com-linha"><span class="com-ic">${IC.conversa}</span><div class="com-quem"><h1 class="com-h2">${esc(g.nome)}</h1><span>${g.tipo === "privado" ? t("so_inclusao") : t("aberto")}</span></div><span class="com-esp"></span>${g.criador !== eu.uid && (g.membros || []).includes(eu.uid) ? `<button class="com-acao" type="button" data-a="sair-grupo" data-v="${g.id}">${t("sair_grupo")}</button>` : ""}</div>
-    <section class="com-cartao com-conversa" id="com-msgs" aria-label="${t("mensagens")}" aria-live="polite">${mensagens()}</section>
-    <form class="com-linha" data-f="mensagem"><label class="com-so-leitor" for="com-msg">${t("mensagem")}</label><input id="com-msg" class="com-campo com-campo--cresce" name="texto" type="text" maxlength="1000" placeholder="${t("msg_ph")}" autocomplete="off" required><button class="com-pri" type="submit" aria-label="${t("enviar")}">${IC.enviar}</button></form>
-    <p class="com-suave com-peq">${t("privacidade_grupo")}</p>
-    ${dono ? `<section class="com-cartao com-cartao--p"><h3>${t("quem_grupo")}</h3>
+  return `<a class="com-acao com-acao--solta" href="#g=${g.id}">${IC.voltar}<span>${esc(g.nome)}</span></a>
+    <section class="com-cartao com-cartao--p"><h1 class="com-h2">${t("quem_grupo")}</h1>
       ${dentro.map((m) => `<div class="com-linha"><span class="com-ini" aria-hidden="true">${esc(inicial(m.nome))}</span><span class="com-quem com-quem--larga"><strong>${esc(m.nome)}</strong></span>${m.id !== g.criador ? `<button class="com-acao" type="button" data-a="tirar-do-grupo" data-v="${m.id}">${t("tirar")}</button>` : `<span class="com-etq">${t("criou")}</span>`}</div>`).join("")}
-      ${fora.length ? `<form class="com-linha com-linha--base" data-f="por-no-grupo"><div class="com-sel com-sel--larga"><label class="com-peq com-suave" for="com-pg">${t("incluir")}</label><select id="com-pg" class="com-campo" name="pessoa">${fora.map((m) => `<option value="${m.id}">${esc(m.nome)}</option>`).join("")}</select></div><button class="com-opt" type="submit">${t("incluir_btn")}</button></form>` : ""}</section>` : ""}`;
+      ${fora.length ? `<form class="com-linha com-linha--base" data-f="por-no-grupo"><div class="com-sel com-sel--larga"><label class="com-peq com-suave" for="com-pg">${t("incluir")}</label><select id="com-pg" class="com-campo" name="pessoa">${fora.map((m) => `<option value="${m.id}">${esc(m.nome)}</option>`).join("")}</select></div><button class="com-opt" type="submit">${t("incluir_btn")}</button></form>` : ""}</section>`;
 }
 function mensagens() {
   const g = S.grupo, eu = S.eu;
@@ -1107,13 +1121,13 @@ function desenhar() {
   document.body.classList.toggle("com-intro-aberta", !S.user && S.intro !== null);
   if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); return; }
   const { chave } = rota();
-  const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade" }[chave] || "circulo";
-  const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade }[tela]();
+  const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gp: "grupo-pessoas", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade" }[chave] || "circulo";
+  const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, "grupo-pessoas": telaGrupoPessoas, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade }[tela]();
   app.classList.add("com-pagina--app");
   app.innerHTML = `<div class="com-lay">${lateral(tela)}<main class="com-meio">${meio}</main>${direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
-  document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);
+  document.documentElement.classList.toggle("com-chat-fixo", (tela === "conversa" && !!S.conv) || (tela === "grupo" && !!S.grupo && !S.grupo.vitrine));
   if (tela === "conversa" && D.id && D.id === S.conv?.id) fecharDoca();
   if (tela === "grupo" || tela === "conversa") rolarConversa();
   if (!D.id) retomarDoca();
@@ -1146,6 +1160,9 @@ async function carregarRota() {
           if (caixa) { caixa.innerHTML = mensagens(); rolarConversa(); }
         }, () => {});
       }
+    } else if (chave === "gp") {
+      S.grupo = await dados.grupo(valor).catch(() => null);
+      if (S.grupo && !S.grupo.vitrine && (S.eu.admin || S.grupo.criador === S.eu.uid)) S.pessoas = await dados.membrosAprovados().catch(() => []);
     } else if (chave === "gestao" && S.eu.admin) {
       const [membros, convites, denuncias, anfitriao, conversasDen] = await Promise.all([dados.membros(), dados.convites(), dados.denunciadas(), dados.pedidosAnfitriao().catch(() => []), dados.conversasDenunciadas().catch(() => [])]);
       S.gestao = { membros, convites, denuncias, anfitriao, conversasDen };
@@ -1420,7 +1437,7 @@ const FORMS = {
   "por-no-grupo": async (f) => { if (await tentar(() => dados.porNoGrupo(S.grupo, new FormData(f).get("pessoa")))) await carregarRota(); },
   apoio: async (f) => { const d = new FormData(f); const v = { quem: d.get("quem").trim(), titulo: d.get("titulo").trim(), texto: d.get("texto").trim(), link: d.get("link").trim() }; if (await tentar(() => dados.guardarApoio(v))) { S.apoio = { ...v, ativo: true }; aviso(t("apoio_ok")); desenhar(); } },
   dm: async (f) => { const campo = f.elements.texto; const texto = campo.value.trim(); if (!texto || !S.conv) return; campo.value = ""; campo.style.height = ""; if (await tentar(() => dados.escrever(S.conv, { texto, nome: S.eu.nome }))) { S.conv.ultimaPor = S.eu.uid; } else campo.value = texto; campo.focus(); },
-  mensagem: async (f) => { const campo = f.elements.texto; const texto = campo.value.trim(); if (!texto) return; campo.value = ""; if (!await tentar(() => dados.enviarMensagem(S.grupo.id, { texto, nome: S.eu.nome }))) campo.value = texto; campo.focus(); },
+  mensagem: async (f) => { const campo = f.elements.texto; const texto = campo.value.trim(); if (!texto) return; campo.value = ""; campo.style.height = ""; if (!await tentar(() => dados.enviarMensagem(S.grupo.id, { texto, nome: S.eu.nome }))) campo.value = texto; campo.focus(); },
   canal: async (f) => { const d = new FormData(f); const titulo = d.get("titulo").trim(); if (await tentar(() => dados.publicarNoCanal({ titulo, texto: d.get("texto").trim(), nome: S.eu.nome }))) { await carregarLados(); desenhar(); dados.avisarSeguidores(t("av_seg_aviso", { n: S.eu.nome, a: titulo }), "comunidade.html"); } },
   "pedir-anfitriao": async (f) => {
     const d = new FormData(f); const cidade = (f.dataset.cidade || d.get("cidade") || "").trim(); const sobre = String(d.get("sobre") || "").trim();

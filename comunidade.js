@@ -749,7 +749,7 @@ function telaGrupo() {
   // Dez 2026 (NN/g, chat): o mesmo modelo das mensagens diretas. O topo e o campo ficam parados e só a
   // conversa rola; no telemóvel ocupa o ecrã inteiro e a página por trás fica presa. Quem está no grupo
   // (só para quem o criou) passou para uma página própria, aberta pelo menu.
-  return `<section class="com-chat" aria-label="${esc(g.nome)}">
+  return `<section class="com-chat" aria-labelledby="com-chat-h1"><h1 id="com-chat-h1" class="com-so-leitor">${esc(g.nome)}</h1>
     <div class="com-chat-topo"><a class="com-chat-ic" href="#grupos" aria-label="${t("grupos_t")}" title="${t("grupos_t")}">${IC.voltar}</a><span class="com-ic" aria-hidden="true">${IC.conversa}</span><div class="com-quem"><strong>${esc(g.nome)}</strong><span>${g.tipo === "privado" ? t("so_inclusao") : t("aberto")}</span></div><span class="com-esp"></span>${menu}</div>
     <div class="com-conversa com-chat-msgs" id="com-msgs" role="log" aria-label="${t("mensagens")}" aria-live="polite">${mensagens()}</div>
     ${campoChat("mensagem", "com-msg")}

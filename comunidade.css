@@ -863,7 +863,8 @@ a.com-pratica:focus-visible { outline: 2px solid var(--accent-dark); outline-off
 .com-pessoa .com-h1 { margin: 0.4rem 0 0; }
 .com-pessoa-meta { justify-content: center; }
 .com-pessoa-bio { max-width: 46ch; margin: 0; line-height: 1.6; }
-.com-nome-link { color: inherit; text-decoration: none; }
+/* Dez 2026: área de toque de 44 px sem mudar o tamanho do nome (NN/g, WCAG 2.5.8). */
+.com-nome-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .com-nome-link:hover, .com-nome-link:focus-visible { text-decoration: underline; }
 /* "Preciso de calma agora": sempre à mão, no fim da barra lateral; leva ao alívio imediato. */
 .com-calma { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.4rem; padding: 0.7rem 0.85rem; border-radius: var(--radius-md); background: var(--accent-light); color: var(--button-text); text-decoration: none; transition: background-color var(--duration-quick) var(--easing-calm); }

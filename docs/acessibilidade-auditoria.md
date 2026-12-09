@@ -10,23 +10,23 @@ Ferramentas automáticas apanham cerca de um terço dos problemas. O resto só a
 - **Chat dos grupos**: o título "Quem está no grupo" saltava de nível (h1 → h3). Passou para uma página própria, com h1 (branch `chat-grupos`).
 - **Início com endereço limpo (/home)**: o Voltar aparecia e nenhum separador ficava marcado como atual (`aria-current`). Foi corrigido (branch `barra-inicio-sem-voltar`).
 
-## Por corrigir, por página
+## Corrigido na 2.ª leva (branch `a11y-correcoes`, 9 dez)
 
-### Todas as páginas
-- [ ] **Links do rodapé com 23 px de altura** (Filosofia, Colaboradores, Contato, Instagram). Ficam abaixo do mínimo de 24 px da WCAG 2.2 e longe dos 44 px que a NN/g recomenda para o polegar. O estilo está repetido em vários CSS (about.css, complete.css e outros); o melhor é passá-lo para o design system e dar `min-height: 44px` com `display: inline-flex`.
-- [ ] **Configurações**: os interruptores (48×28) e as opções (40 px de altura) ficam abaixo dos 44 px. Cumprem a WCAG, mas não a regra da zona do polegar do próprio design system.
-- [ ] **Tema sono**: o botão principal tem contraste de 2,95:1, e o mínimo para texto é 4,5:1. Escurecer o texto ou clarear o fundo nesse tema.
-- [ ] **Contraste por confirmar à mão**: entre 23 e 57 elementos por página ficaram "por decidir" no axe, porque estão sobre gradientes ou imagens (hero, cartões da biblioteca). Verificar com o Contrast Checker do design system nos 10 temas.
+- **Links do rodapé**: área de toque de 44 px (eram 23 px), regra única em theme-sync.css.
+- **Configurações**: as opções passaram a ter 44 px de altura; os interruptores continuam a parecer 48×28, mas a área de toque é de 52×44.
+- **Botão principal da home**: o texto claro sobre dourado dava 3,07:1. Agora o texto é escuro (4,62:1) e o hover clareia (5,17:1). Os 10 temas passam no axe.
+- **Conversa a dois**: tem h1 (só para leitores de ecrã) e o nome no topo tem área de toque de 44 px.
+- **Cartão de Apoio**: sem título, já não mostra um h3 vazio.
+- **"Reduzir animações"**: o globo (rotação, brilho de 11 s, ser de luz) e as rolagens suaves da Comunidade também param. Antes só paravam com a definição do sistema.
+- **Reflow a 320 px e texto a 200 %**: nenhuma página obriga a rolar para o lado (home, sobre, why, poema, criadores). Os links do rodapé passam à linha seguinte, os e-mails e os títulos quebram, os botões não passam do ecrã e a palavra decorativa da respiração é cortada.
 
-### Comunidade
-- [ ] **Sem `<main>` nem `<h1>` na entrada e no círculo**: o leitor de ecrã não consegue saltar para o conteúdo nem anunciar o título da página. A entrada (globo, introdução) precisa de um h1 visível ou só para leitores de ecrã.
-- [ ] **Cartão de Apoio com título vazio** quando o parceiro não tem título (`#com-apoio-t`): não mostrar o h3 vazio.
-- [ ] **Conversa a dois**: o nome no topo (link para o perfil) tem 24 px de altura. Alargar a área de toque a 44 px.
-- [ ] **Globo (canvas)**: confirmar que tem um texto alternativo com o que mostra (países com gente) e que a introdução se lê toda sem ver o globo.
+Afinal não eram problemas: a entrada da Comunidade tem `<main>` e h1, e o globo tem descrição (`role="img"` com aria-label). Na 1.ª ronda, os dados de teste estavam incompletos e a página nem chegou a abrir.
 
-### Sessões de meditação
-- [ ] Com VoiceOver: confirmar que o play, a pausa e o Sair se anunciam com nome e estado, e que a respiração animada não rouba o foco.
-- [ ] Confirmar que "Reduzir animações" também pára o brilho de 11 s.
+## Por corrigir
+
+- [ ] **Contraste sobre gradientes e imagens**: o axe deixou 23 a 57 elementos por página "por decidir". Verificar à mão nos 10 temas (hero, cartões da biblioteca).
+- [ ] **Sessões de meditação com VoiceOver**: confirmar que o play, a pausa e o Sair se anunciam com nome e estado, e que a respiração animada não rouba o foco.
+- [ ] **Chat dos grupos (PR #54)**: ganhar o mesmo h1 só para leitores de ecrã da conversa a dois, depois do merge.
 
 ## 2.ª ronda (precisa do Lucas e de um telemóvel)
 1. iPhone com VoiceOver: Início → Biblioteca → uma sessão → Comunidade (entrada, mensagem, grupo).

@@ -298,6 +298,13 @@ body.settings-open .settings-fab {
     box-shadow 0.3s ease;
 }
 
+/* Acessibilidade (dez 2026): o interruptor continua a parecer 48×28, mas a área de toque tem 52×44. */
+.setting-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -9px -3px;
+}
+
 .setting-toggle:checked {
   background: var(--accent);
   border-color: var(--accent-dark);
@@ -406,7 +413,7 @@ body.settings-open .settings-fab {
 
 .setting-select-option {
   appearance: none;
-  min-height: 32px;
+  min-height: 44px; /* alvo de toque (dez 2026); era 32px */
   padding: 0.35rem 0.72rem;
   border: 0;
   border-radius: 999px;
@@ -1044,7 +1051,7 @@ body.theme-late-night .auth-modal-close:hover {
 }
 
 .setting-select-group--grid .setting-select-option {
-  min-height: 40px;
+  min-height: 44px; /* alvo de toque (dez 2026); era 40px */
   padding: 0.4rem 0.5rem;
   border-radius: 10px;
   font-size: 0.86rem;

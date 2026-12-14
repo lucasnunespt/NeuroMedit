@@ -47,14 +47,14 @@ html.fb-luz [class*="-hero"] > .container > *{animation:none !important;opacity:
 .fb-luz-in .feedback-minimal-question{opacity:1}
 .fb-luz :is(.feedback-thank-you){color:var(--fb-soft) !important;font-size:.98rem !important}
 
-.fb-luz :is(.feedback-option,.feedback-btn.primary-button){
+.fb-luz :is(.feedback-option,.feedback-btn.primary-button,.feedback-btn.secondary-button){
   position:relative;border-radius:999px !important;min-height:48px;
   color:var(--fb-ink) !important;border:1px solid var(--fb-line) !important;
   background: transparent !important;
   box-shadow:0 0 14px var(--fb-glow),inset 0 0 12px rgba(233,196,106,.08) !important;
   text-shadow:0 0 10px var(--fb-glow);transform:none !important;
   transition:box-shadow .8s ease,border-color .8s ease,background-color .8s ease !important}
-.fb-luz :is(.feedback-option,.feedback-btn.primary-button):is(:hover,:focus-visible){outline:none;border-color:var(--fb-gold) !important;box-shadow:0 0 26px var(--fb-glow),inset 0 0 18px rgba(233,196,106,.14) !important}
+.fb-luz :is(.feedback-option,.feedback-btn.primary-button,.feedback-btn.secondary-button):is(:hover,:focus-visible){outline:none;border-color:var(--fb-gold) !important;box-shadow:0 0 26px var(--fb-glow),inset 0 0 18px rgba(233,196,106,.14) !important}
 .fb-luz .feedback-option{clip-path:inset(0 50% 0 50% round 999px);transition:clip-path 1.1s cubic-bezier(.45,0,.2,1),box-shadow .8s ease !important}
 .fb-luz-in .feedback-option{clip-path:inset(0 0 0 0 round 999px)}
 .fb-luz-in .feedback-option:nth-child(1){transition-delay:3.5s,0s !important}
@@ -69,3 +69,16 @@ html.fb-luz [class*="-hero"] > .container > *{animation:none !important;opacity:
   animation:fbLuzBloom 3.2s ease forwards}
 @keyframes fbLuzBloom{0%{opacity:1}100%{opacity:0}}
 @keyframes fbLuzIn{from{opacity:0}to{opacity:1}}
+
+/* dez 2026: a frase de despedida já agradece; o "Obrigado, resposta salva" fica só para leitores de ecrã */
+.fb-luz body.feedback-answered .feedback-thank-you{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* selo do resultado e frase, no dourado da Luz */
+.fb-luz .checkin-selo{background:transparent;border-color:var(--fb-line);color:var(--fb-ink);box-shadow:0 0 12px var(--fb-glow)}
+.fb-luz .checkin-selo-icone{color:var(--fb-gold)}
+.fb-luz :is(.checkin-selo-meta,.checkin--fim .checkin-nota){color:var(--fb-soft)}
+/* o convite ao vivo é a ação principal: contorno de luz e o único botão dourado */
+.fb-luz body .complete-card.convite-presencial,.fb-luz body.complete-body.feedback-minimal .complete-card.convite-presencial{margin-top:1rem !important;border:1px solid var(--fb-line) !important}
+.fb-luz .convite-presencial :is(h2,.complete-label){color:var(--fb-ink) !important}
+.fb-luz .convite-presencial .complete-meta{color:var(--fb-soft) !important}
+.fb-luz .convite-presencial .primary-button{background:var(--fb-gold) !important;border-color:var(--fb-gold) !important;color:#07060a !important;box-shadow:0 0 18px var(--fb-glow) !important;text-shadow:none !important}
+.fb-luz-day .convite-presencial .primary-button{color:#fff9ee !important}

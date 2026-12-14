@@ -13,6 +13,7 @@ window.NeuroMeditTranslations = {
     checkin_de5: "из 5",
     checkin_saiu: "а ушли",
     checkin_saiu_cap: "Вы ушли",
+    checkin_padrao_curto: "{m} из {n} практик",
     checkin_padrao: "За последние {n} практик вы уходили легче {m} раз(а).",
     checkin_porque: "Замечать разницу помогает мозгу связать практику с облегчением. Так привычка пускает корни.",
     checkin_depois: "А теперь, с каким состоянием вы уходите?",
@@ -1857,7 +1858,7 @@ window.NeuroMeditTranslations = {
     col_form_home: "На дому",
     col_form_online: "Онлайн",
     inperson_title: "Если хотите, можем помедитировать вместе, вживую.",
-    inperson_text: "Индивидуальная 30-минутная сессия со мной, здесь, в Лиссабоне.",
+    inperson_text: "Индивидуальная 30-минутная сессия со мной, здесь, в Лиссабоне. 3 сессии за 75 € в месяц.",
     inperson_cta: "Посмотреть дни и время",
     inperson_later: "Не сейчас"
   }

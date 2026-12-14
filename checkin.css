@@ -11,4 +11,12 @@
 .checkin-nota { margin: 0; color: var(--text-soft); font-size: 0.88rem; line-height: 1.5; }
 .checkin-opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .checkin-opcao { padding: 0 1.1rem; }
-.checkin--fim { padding: 1rem 1.1rem; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); }
+.checkin--fim { justify-items: center; gap: 0.6rem; margin: 0.25rem auto 1rem; text-align: center; }
+/* Selo no tom "feito" do Badge: superfície forte, borda line, check em accent-dark. */
+.checkin-selo { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.5rem; margin: 0;
+  padding: 0.45rem 0.95rem; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface-strong);
+  color: var(--text); font-size: 0.92rem; font-weight: 500; }
+.checkin-selo-icone { color: var(--accent-dark); }
+.checkin-selo-meta { color: var(--text-soft); font-weight: 400; }
+.checkin-selo-meta::before { content: "·"; margin-right: 0.5rem; }
+.checkin--fim .checkin-nota { max-width: 32ch; }

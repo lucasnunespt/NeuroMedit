@@ -765,7 +765,7 @@ body.feedback-minimal [data-feedback-actions][hidden] {
   display: none;
 }
 
-body.feedback-minimal [data-feedback-actions] .primary-button {
+body.feedback-minimal [data-feedback-actions] :is(.primary-button, .secondary-button) {
   flex: 0 0 100%;
   min-height: 48px;
   padding: 0.78rem 1.2rem;
@@ -1343,4 +1343,15 @@ body.complete-body.feedback-minimal.feedback-atmosphere .feedback-btn.primary-bu
 
 body.complete-body.feedback-minimal.feedback-atmosphere .feedback-ghost-link {
   color: var(--text-soft, var(--text));
+}
+
+/* Dez 2026: com o convite ao vivo no fim, "Continuar" passa a secundário (Button `secondary` do design system). */
+body.complete-body.feedback-minimal .feedback-btn.secondary-button,
+body.complete-body.feedback-minimal.feedback-atmosphere .feedback-btn.secondary-button {
+  min-height: var(--control-height);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
 }

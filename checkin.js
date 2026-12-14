@@ -4,7 +4,7 @@
    - Ecrã de preparação ([data-session-flow]): uma pergunta opcional de 1 (tenso) a 5 (calmo).
    - No fim: feedback.html já pergunta "Como você se sente agora?" (mais leve / igual / mais tenso);
      guardamos essa resposta junto da de antes. Em complete.html, que não pergunta, mostramos as mesmas três.
-   - Depois de responder: chegou em X de 5 · saiu mais leve, e o padrão das últimas práticas.
+   - Depois de responder: um selo "Saiu mais leve · 2 de 2 práticas" e uma frase (dez 2026: mais curto, para o convite ao vivo caber no ecrã).
    Porquê: notar a mudança ajuda o cérebro a ligar a prática ao alívio, e é isso que faz o hábito ganhar raiz.
    ========================================================== */
 (() => {
@@ -59,13 +59,17 @@
     const box = el("div", "checkin checkin--fim");
     box.setAttribute("role", "status");
     const frase = antes ? `${t("checkin_chegou", "Chegou em")} ${antes} ${t("checkin_de5", "de 5")} · ${t("checkin_saiu", "saiu")} ${ROT[depois]()}.` : `${t("checkin_saiu_cap", "Saiu")} ${ROT[depois]()}.`;
-    box.append(el("p", "checkin-q", frase));
+    // Um selo curto (o resultado e, se houver, o padrão) e uma frase: o histórico completo não é o essencial aqui.
+    const selo = el("p", "checkin-selo");
+    selo.append(el("span", "checkin-selo-icone", "✓"), el("span", "", frase.replace(/\.$/, "")));
     const ult = lista.slice(-7);
     if (ult.length >= 2) {
       const leves = ult.filter((x) => x.depois === "leve").length;
-      box.append(el("p", "checkin-nota", t("checkin_padrao", "Nas últimas {n} práticas, saiu mais leve em {m}.").replace("{n}", ult.length).replace("{m}", leves)));
+      const padrao = el("span", "checkin-selo-meta", t("checkin_padrao_curto", "{m} de {n} práticas").replace("{n}", ult.length).replace("{m}", leves));
+      padrao.title = t("checkin_padrao", "Nas últimas {n} práticas, saiu mais leve em {m}.").replace("{n}", ult.length).replace("{m}", leves);
+      selo.append(padrao);
     }
-    box.append(el("p", "checkin-nota", t("checkin_porque", "Reparar na diferença ajuda o cérebro a ligar a prática ao alívio. É assim que o hábito ganha raiz.")));
+    box.append(selo, el("p", "checkin-nota", t("checkin_porque", "Reparar na diferença ajuda o cérebro a ligar a prática ao alívio. É assim que o hábito ganha raiz.")));
     alvo.after(box);
   }
 

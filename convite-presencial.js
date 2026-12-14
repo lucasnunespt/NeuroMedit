@@ -1,8 +1,8 @@
 /**
  * convite-presencial.js — no fim de uma meditação, para quem entrou com conta,
- * um cartão discreto: "Se quiser, podemos meditar juntos, ao vivo."
+ * um cartão: "Se quiser, podemos meditar juntos, ao vivo." Aparece também a quem não tem conta (dez 2026).
  *
- * Regras (do mockup de 7 nov 2026): nunca interrompe, nunca aparece sem conta,
+ * Regras (do mockup de 7 nov 2026, revistas a 14 dez 2026): nunca interrompe,
  * não aparece se o Lucas pausou os pedidos, e "Agora não" esconde por 14 dias.
  * No ecrã de feedback, só aparece depois de a pessoa responder.
  */
@@ -37,9 +37,9 @@ function criarCartao(lugar) {
   caixa.innerHTML = `
     <p class="complete-label" data-i18n="set_inperson">${tr("set_inperson", "Meditação presencial")}</p>
     <h2 data-i18n="inperson_title">${tr("inperson_title", "Se quiser, podemos meditar juntos, ao vivo.")}</h2>
-    <p class="complete-meta" data-i18n="inperson_text">${tr("inperson_text", "Uma sessão individual de 30 minutos comigo, aqui em Lisboa.")}</p>
+    <p class="complete-meta" data-i18n="inperson_text">${tr("inperson_text", "Uma sessão individual de 30 minutos comigo, aqui em Lisboa. 3 sessões por 75 € por mês.")}</p>
     <div class="complete-actions">
-      <a href="reservar.html" class="button secondary-button" data-i18n="inperson_cta">${tr("inperson_cta", "Ver dias e horários")}</a>
+      <a href="reservar.html" class="button primary-button" data-i18n="inperson_cta">${tr("inperson_cta", "Ver dias e horários")}</a>
       <button type="button" class="feedback-ghost-link" data-agora-nao data-i18n="inperson_later">${tr("inperson_later", "Agora não")}</button>
     </div>`;
   caixa.querySelector("[data-agora-nao]").addEventListener("click", () => {
@@ -47,6 +47,8 @@ function criarCartao(lugar) {
     caixa.remove();
   });
   lugar.after(caixa);
+  // Um só botão principal por ecrã (design system): com o convite visível, "Continuar" passa a secundário.
+  document.querySelector("[data-feedback-actions] .primary-button")?.classList.replace("primary-button", "secondary-button");
 }
 
 function quandoVisivel(el, fn) {
@@ -60,8 +62,9 @@ if (lugar && !escondidoAgora()) {
   const sel = lugar.dataset.convitePresencial;
   const espera = sel ? document.querySelector(sel) : null;
   let feito = false;
-  onAuthStateChanged(auth, async (user) => {
-    if (feito || !user || !(await recebePedidos())) return;
+  // Também para quem chega sem conta (por exemplo, de um anúncio): é a ação principal do fim da meditação.
+  onAuthStateChanged(auth, async () => {
+    if (feito || !(await recebePedidos())) return;
     feito = true;
     if (espera) quandoVisivel(espera, () => criarCartao(lugar));
     else criarCartao(lugar);

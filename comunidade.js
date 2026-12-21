@@ -11,6 +11,7 @@
    ========================================================== */
 import * as dados from "./comunidade-dados.js";
 import { criarTerra } from "./terra.js";
+import { telaDias, ligarDias, direitaDias } from "./comunidade-dias.js";
 
 const app = document.getElementById("com-app");
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -315,6 +316,7 @@ function lugarAtual(tela) {
   if (tela === "mensagens" || tela === "conversa") return t("msgs_t");
   if (tela === "perfil") return t("ajustes_t");
   if (tela === "gestao") return t("gestao");
+  if (tela === "dias") return t("dias_t");
   return t("circulos");
 }
 function lateral(tela) {
@@ -345,7 +347,8 @@ function lateral(tela) {
       <a class="com-circ ${tela === "grupos" || tela === "grupo" ? "is-on" : ""}" href="#grupos"><span>${t("grupos_t")}</span><small>${t("grupos_s")}</small></a>
     </nav>
     <div class="com-esq-fim">
-      <a class="com-calma" href="index.html">${IC.sol}<span>${t("calma")}<small>${t("calma_s")}</small></span></a>
+      <a class="com-calma" href="index.html" aria-label="${t("calma")}: ${t("calma_s")}">${IC.sol}<span>${t("calma")}</span></a>
+      <a class="com-circ com-circ--conta ${tela === "dias" ? "is-on" : ""}" href="#dias"${tela === "dias" ? ' aria-current="page"' : ""}>${IC.agenda}<span>${t("dias_t")}<small>${t("dias_s")}</small></span></a>
       <a class="com-circ com-circ--conta ${tela === "mensagens" || tela === "conversa" ? "is-on" : ""}" href="#mensagens">${IC.conversa}${novasN() ? `<span class="com-dm-num" aria-hidden="true">${novasN()}</span>` : ""}<span>${t("msgs_t")}<small>${novasN() ? esc(t(novasN() === 1 ? "msgs_nova_1" : "msgs_nova_n", { n: novasN() })) : t("msgs_s")}</small></span></a>
       <a class="com-circ com-circ--conta ${tela === "perfil" ? "is-on" : ""}" href="#perfil">${IC.engrenagem}<span>${t("ajustes_t")}<small>${eu.usuario ? "@" + esc(eu.usuario) : t("ajustes_s")}</small></span></a>
       ${eu.professor ? `<details class="com-mais"><summary>${IC.mais}<span>${t("novo_circulo")}</span></summary><form class="com-novo" data-f="novo-circulo"><label class="com-so-leitor" for="com-nc">${t("nome_circulo")}</label><input id="com-nc" class="com-campo" name="nome" type="text" maxlength="60" placeholder="${t("nome_circulo")}" required><input class="com-campo" name="proposito" type="text" maxlength="240" placeholder="${t("proposito_ph")}" aria-label="${t("proposito_aria")}"><button class="com-opt" type="submit">${IC.mais} ${t("criar_circulo")}</button></form></details>` : ""}
@@ -504,6 +507,8 @@ function telaCirculo() {
 const PAISES = ["PT", "ES", "FR", "IT", "BR"];
 const nomePais = (cc) => { try { return new Intl.DisplayNames([lingua()], { type: "region" }).of(cc) || cc; } catch { return cc; } };
 const cidadeDe = (id) => S.cidades.find((c) => c.id === id);
+/** A cidade com latitude e país (da lista inicial), para "Dias na Terra" saber o hemisfério. */
+const cidadeComLugar = (id) => { const base = dados.CIDADES_INICIAIS.find((c) => c.id === id); const c = cidadeDe(id); return base ? { ...base, ...(c || {}), lat: base.lat, pais: base.pais } : null; };
 const souAnfitriao = (c) => Boolean(c && S.eu && (c.anfitrioes || []).includes(S.eu.uid));
 const hashDoMural = (id) => (cidadeDe(id) ? `#cidade=${id}` : `#c=${id}`);
 const slug = (txt) => String(txt || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
@@ -1107,10 +1112,10 @@ function desenhar() {
   document.body.classList.toggle("com-intro-aberta", !S.user && S.intro !== null);
   if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); return; }
   const { chave } = rota();
-  const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade" }[chave] || "circulo";
-  const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade }[tela]();
+  const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade", dias: "dias" }[chave] || "circulo";
+  const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade, dias: () => telaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade), motivos: S.eu.motivos }) }[tela]();
   app.classList.add("com-pagina--app");
-  app.innerHTML = `<div class="com-lay">${lateral(tela)}<main class="com-meio">${meio}</main>${direita(tela)}</div>`;
+  app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
   document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);
@@ -1477,6 +1482,7 @@ app.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && c.matches?.(".com-campo--balao") && matchMedia("(hover: hover) and (pointer: fine)").matches) { e.preventDefault(); c.form?.requestSubmit(); }
 });
 window.addEventListener("hashchange", () => { S.esqAberta = false; carregarRota(); });
+ligarDias(app, { t, aviso, redesenhar: () => desenhar(), perfil: () => S.eu });
 // Telemóvel: com a conversa aberta a página não rola; a altura segue o ecrã visível (teclado aberto
 // incluído, como no WhatsApp), para o campo de escrever nunca ficar escondido.
 function ajustarEcra() {

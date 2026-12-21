@@ -213,3 +213,24 @@ Próximas fases (por ordem):
 - **Check-in** (`checkin.js`): "Como você chega?" (1–5) antes de cada prática; no fim, a resposta de "Como você se sente agora?" fica junto e aparece a diferença e o padrão das últimas práticas. Só no aparelho (localStorage).
 - **Depoimentos dos alunos**: em "As minhas sessões", nas sessões feitas, "Deixar um depoimento" (`depoimentos/{reserva}`). O profissional aprova no painel (copia para o perfil) ou recusa (apaga).
 - **Perguntas e respostas** em `perfil.html`: quem tem conta pergunta (`perguntas`); só aparece a todos depois de respondida no painel (Perfil público › Perguntas na sua página).
+
+## Dias na Terra e o plano do ano (dez 2026)
+
+`comunidade-dias.js`, rota `#dias`, botão na coluna da esquerda logo abaixo de "Calma agora" (ícone `calendar`). Protótipo aprovado no canvas "NeuroMedit · Comunidade com a Redoma".
+
+**Copos e cofre (21 dez 2026).** Cada área do plano mostra um Copo (design system) que enche com o progresso; a linha tracejada é o ritmo esperado. A área Dinheiro vira um Cofre: a pessoa define quanto quer juntar no ano e vai somando o que guardou (número negativo para tirar). `E.cofre = {meta, guardado}` fica em `nm-dias`, só no aparelho, como o resto do plano. Moeda: real para cidades do Brasil, euro nas outras.
+
+- **Dias:** quantos dias a pessoa já viveu (um número só), a idade, "Hoje é todos os dias." e uma lista curta "A seguir" (aniversário, próxima estação, lua cheia e, se houver nos próximos 120 dias e for visível no país dela, um eclipse).
+- **Coluna da direita** (`direitaDias`): "O céu de hoje" (fase da Lua, quando fica cheia, próxima estação com hora) e "Até os N" (quanto do caminho até à idade escolhida). No telemóvel desce para baixo do conteúdo, como a `com-dir` das outras telas.
+- **Plano do ano**, com a estrutura do painel Metas 2027, mais simples: até 3 áreas (Corpo e mente, Trabalho, Projeto próprio, Aprender, Relações, Dinheiro), cada uma com meta, hábito e barra com a linha do ritmo esperado; "Hoje" (a semente, com visto; noutro dia pede uma nova); "Esta semana" (os hábitos com − e +); dia da revisão. Copiar e apagar (com segundo toque a confirmar).
+- **Dois caminhos:** Rápido (2 perguntas: o que quer para o ano e em que área, e a semente de hoje) ou Completo (6 passos: visão, áreas, metas, hábitos, ritmo, hoje). Em dezembro planeia-se o ano seguinte.
+- **Personalização sem perguntas a mais**, tudo no aparelho:
+  - as áreas vêm sugeridas pelos motivos de entrada (`motivos` da ficha: sono e calma → Corpo e mente; foco e prof → Trabalho), com a linha "Sugerido porque…";
+  - o hábito de Corpo e mente vem dos check-ins (`nm-checkins`): a hora habitual das práticas e quantas vezes saiu mais leve, a partir de 3 práticas;
+  - quem chega tenso (check-in 1 ou 2 nas últimas 3 horas) vê primeiro "Primeiro, a calma", com "Respirar agora" e "Planejar mesmo assim".
+- **Sem localização automática**, como o resto da Comunidade: o hemisfério vem da cidade escolhida (latitude em `cidades-lista.js`). Sem cidade, a pessoa escolhe norte ou sul. Perto do equador (|lat| < 8°) mostra equinócios e solstícios.
+- **Privacidade:** data de nascimento, plano, progresso e semana ficam só no aparelho (`localStorage`, chave `nm-dias`). Nada vai para o Firestore nem para as regras. `carregarEu()` passou a devolver `motivos`, que já estavam na ficha da própria pessoa. Guardar o plano na conta fica para depois da auditoria de dados, como opção que a pessoa liga.
+- **Design system:** só tokens e componentes da página (`com-cartao`, `com-pri`, `com-opt`, `com-acao`, `com-campo`); erro com o ícone `alert` em `accent-dark`; foco volta ao título a cada passo. "Calma agora" passou a branco quente (`luz-glow-core`), texto curto, pílula.
+- **Astronomia:** estações pelas fórmulas de Jean Meeus; fases da Lua aproximadas (± meio dia); eclipses da NASA (F. Espenak) até 2030, sem os penumbrais. Depois de 2030 a lista de eclipses fica vazia até alguém acrescentar os novos.
+- **Textos:** chaves `com_dias_*` nas cinco línguas (`translations-*.js`). `com_calma` ficou "Calma agora"; `com_calma_s` passou a ser só o nome acessível do botão.
+- **Fica para a segunda versão:** a Redoma como fundo opcional em Ajustes (primeiro entra no design system como proposta), guardar o plano na conta, eclipses depois de 2030.

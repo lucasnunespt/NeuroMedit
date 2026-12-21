@@ -45,6 +45,7 @@ Antes de criar um componente novo, usa um destes:
 | **LuzOrbButton** | O único controlo da versão Luz: círculo dourado de 58px só com ícone (play/pause), sempre sobre o escuro da Luz. | `.luz-orb-btn` em `luz-airlock.css` |
 | **Planeta** | Planeta de pontos de brilho para fundo de página: SVG base + SVG que respira em 11 s. Um por ecrã, num canto. | ativos do grupo Planetas no design system |
 | **SessionCard** | Cartão da biblioteca: disponível (link), "Em breve" (bloqueado, com ícone `lock`) ou com "Por que funciona" dobrado por baixo. Sempre dentro de `nm-session-grid`. | `library.html`, `library.css` (alinhamento em curso, ver Roadmap › Para o site) |
+| **Copo** | Progresso que enche como água num copo, com o ritmo esperado tracejado; variante **Cofre** para dinheiro (meta e quanto já guardou). Superfície ondula ao ritmo de `duration-breath`, parada com menos movimento. | `comunidade-dias.js` (`copoSvg`), `comunidade.css` (`.com-copo*`) |
 
 Fora do design system por agora (não copiar como modelo sem o propor antes): cabeçalho, folha "Menu", painel de definições e ecrã de feedback. Estão por documentar, por esta ordem, em `project/07-roadmap.md` do design system.
 

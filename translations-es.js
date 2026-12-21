@@ -1531,6 +1531,7 @@ window.NeuroMeditTranslations = {
     com_dias_semente_ex: "ej.: 18 h, en el cuarto: escribir 3 ideas",
     com_dias_semente_nova: "La semilla de hoy",
     com_dias_sul: "Hemisferio sur",
+    com_partilhar_pag: "Compartir esta página",
     com_dias_t: "Días en la Tierra",
     com_dias_tenso_calma: "Respirar ahora",
     com_dias_tenso_d: "Hoy llegaste con tensión. Con el cuerpo en alerta, planificar cuesta más: empieza por dos minutos de respiración.",

@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/neuromedit-symbol-vector.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="theme-sync.css">
+  <link rel="stylesheet" href="share-button.css">
   <script src="theme-sync.js"></script>
   <style>
     /* Formulário de entrada do profissional: uma pergunta por vez, como a conversa da reserva.
@@ -25,6 +26,7 @@
     .topo { padding-top: max(16px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 12px; min-height: 60px; }
     .topo img { width: 40px; height: 40px; padding: 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--luz-glow-core); }
     .topo strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; }
+    .topo .share-button { margin-left: auto; }
     .progresso { padding-top: 8px; min-height: 2.4em; }
     .progresso p { margin: 0 0 8px; color: var(--text-soft); font-size: 0.92rem; }
     .trilho { height: 4px; border-radius: var(--radius-pill); background: var(--line); overflow: hidden; }
@@ -104,6 +106,7 @@
   <header class="topo">
     <img src="assets/neuromedit-symbol-vector.svg" alt="" width="40" height="40">
     <strong>NeuroMedit</strong>
+    <button type="button" class="share-button share-button--page" data-share-button data-share-keep="query" aria-label="Compartilhar esta página" title="Compartilhar esta página" data-i18n="share_page_aria" data-i18n-attr="aria-label,title"></button>
   </header>
   <div class="progresso"><p data-passo-texto aria-live="polite"></p><div class="trilho" aria-hidden="true"><div class="feito" data-feito></div></div></div>
 
@@ -418,6 +421,7 @@
       else if (!ORDEM.includes(passo)) mostrar("nome");
     });
   </script>
+  <script src="share-button.js" defer></script>
   <script src="nav-global.js" defer></script>
 </body>
 </html>

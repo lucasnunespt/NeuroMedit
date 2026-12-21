@@ -18,6 +18,13 @@
  *  data-share-when="paused"      → só aparece com a sessão pausada
  *  data-share-source="last-session" → partilha a última meditação aberta
  *                                    (usado na tela de fim de sessão)
+ *  data-share-keep="query,hash"  → mantém no link o ?… e/ou o #… da página
+ *                                    (ex.: comunidade#cidade=lisboa, reservar?pro=…)
+ *  data-share-title="…"          → título do que se partilha
+ *
+ * Botões que aparecem depois de a página carregar (ex.: a Comunidade, que se
+ * desenha sozinha) também funcionam: o clique é tratado por delegação e o ícone
+ * é posto quando o botão entra na página.
  */
 (() => {
   const STORE_KEY = "neuromedit.lastSessionShare";
@@ -32,7 +39,6 @@
     </svg>`;
 
   const buttons = Array.from(document.querySelectorAll("[data-share-button]"));
-  if (!buttons.length) return;
 
   function language() {
     try {
@@ -57,8 +63,11 @@
     return title || "NeuroMedit";
   }
 
-  function pageUrl() {
-    return `${window.location.origin}${window.location.pathname}`;
+  function pageUrl(button) {
+    const keep = (button?.dataset.shareKeep || "").split(",").map((x) => x.trim());
+    return `${window.location.origin}${window.location.pathname}`
+      + (keep.includes("query") ? window.location.search : "")
+      + (keep.includes("hash") ? window.location.hash : "");
   }
 
   function shareDataFor(button) {
@@ -71,11 +80,12 @@
       }
       return { title: "NeuroMedit", url: `${window.location.origin}/library.html` };
     }
+    if (button.dataset.shareTitle) return { title: button.dataset.shareTitle, url: pageUrl(button) };
     // Páginas (Início, Biblioteca, Filosofia…): título completo, com a marca
     if (button.classList.contains("share-button--page")) {
-      return { title: document.title.trim() || "NeuroMedit", url: pageUrl() };
+      return { title: document.title.trim() || "NeuroMedit", url: pageUrl(button) };
     }
-    return { title: meditationTitle(), url: pageUrl() };
+    return { title: meditationTitle(), url: pageUrl(button) };
   }
 
   // ---------------------------------------------------------------------------
@@ -142,11 +152,18 @@
       : t("feedback_share_copy_failed", "Não foi possível copiar o link."));
   }
 
-  buttons.forEach((button) => {
+  function prepare(button) {
     if (!button.querySelector("svg")) button.insertAdjacentHTML("afterbegin", ICON);
     if (!button.getAttribute("aria-label")) button.setAttribute("aria-label", t("share_meditation_aria", "Compartilhar esta meditação"));
-    button.addEventListener("click", () => share(button));
+  }
+  buttons.forEach(prepare);
+  // Um só ouvinte para todos os botões, os de agora e os que vierem depois.
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-share-button]");
+    if (button) share(button);
   });
+  new MutationObserver(() => document.querySelectorAll("[data-share-button]:not(:has(svg))").forEach(prepare))
+    .observe(document.body, { childList: true, subtree: true });
 
   // ---------------------------------------------------------------------------
   // Página de meditação: esconder durante a reprodução

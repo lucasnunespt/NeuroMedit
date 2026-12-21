@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/neuromedit-symbol-vector.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="theme-sync.css">
+  <link rel="stylesheet" href="share-button.css">
   <script src="theme-sync.js"></script>
   <style>
     /* Reserva da sessão presencial: uma conversa com o Lucas, um passo por ecrã.
@@ -121,6 +122,7 @@
     <div class="topo-acoes" data-topo-conta hidden>
       <a href="#minhas" class="topo-link">As minhas sessões</a>
     </div>
+    <button type="button" class="share-button share-button--page" data-share-button data-share-keep="query" aria-label="Compartilhar esta página" title="Compartilhar esta página" data-i18n="share_page_aria" data-i18n-attr="aria-label,title"></button>
   </header>
   <p class="progresso" data-progresso aria-live="polite"></p>
 
@@ -673,6 +675,7 @@
       else mostrar();
     });
   </script>
+  <script src="share-button.js" defer></script>
   <script src="nav-global.js" defer></script>
 </body>
 </html>

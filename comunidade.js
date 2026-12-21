@@ -1105,6 +1105,12 @@ function montarGlobo() {
 }
 
 /* ---------- Desenhar ---------- */
+/** Compartilhar: só nas páginas que fazem sentido abrir de fora (nada privado: grupos, mensagens, perfil, gestão).
+ *  O link leva o # da página (ex.: comunidade#cidade=lisboa); o Dias na Terra partilha a ferramenta, nunca os dados de quem partilha. */
+const PARTILHAVEIS = ["circulo", "partilha", "cidade", "cidades", "dias"];
+const botaoPartilhar = (tela) => (PARTILHAVEIS.includes(tela)
+  ? `<div class="com-partilhar"><button type="button" class="share-button" data-share-button data-share-keep="hash" data-share-title="${esc(lugarAtual(tela))} · NeuroMedit" aria-label="${t("partilhar_pag")}" title="${t("partilhar_pag")}"></button></div>`
+  : "");
 function desenhar() {
   if (!S.pronto) { app.innerHTML = `<p class="com-suave com-centro com-espera">${t("um_momento")}</p>`; return; }
   if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; return; }
@@ -1115,7 +1121,7 @@ function desenhar() {
   const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade", dias: "dias" }[chave] || "circulo";
   const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade, dias: () => telaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade), motivos: S.eu.motivos }) }[tela]();
   app.classList.add("com-pagina--app");
-  app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
+  app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${botaoPartilhar(tela)}${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
   document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);

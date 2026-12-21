@@ -1467,6 +1467,7 @@ window.NeuroMeditTranslations = {
     com_dias_idade: "{a} anni · mancano {n} giorni ai {p}",
     com_dias_lua: "Luna piena",
     com_dias_mais: "Una volta in più: {x}",
+    com_dias_mais_coisas: "Vuoi più di una cosa?",
     com_dias_menos: "Una volta in meno: {x}",
     com_dias_mudar: "Cambia data",
     com_dias_n: "{n} giorni",

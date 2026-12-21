@@ -1468,6 +1468,7 @@ window.NeuroMeditTranslations = {
     com_dias_idade: "{a} лет · до {p} осталось {n} дн.",
     com_dias_lua: "Полнолуние",
     com_dias_mais: "Ещё раз: {x}",
+    com_dias_mais_coisas: "Хотите больше одного?",
     com_dias_menos: "На раз меньше: {x}",
     com_dias_mudar: "Изменить дату",
     com_dias_n: "{n} дн.",

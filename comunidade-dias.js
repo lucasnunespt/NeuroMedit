@@ -280,7 +280,8 @@ function passoPlano({ t, esc }) {
   let corpo = "";
   if (k === "um") corpo = `<textarea class="com-campo com-dias-area" id="dias-r" name="um" maxlength="400" aria-labelledby="${tituloId}">${esc(R.metas[R.areas[0]] || "")}</textarea>
     <fieldset class="com-dias-hemi"><legend>${t("dias_rapido_areas")}</legend><div class="com-linha com-dias-chips">${AREAS.map((a) => { const on = R.areas[0] === a; return `<button class="com-opt ${on ? "is-on" : ""}" type="button" data-d="area-um" data-v="${a}" aria-pressed="${on}">${nomeArea(t, a)}</button>`; }).join("")}</div></fieldset>
-    ${R.porque.areas ? `<p class="com-suave com-peq">${esc(R.porque.areas)}</p>` : ""}`;
+    ${R.porque.areas ? `<p class="com-suave com-peq">${esc(R.porque.areas)}</p>` : ""}
+    <p class="com-suave com-peq">${t("dias_mais_coisas")} <button class="com-acao" type="button" data-d="ir-completo">${t("dias_completo")}</button></p>`;
   if (k === "visao") corpo = `<textarea class="com-campo com-dias-area" id="dias-r" name="visao" maxlength="600" aria-labelledby="${tituloId}">${esc(R.visao)}</textarea>`;
   if (k === "semente") corpo = `<textarea class="com-campo com-dias-area" id="dias-r" name="semente" maxlength="300" aria-labelledby="${tituloId}">${esc(R.semente)}</textarea>`;
   if (k === "areas") corpo = `<div class="com-linha com-dias-chips" role="group" aria-labelledby="${tituloId}">${AREAS.map((a) => { const on = R.areas.includes(a); return `<button class="com-opt ${on ? "is-on" : ""}" type="button" data-d="area" data-v="${a}" aria-pressed="${on}">${nomeArea(t, a)}</button>`; }).join("")}</div>
@@ -318,7 +319,7 @@ function planoPronto({ t, esc, agora, b }) {
   const faltaAno = diasAte(new Date(y, 0, 1), agora);
   const r = ritmo(agora);
   const nAreas = P.areas.length;
-  const resumo = [faltaAno > 0 ? t("dias_res_falta", { n: faltaAno, y }) : "", horas ? t("dias_res_horas", { h: horas, total: fmt(horas * 52) }) : "", P.trava ? t("dias_res_trava", { x: P.trava }) : ""].filter(Boolean).join(" ");
+  const resumo = [faltaAno > 0 ? t("dias_res_falta", { n: faltaAno, y }) : "", horas ? t("dias_res_horas", { h: horas, total: fmt(horas * 52) }) : "", P.trava ? t("dias_res_trava", { x: minuscula(P.trava) }) : ""].filter(Boolean).join(" ");
   const semana = E.semana[sem] || {};
   // A semente vale para o dia em que foi escrita; noutro dia pede uma nova.
   const sementeHoje = P.semente && P.sementeDia === hoje;
@@ -408,6 +409,13 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     else if (a === "hemi") { E.hemi = el.dataset.v; guardar(); lerNasc(app); }
     else if (a === "mesmo-assim") V.mesmoAssim = true;
     else if (a === "rapido" || a === "completo") { V.modo = a; V.passo = 0; V.rascunho = novoRascunho(a); }
+    else if (a === "ir-completo") {
+      // Do Rápido para o Completo sem perder o que já escreveu.
+      const f = el.closest("form"); if (f) lerCampos(f);
+      const R = V.rascunho, s2 = sugestoes({ motivos: perfil()?.motivos, t });
+      R.areas = [...new Set([...R.areas, ...s2.areas])].slice(0, MAX_AREAS);
+      V.modo = "completo"; V.passo = 0; R.modo = "completo";
+    }
     else if (a === "editar-plano") { V.modo = "completo"; V.passo = 0; V.rascunho = novoRascunho("completo"); }
     else if (a === "area") {
       const f = el.closest("form"); if (f) lerCampos(f);

@@ -1139,3 +1139,7 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-fp-ic { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--accent-dark); transition: box-shadow var(--duration-quick) var(--easing-calm); }
 .com-fp-app:hover .com-fp-ic, .com-fp-app:focus-visible .com-fp-ic { box-shadow: var(--glow-gold); }
 @media (max-width: 420px) { .com-fp-grelha { grid-template-columns: repeat(4, 1fr); } .com-fp-ic { width: 46px; height: 46px; } }
+
+/* Bandeiras no lugar do código do país (assets/bandeiras): círculo, a bandeira preenche-o. */
+.com-bandeira { overflow: hidden; padding: 0; }
+.com-bandeira img { display: block; width: 100%; height: 100%; object-fit: cover; }

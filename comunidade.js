@@ -224,7 +224,7 @@ function passosPorta() {
   let corpo;
   if (passo === 1) {
     corpo = `<h2 class="com-porta-q">${t("q_pais_t")}</h2><p class="com-suave com-porta-d">${t("q_pais_d")}</p>
-      <div class="com-porta-chips">${PAISES.map((cc) => `<button type="button" class="com-porta-chip" data-a="porta-pais" data-v="${cc}"><span class="com-porta-cod" aria-hidden="true">${cc}</span>${esc(nomePais(cc))}</button>`).join("")}
+      <div class="com-porta-chips">${PAISES.map((cc) => `<button type="button" class="com-porta-chip" data-a="porta-pais" data-v="${cc}">${bandeira(cc, "com-porta-cod")}${esc(nomePais(cc))}</button>`).join("")}
       <button type="button" class="com-porta-chip com-porta-chip--sec" data-a="porta-pais" data-v="outro">${t("pais_outro")}</button></div>`;
   } else if (passo === 2) {
     const l = dados.CIDADES_INICIAIS.filter((x) => x.pais === p).sort((a, b) => cidadeAberta(b.id) - cidadeAberta(a.id));
@@ -545,6 +545,12 @@ const badgeCidade = (c) => (c.estado === "aberta"
   ? `<span class="com-badge com-badge--feito">${IC.certo}${t("cid_aberta")}</span>`
   : `<span class="com-badge">${t("em_breve")}</span>`);
 
+/** Bandeira do país (assets/bandeiras): ficheiro SVG, porque as bandeiras em emoji não aparecem no Windows.
+ *  Sem ficheiro para esse país, fica o código (PT, ES…) como antes. */
+const COM_BANDEIRA = ["PT", "ES", "FR", "IT", "BR"];
+const bandeira = (cc, classe) => (COM_BANDEIRA.includes(cc)
+  ? `<span class="${classe} com-bandeira" aria-hidden="true"><img src="assets/bandeiras/${cc.toLowerCase()}.svg" alt="" width="36" height="36"></span>`
+  : `<span class="${classe}" aria-hidden="true">${cc}</span>`);
 function telaCidades() {
   const eu = S.eu;
   const topo = `<div class="com-topo"><p class="com-sobre">${t("cid_eyebrow")}</p><h1 class="com-h1">${t("cid_h1")}</h1><p class="com-lead">${t("cid_lead")}</p></div>`;
@@ -561,7 +567,7 @@ function telaCidades() {
     const dentro = AGRUPA[p]
       ? [...new Set(l.map((c) => c.regiao))].map((r) => `${r ? `<p class="com-regiao">${esc(r)}</p>` : ""}<ul class="com-cidades">${l.filter((c) => c.regiao === r).map(linha).join("")}</ul>`).join("")
       : `<ul class="com-cidades">${l.map(linha).join("")}</ul>`;
-    return `<li class="com-pais" data-pais="${p}"><button type="button" class="com-pais-btn" data-a="abrir-pais" data-v="${p}" aria-expanded="${on}" aria-controls="com-pc-${p}"><span class="com-pais-cod" aria-hidden="true">${p}</span><span class="com-pais-txt"><span class="com-pais-nome">${esc(nomePais(p))}</span><span class="com-pais-res">${esc(resumo)}</span></span><svg class="com-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="com-pais-corpo ${on ? "is-on" : ""}" id="com-pc-${p}" ${on ? "" : "inert"}><div><div class="com-pais-dentro">${dentro}</div></div></div></li>`;
+    return `<li class="com-pais" data-pais="${p}"><button type="button" class="com-pais-btn" data-a="abrir-pais" data-v="${p}" aria-expanded="${on}" aria-controls="com-pc-${p}">${bandeira(p, "com-pais-cod")}<span class="com-pais-txt"><span class="com-pais-nome">${esc(nomePais(p))}</span><span class="com-pais-res">${esc(resumo)}</span></span><svg class="com-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="com-pais-corpo ${on ? "is-on" : ""}" id="com-pc-${p}" ${on ? "" : "inert"}><div><div class="com-pais-dentro">${dentro}</div></div></div></li>`;
   };
   return topo + (faltam ? `<div class="com-cartao com-cartao--p com-linha"><span class="com-suave com-peq com-esp">${t("cid_acrescentar_d")}</span><button class="com-opt" type="button" data-a="acrescentar-cidades">${esc(t("cid_acrescentar", { n: faltam }))}</button></div>` : "")
     + `<section class="com-mapa" aria-label="${t("cid_globo_aria")}"><div data-terra></div>${legendaGlobo()}</section>`

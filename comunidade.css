@@ -1093,3 +1093,9 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-pessoas-lista { max-height: 22rem; overflow-y: auto; }
 .com-pessoa-linha[hidden] { display: none; }
 .com-pessoa-linha .com-quem { color: inherit; text-decoration: none; }
+
+/* Quando a Comunidade não abre neste navegador (js/sem-carregar.js): QR para continuar no telemóvel. */
+.com-semcarregar { max-width: 560px; margin: 2rem auto; text-align: center; }
+.com-semcarregar-bloco { display: grid; justify-items: center; gap: 0.75rem; margin: 1rem 0; }
+.com-semcarregar-qr { width: 200px; height: 200px; border-radius: var(--radius-sm); }
+.com-semcarregar-bloco a { word-break: break-all; }

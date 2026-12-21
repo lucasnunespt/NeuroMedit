@@ -1139,7 +1139,7 @@ function pedidosTopo(tela) {
 }
 function desenhar() {
   if (!S.pronto) { app.innerHTML = `<p class="com-suave com-centro com-espera">${t("um_momento")}</p>`; return; }
-  if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; return; }
+  if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; window.nmSemCarregar?.mostrar(app.querySelector(".com-cartao")); return; }
   // Durante a introdução, a barra de baixo some (como durante a prática): a saída é "Saltar introdução".
   document.body.classList.toggle("com-intro-aberta", !S.user && S.intro !== null);
   if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); return; }
@@ -1276,6 +1276,8 @@ async function arrancar(user) {
     S.erro = "erro_volte"; S.erroCodigo = codigoErro(e);
   }
   S.pronto = true;
+  // Sinal para js/sem-carregar.js: a Comunidade abriu (sem ele, ao fim de 12 s aparece o QR para o telemóvel).
+  if (!S.erro) document.documentElement.dataset.comPronto = "1";
   await carregarRota();
 }
 const recarregar = async () => { S.eu = await dados.carregarEu(); [S.circulos, S.cidades] = await Promise.all([dados.circulos().catch(() => []), dados.cidades().catch(() => [])]); await carregarLados(); if (S.eu.admin) S.gestao.membros = await dados.membros().catch(() => []); await carregarRota(); };

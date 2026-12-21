@@ -652,7 +652,7 @@ a.com-pratica:focus-visible { outline: 2px solid var(--accent-dark); outline-off
 .com-menu--cartao { margin-left: auto; margin-top: -0.35rem; margin-right: -0.5rem; }
 .com-barra {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.25rem;
   padding-top: 0.35rem;
   border-top: 1px solid var(--line);
@@ -1099,3 +1099,43 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-semcarregar-bloco { display: grid; justify-items: center; gap: 0.75rem; margin: 1rem 0; }
 .com-semcarregar-qr { width: 200px; height: 200px; border-radius: var(--radius-sm); }
 .com-semcarregar-bloco a { word-break: break-all; }
+
+/* ---------- Posts (dez 2026): folha dourada, Ver mais, folha de partilha ---------- */
+/* O ramo de folhas percorre o cartão por dentro, a toda a volta: discreto, atrás do texto. */
+.com-post { position: relative; }
+.com-post > :not(.com-ramo-caixa) { position: relative; z-index: 1; }
+/* O menu ⋯ aberto fica por cima deste cartão e dos seguintes. */
+.com-post > .com-post-topo { z-index: 2; }
+.com-post > .com-post-topo:has(details[open]) { z-index: 5; }
+.com-ramo-caixa { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.com-ramo { display: block; fill: none; stroke: var(--luz-gold); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.32; }
+.com-ramo .com-ramo-caule { stroke-width: 0.7; }
+.com-acao--ressoa.is-on svg { fill: currentColor; } /* coração cheio quando já ressoou */
+/* No telemóvel, só os ícones (coração, balão, avião): menos coisas para ler. Os nomes ficam no aria-label. */
+@media (max-width: 600px) {
+  .com-barra .com-acao span { display: none; }
+  .com-barra .com-acao svg { width: 24px; height: 24px; }
+}
+/* Texto longo: seis linhas e "Ver mais". */
+.com-texto--curto:not(.is-aberto) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.com-ver-mais { align-self: flex-start; margin-top: -0.4rem; padding: 0; border: 0; background: none; color: var(--accent-dark); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.com-ver-mais:hover, .com-ver-mais:focus-visible { text-decoration: underline; }
+/* Folha de partilha */
+.com-folha-partilha { width: min(520px, calc(100% - 2rem)); margin: auto; }
+/* No telemóvel, sobe de baixo como a folha de partilha do Instagram. */
+@media (max-width: 600px) {
+  .com-folha-partilha { width: 100%; max-width: none; margin: auto 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+}
+.com-fp-h { margin: 0 0 0.6rem; font-size: 0.95rem; color: var(--text-soft); font-weight: 600; }
+.com-fp-fechar { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: none; color: var(--text); cursor: pointer; }
+.com-fp-fechar svg, .com-fp-ic svg { width: 22px; height: 22px; }
+.com-fp-pessoas { display: flex; gap: 0.9rem; overflow-x: auto; padding-bottom: 0.25rem; }
+.com-fp-pessoa { display: grid; justify-items: center; gap: 0.35rem; min-width: 76px; text-align: center; }
+.com-fp-pessoa .com-ini { width: 52px; height: 52px; }
+.com-fp-nome { font-size: 0.85rem; color: var(--text); max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.com-fp-enviar { min-height: 36px; padding: 0 0.9rem; font-size: 0.85rem; }
+.com-fp-grelha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem 0.5rem; }
+.com-fp-app { display: grid; justify-items: center; gap: 0.35rem; padding: 0.25rem 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 0.8rem; text-align: center; text-decoration: none; cursor: pointer; }
+.com-fp-ic { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--accent-dark); transition: box-shadow var(--duration-quick) var(--easing-calm); }
+.com-fp-app:hover .com-fp-ic, .com-fp-app:focus-visible .com-fp-ic { box-shadow: var(--glow-gold); }
+@media (max-width: 420px) { .com-fp-grelha { grid-template-columns: repeat(4, 1fr); } .com-fp-ic { width: 46px; height: 46px; } }

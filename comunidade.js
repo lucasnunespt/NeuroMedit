@@ -12,12 +12,17 @@
 import * as dados from "./comunidade-dados.js";
 import { criarTerra } from "./terra.js";
 import { telaDias, ligarDias, direitaDias } from "./comunidade-dias.js";
+import { pintarRamos } from "./comunidade-folha.js";
+import { abrirFolhaPartilha } from "./comunidade-partilhar.js";
 
 const app = document.getElementById("com-app");
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 const IC = {
   voltar: I('<path d="M14.5 5.5L8 12L14.5 18.5"/>'),
+  // Coração: o "gosto" que toda a gente reconhece sem ler. Cheio quando já ressoou.
+  coracao: I('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
+  elo: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
   folha: I('<path d="M12 20c-4.5-2-7-5.5-7-9.5C5 7 8 4.5 12 4c4 .5 7 3 7 6.5 0 4-2.5 7.5-7 9.5z"/><path d="M12 8v12"/>'),
   responder: I('<path d="M9.5 7.5L4.5 12l5 4.5"/><path d="M5 12h9a5.5 5.5 0 0 1 5.5 5.5V19"/>'),
   bandeira: I('<path d="M6 20V4.5"/><path d="M6 5h10.5l-2 3.5 2 3.5H6"/>'),
@@ -129,6 +134,7 @@ const rosto = (foto, nome, anon) => (!anon && foto
   : (anon ? `<span class="com-ini com-ini--anon" aria-hidden="true">${IC.pessoa}</span>` : `<span class="com-ini" aria-hidden="true">${esc(inicial(nome))}</span>`));
 /** Menu "⋯" (como no Facebook): as ações secundárias de um cartão. Sem itens, não aparece. */
 const menuMais = (itens) => (itens.filter(Boolean).length ? `<details class="com-menu com-menu--cartao"><summary aria-label="${t("mais_opcoes")}" title="${t("mais_opcoes")}">${IC.pontos}</summary><div class="com-menu-lista">${itens.filter(Boolean).join("")}</div></details>` : "");
+const CIRCULO_INICIAL = "Partilhas depois da prática";
 const selo = () => `<span class="com-selo">${t("selo_prof")}</span>`;
 const rota = () => {
   const h = location.hash.replace(/^#/, "");
@@ -437,27 +443,42 @@ function cartaoPratica(v) {
     : `<div class="com-pratica">${capa}</div>`;
 }
 
+const linkPost = (id) => `${location.origin}/comunidade.html#p=${encodeURIComponent(id)}`;
+const resumoPost = (p) => { const x = String(p?.texto || "").replace(/\s+/g, " ").trim(); return x.length > 140 ? x.slice(0, 137) + "…" : x; };
+/** Depois de desenhar: mostra "Ver mais" só nos textos que passam das linhas visíveis. */
+function medirTextos() {
+  app.querySelectorAll(".com-texto--curto:not(.is-aberto)").forEach((txt) => {
+    const b = txt.nextElementSibling; if (b?.dataset.a === "ver-mais") b.hidden = txt.scrollHeight <= txt.clientHeight + 2;
+  });
+}
 function cartaoPartilha(p, { aberta = false } = {}) {
   const eu = S.eu;
   const autor = p.minha ? t("voce") : (p.anon ? t("sem_nome") : (p.nome || t("papel_membro")));
   const podeApagar = eu.admin || p.minha || S.circulos.find((c) => c.id === p.circulo)?.criador === eu.uid || souAnfitriao(cidadeDe(p.circulo));
   const corpo = S.editando === p.id
     ? `<form data-f="editar" data-v="${p.id}" class="com-novo"><label for="com-ed">${t("editar_partilha")}</label><textarea id="com-ed" class="com-campo" name="texto" maxlength="2000" required>${esc(p.texto)}</textarea><div class="com-linha"><button class="com-pri" type="submit">${t("guardar")}</button><button class="com-acao" type="button" data-a="cancelar-edicao">${t("cancelar")}</button></div></form>`
-    : `<p class="com-texto">${esc(p.texto)}</p>`;
+    // Texto longo: mostra o começo e "Ver mais" (o botão só aparece se o texto passar das linhas visíveis; ver medirTextos).
+    : aberta ? `<p class="com-texto">${esc(p.texto)}</p>`
+      : `<p class="com-texto com-texto--curto" id="txt-${p.id}">${esc(p.texto)}</p><button class="com-ver-mais" type="button" data-a="ver-mais" data-v="${p.id}" aria-controls="txt-${p.id}" aria-expanded="false" hidden>${t("ver_mais")}</button>`;
+  const podeMsg = !p.minha && !p.anon && p.uid;
   const menu = menuMais([
+    `<button class="com-acao" type="button" data-a="copiar-link-post" data-v="${p.id}">${IC.elo}<span>${t("copiar_link")}</span></button>`,
+    podeMsg ? `<a class="com-acao" href="#u=${p.uid}">${IC.pessoa}<span>${t("ver_perfil_de")}</span></a>` : "",
+    podeMsg ? `<button class="com-acao" type="button" data-a="conversar" data-v="${p.uid}">${IC.conversa}<span>${t("msg_enviar")}</span></button>` : "",
     p.minha && S.editando !== p.id ? `<button class="com-acao" type="button" data-a="editar" data-v="${p.id}">${IC.editar}<span>${t("editar")}</span></button>` : "",
     p.minha ? "" : `<button class="com-acao" type="button" data-a="denunciar" data-v="${p.id}" ${p.denunciada ? "disabled" : ""}>${IC.bandeira}<span>${p.denunciada ? t("denunciada") : t("denunciar")}</span></button>`,
     podeApagar ? `<button class="com-acao com-acao--perigo" type="button" data-a="apagar-partilha" data-v="${p.id}">${IC.lixo}<span>${t("apagar")}</span></button>` : ""
   ]);
-  return `<article class="com-cartao com-post">
+  return `<article class="com-cartao com-post" data-ramo="${esc(p.id)}">
     <div class="com-linha com-post-topo">${rosto(p.foto, p.nome, p.anon)}<div class="com-quem com-quem--larga"><span class="com-nome">${!p.anon && p.uid ? `<a class="com-nome-link" href="#u=${p.uid}"><strong>${esc(autor)}</strong></a>` : `<strong>${esc(autor)}</strong>`}${p.professor && !p.anon ? selo() + (p.minha ? "" : botaoSeguir(p.uid)) : ""}</span><span>${quando(p.criadoEm)}${p.editadoEm ? t("editada") : ""}</span></div>
       ${eu.admin && p.denunciada ? `<span class="com-etq com-etq--alerta">${t("denunciada")}</span>` : ""}${menu}</div>
     ${corpo}
     ${p.imagem ? `<figure class="com-imagem"><img src="${esc(p.imagem)}" alt="${t("foto_alt")}" loading="lazy"></figure>` : ""}
     ${p.pratica && p.pratica !== PRATICAS[0][0] ? cartaoPratica(p.pratica) : ""}
     <div class="com-barra">
-      <button class="com-acao ${S.ressoou[p.id] ? "is-on" : ""}" type="button" aria-pressed="${Boolean(S.ressoou[p.id])}" data-a="ressoou" data-v="${p.id}">${IC.folha}<span>${S.ressoou[p.id] ? t("ressoou_em_voce") : t("ressoou")}</span></button>
-      ${aberta ? `<button class="com-acao" type="button" data-a="focar-comentario">${IC.conversa}<span>${t("comentar")}</span></button>` : `<a class="com-acao" href="#p=${p.id}">${IC.conversa}<span>${t("comentar")}</span></a>`}
+      <button class="com-acao com-acao--ressoa ${S.ressoou[p.id] ? "is-on" : ""}" type="button" aria-pressed="${Boolean(S.ressoou[p.id])}" aria-label="${S.ressoou[p.id] ? t("ressoou_em_voce") : t("ressoou")}" data-a="ressoou" data-v="${p.id}">${IC.coracao}<span>${S.ressoou[p.id] ? t("ressoou_em_voce") : t("ressoou")}</span></button>
+      ${aberta ? `<button class="com-acao" type="button" data-a="focar-comentario" aria-label="${t("comentar")}">${IC.conversa}<span>${t("comentar")}</span></button>` : `<a class="com-acao" href="#p=${p.id}" aria-label="${t("comentar")}">${IC.conversa}<span>${t("comentar")}</span></a>`}
+      <button class="com-acao com-acao--partilhar" type="button" data-a="partilhar-post" data-v="${p.id}" aria-label="${t("compartilhar")}">${IC.enviar}<span>${t("compartilhar")}</span></button>
     </div></article>`;
 }
 
@@ -1150,6 +1171,8 @@ function desenhar() {
   app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${pedidosTopo(tela)}${botaoPartilhar(tela)}${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
+  medirTextos();
+  pintarRamos(app);
   document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);
   if (tela === "conversa" && D.id && D.id === S.conv?.id) fecharDoca();
   if (tela === "grupo" || tela === "conversa") rolarConversa();
@@ -1244,7 +1267,9 @@ async function carregarRota() {
       S.minhaPagina = await dados.paginaDe(S.eu.uid).catch(() => "");
       S.seguidoresN = S.eu.professor ? await dados.contarSeguidores().catch(() => null) : null;
     } else {
-      S.circuloId = chave === "c" && S.circulos.some((c) => c.id === valor) ? valor : (S.circulos[0]?.id || "");
+      // Sem link, a Comunidade abre sempre nas "Partilhas depois da prática" (decisão do Lucas, dez 2026), mesmo que a ordem dos círculos mude.
+      const inicial = S.circulos.find((c) => c.nome === CIRCULO_INICIAL) || S.circulos.find((c) => c.ordem === 0) || S.circulos[0];
+      S.circuloId = chave === "c" && S.circulos.some((c) => c.id === valor) ? valor : (inicial?.id || "");
       S.muralId = S.circuloId;
       S.posts = S.circuloId ? await dados.partilhas(S.circuloId) : [];
       await carregarRessoou(S.posts);
@@ -1359,6 +1384,18 @@ const ACOES = {
     const c = cidadeDe(S.cidadeId);
     const msg = t("anf_msg", { c: c?.nome || "", e: v });
     try { await navigator.clipboard.writeText(msg); aviso(t("a_copiado")); } catch { window.prompt(t("anf_copiar"), msg); }
+  },
+  "ver-mais": (v, el) => { requestAnimationFrame(() => pintarRamos(app)); const txt = app.querySelector(`#txt-${CSS.escape(v)}`); const aberto = txt.classList.toggle("is-aberto"); el.setAttribute("aria-expanded", String(aberto)); el.textContent = aberto ? t("ver_menos") : t("ver_mais"); },
+  "copiar-link-post": async (v) => { try { await navigator.clipboard.writeText(linkPost(v)); aviso(t("link_copiado")); } catch { prompt(t("copiar_link"), linkPost(v)); } },
+  "partilhar-post": (v) => {
+    const p = [S.aberto, ...(S.posts || [])].find((x) => x?.id === v);
+    abrirFolhaPartilha({ url: linkPost(v), texto: resumoPost(p), t, eu: S.eu, aviso,
+      contactos: async () => {
+        const [convs, pessoas] = await Promise.all([dados.conversas().catch(() => []), dados.membrosAprovados().catch(() => [])]);
+        const comQuem = new Set(convs.filter((c) => c.estado !== "bloqueada").map((c) => c.membros.find((m) => m !== S.eu.uid)));
+        return pessoas.filter((m) => comQuem.has(m.id));
+      },
+      enviarA: async (uidOutro, texto) => { const id = await dados.abrirConversa(uidOutro); const c = await dados.conversa(id); await dados.escrever(c, { texto, nome: S.eu.nome }); } });
   },
   denunciar: async (v) => { if (await tentar(() => dados.denunciar(v))) { aviso(t("a_denuncia")); await carregarRota(); } },
   manter: async (v) => { if (await tentar(() => dados.manterPartilha(v))) { aviso(t("a_mantida")); await carregarRota(); } },

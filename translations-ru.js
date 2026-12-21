@@ -1532,6 +1532,7 @@ window.NeuroMeditTranslations = {
     com_dias_semente_ex: "напр.: в 18:00 дома — записать 3 идеи",
     com_dias_semente_nova: "Семя на сегодня",
     com_dias_sul: "Южное полушарие",
+    com_partilhar_pag: "Поделиться этой страницей",
     com_dias_t: "Дни на Земле",
     com_dias_tenso_calma: "Подышать сейчас",
     com_dias_tenso_d: "Сегодня в теле есть напряжение. Когда тело настороже, планировать труднее: начните с двух минут дыхания.",

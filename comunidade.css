@@ -1057,10 +1057,19 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-dias-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .com-dias-linha b { color: var(--text); font-size: 1.3rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .com-dias-meta { margin: 0.3rem 0 0.6rem; color: var(--text); }
-/* A barra de cada área: o progresso em accent e o ritmo esperado como uma linha fina (como no painel Metas 2027). */
-.com-dias-barra { position: relative; height: 8px; border-radius: var(--radius-pill); background: var(--line); }
-.com-dias-barra i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--accent); transition: width var(--duration-calm) var(--easing-calm); }
-.com-dias-barra u { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
+/* Copo (design system): a água (accent-light, superfície accent) sobe com o progresso; a linha tracejada é o ritmo esperado. */
+.com-dias-copolinha { display: flex; align-items: flex-start; gap: 1rem; }
+.com-dias-copotexto { flex: 1; min-width: 0; }
+.com-copo { flex: none; width: 64px; height: 80px; overflow: visible; }
+.com-copo-vidro { fill: none; stroke: var(--text-soft); stroke-width: 2; stroke-linejoin: round; }
+.com-copo-agua { fill: var(--accent-light); stroke: var(--accent); stroke-width: 2; }
+.com-copo-nivel { transition: transform var(--duration-calm) var(--easing-calm); }
+.com-copo-ritmo { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .com-copo-agua { animation: com-copo-onda var(--duration-breath) var(--easing-calm) infinite alternate; }
+}
+@keyframes com-copo-onda { to { transform: translateX(-40px); } }
+.com-dias-cofreval { margin: -0.3rem 0 0.4rem; color: var(--text); font-variant-numeric: tabular-nums; }
 .com-dias-hab { margin: 0.4rem 0 0; color: var(--text); }
 .com-dias-hab span { color: var(--accent-dark); }
 .com-dias-mm { flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; font-size: 1.1rem; cursor: pointer; }

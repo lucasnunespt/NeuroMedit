@@ -218,6 +218,8 @@ Próximas fases (por ordem):
 
 `comunidade-dias.js`, rota `#dias`, botão na coluna da esquerda logo abaixo de "Calma agora" (ícone `calendar`). Protótipo aprovado no canvas "NeuroMedit · Comunidade com a Redoma".
 
+**Copos e cofre (21 dez 2026).** Cada área do plano mostra um Copo (design system) que enche com o progresso; a linha tracejada é o ritmo esperado. A área Dinheiro vira um Cofre: a pessoa define quanto quer juntar no ano e vai somando o que guardou (número negativo para tirar). `E.cofre = {meta, guardado}` fica em `nm-dias`, só no aparelho, como o resto do plano. Moeda: real para cidades do Brasil, euro nas outras.
+
 - **Dias:** quantos dias a pessoa já viveu (um número só), a idade, "Hoje é todos os dias." e uma lista curta "A seguir" (aniversário, próxima estação, lua cheia e, se houver nos próximos 120 dias e for visível no país dela, um eclipse).
 - **Coluna da direita** (`direitaDias`): "O céu de hoje" (fase da Lua, quando fica cheia, próxima estação com hora) e "Até os N" (quanto do caminho até à idade escolhida). No telemóvel desce para baixo do conteúdo, como a `com-dir` das outras telas.
 - **Plano do ano**, com a estrutura do painel Metas 2027, mais simples: até 3 áreas (Corpo e mente, Trabalho, Projeto próprio, Aprender, Relações, Dinheiro), cada uma com meta, hábito e barra com a linha do ritmo esperado; "Hoje" (a semente, com visto; noutro dia pede uma nova); "Esta semana" (os hábitos com − e +); dia da revisão. Copiar e apagar (com segundo toque a confirmar).

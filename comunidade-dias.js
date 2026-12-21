@@ -52,7 +52,7 @@ const MAX_AREAS = 3;
 /* ---------- Guardar (só neste aparelho) ---------- */
 const lerJSON = (store, k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch { return d; } };
 const PLANO_VAZIO = { visao: "", areas: [], metas: {}, habitos: {}, horas: "", revisao: "dom", trava: "", semente: "", sementeDia: "" };
-let E = Object.assign({ data: "", hora: "", alvo: 50, hemi: "", ano: null, progresso: {}, semana: {}, feito: {} }, lerJSON(localStorage, CHAVE, {}));
+let E = Object.assign({ data: "", hora: "", alvo: 50, hemi: "", ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
 /* Estado de ecrã: não se guarda. */
 let V = { editar: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null };
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { /* sem storage: fica só em memória */ } };
@@ -312,7 +312,24 @@ function passoPlano({ t, esc }) {
 }
 
 /* ---------- O plano pronto ---------- */
-function planoPronto({ t, esc, agora, b }) {
+/* Copo (componente do design system): a água sobe com o progresso; a linha tracejada é o ritmo esperado.
+   A superfície ondula ao ritmo da respiração-mestra; com menos movimento, fica parada. */
+function copoSvg(p, r, id, rotulo) {
+  const topo = 10, fundo = 94, h = fundo - topo;
+  const nivel = (fundo - (h * p) / 100).toFixed(1), ry = (fundo - h * r).toFixed(1);
+  const forma = "M12 8 L68 8 L62 89 Q61 96 54 96 L26 96 Q19 96 18 89 Z";
+  return `<svg class="com-copo" viewBox="0 0 80 100" role="img" aria-label="${rotulo}" focusable="false">
+    <defs><clipPath id="copo-${id}"><path d="${forma}"/></clipPath></defs>
+    ${p > 0 ? `<g clip-path="url(#copo-${id})"><g class="com-copo-nivel" style="transform:translateY(${nivel}px)"><path class="com-copo-agua" d="M-80 0 Q-70 -3 -60 0 T-40 0 T-20 0 T0 0 T20 0 T40 0 T60 0 T80 0 T100 0 T120 0 V110 H-80 Z"/></g></g>` : ""}
+    ${r > 0 && r < 1 ? `<line class="com-copo-ritmo" x1="14" x2="66" y1="${ry}" y2="${ry}"/>` : ""}
+    <path class="com-copo-vidro" d="${forma}"/>
+  </svg>`;
+}
+const moeda = (cidade) => (cidade?.pais === "BR" ? "BRL" : "EUR");
+const dinheiroFmt = (n, cidade) => { try { return new Intl.NumberFormat(lingua(), { style: "currency", currency: moeda(cidade), maximumFractionDigits: 0 }).format(n); } catch { return String(n); } };
+const pctCofre = () => (E.cofre?.meta > 0 ? Math.max(0, Math.min(100, Math.round((E.cofre.guardado / E.cofre.meta) * 100))) : null);
+
+function planoPronto({ t, esc, agora, b, cidade }) {
   const P = E.ano, y = anoDoPlano(agora), hoje = ymd(agora), sem = segunda(agora);
   const fmt = (n) => n.toLocaleString(lingua());
   const horas = parseInt(P.horas, 10) || 0;
@@ -341,17 +358,25 @@ function planoPronto({ t, esc, agora, b }) {
   </section>
 
   ${P.areas.map((a) => {
-    const p = E.progresso[a] || 0, abaixo = r > 0 && p / 100 + 0.05 < r;
-    const aberto = V.mudarProg === a;
+    const cofre = a === "dinheiro", pc = cofre ? pctCofre() : null;
+    const p = pc ?? (E.progresso[a] || 0), abaixo = r > 0 && p / 100 + 0.05 < r;
+    const aberto = V.mudarProg === a, C = E.cofre || { meta: 0, guardado: 0 };
+    const rotulo = esc(t(cofre && pc !== null ? "dias_cofre_aria" : "dias_barra_aria", { p, r: Math.round(r * 100), g: dinheiroFmt(C.guardado, cidade), m: dinheiroFmt(C.meta, cidade) }));
+    const form = cofre
+      ? `<form class="com-novo com-dias-prog com-dias-cofre" data-d-f="cofre"><label class="com-sel com-dias-campo">${t("dias_cofre_meta")}<input class="com-campo" type="number" inputmode="decimal" name="meta" min="0" step="1" value="${C.meta || ""}" placeholder="1000"></label><label class="com-sel com-dias-campo">${t("dias_cofre_juntar")}<input class="com-campo" type="number" inputmode="decimal" name="juntar" step="1" placeholder="50"></label><p class="com-suave com-peq">${t("dias_cofre_nota")}</p><div class="com-linha"><button class="com-pri" type="submit">${t("dias_guardar")}</button><button class="com-acao" type="button" data-d="prog-fechar">${t("dias_cancelar")}</button></div></form>`
+      : `<form class="com-novo com-dias-prog" data-d-f="prog" data-a="${a}"><label>${t("dias_prog_l")} <output>${p}%</output><input type="range" name="p" min="0" max="100" step="5" value="${p}" data-d-range></label><div class="com-linha"><button class="com-pri" type="submit">${t("dias_guardar")}</button><button class="com-acao" type="button" data-d="prog-fechar">${t("dias_cancelar")}</button></div></form>`;
     return `<section class="com-cartao com-dias-areac" aria-labelledby="dias-a-${a}">
-      <div class="com-dias-linha"><h3 class="com-dias-h com-dias-h--peq" id="dias-a-${a}">${nomeArea(t, a)}</h3><b>${p}%</b></div>
-      <p class="com-dias-meta">${esc(P.metas[a] || t("dias_sem_meta"))}</p>
-      <div class="com-dias-barra" role="img" aria-label="${esc(t("dias_barra_aria", { p, r: Math.round(r * 100) }))}"><i style="width:${p}%"></i><u style="left:${(r * 100).toFixed(1)}%"></u></div>
-      <p class="com-suave com-peq">${r === 0 ? esc(t("dias_comeca", { y })) : abaixo ? esc(t("dias_abaixo", { r: Math.round(r * 100) })) : t("dias_no_ritmo")}</p>
-      ${P.habitos[a] ? `<p class="com-dias-hab"><span>${t("dias_habito")}</span> ${esc(P.habitos[a])}</p>` : ""}
-      ${aberto
-        ? `<form class="com-novo com-dias-prog" data-d-f="prog" data-a="${a}"><label>${t("dias_prog_l")} <output>${p}%</output><input type="range" name="p" min="0" max="100" step="5" value="${p}" data-d-range></label><div class="com-linha"><button class="com-pri" type="submit">${t("dias_guardar")}</button><button class="com-acao" type="button" data-d="prog-fechar">${t("dias_cancelar")}</button></div></form>`
-        : `<div class="com-linha"><button class="com-opt" type="button" data-d="prog" data-v="${a}">${t("dias_atualizar")}</button></div>`}
+      <div class="com-dias-copolinha">
+        ${copoSvg(p, r, a, rotulo)}
+        <div class="com-dias-copotexto">
+          <div class="com-dias-linha"><h3 class="com-dias-h com-dias-h--peq" id="dias-a-${a}">${cofre && pc !== null ? t("dias_cofre_t") : nomeArea(t, a)}</h3><b>${p}%</b></div>
+          <p class="com-dias-meta">${esc(P.metas[a] || t("dias_sem_meta"))}</p>
+          ${cofre && pc !== null ? `<p class="com-dias-cofreval">${esc(t("dias_cofre_estado", { g: dinheiroFmt(C.guardado, cidade), m: dinheiroFmt(C.meta, cidade) }))}</p>` : ""}
+          <p class="com-suave com-peq">${r === 0 ? esc(t("dias_comeca", { y })) : abaixo ? esc(t("dias_abaixo", { r: Math.round(r * 100) })) : t("dias_no_ritmo")}</p>
+          ${P.habitos[a] ? `<p class="com-dias-hab"><span>${t("dias_habito")}</span> ${esc(P.habitos[a])}</p>` : ""}
+        </div>
+      </div>
+      ${aberto ? form : `<div class="com-linha"><button class="com-opt" type="button" data-d="prog" data-v="${a}">${t(cofre ? "dias_cofre_abrir" : "dias_atualizar")}</button></div>`}
     </section>`;
   }).join("")}
 
@@ -443,7 +468,7 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     } else if (a === "apagar-plano") {
       // Pede confirmação no próprio botão: um segundo toque apaga.
       if (el.dataset.confirma !== "1") { el.dataset.confirma = "1"; el.textContent = t("dias_apagar_conf"); return; }
-      E.ano = null; E.progresso = {}; E.semana = {}; E.feito = {}; guardar(); aviso?.(t("dias_apagado"));
+      E.ano = null; E.progresso = {}; E.semana = {}; E.feito = {}; E.cofre = { meta: 0, guardado: 0 }; guardar(); aviso?.(t("dias_apagado"));
     } else return;
     redesenhar();
     focar(app, a === "sem" || a === "area" || a === "area-um" || a === "rev" ? el : null);
@@ -487,6 +512,11 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     } else if (tipo === "semente") {
       const v = f.semente.value.trim();
       if (v) { E.ano = { ...E.ano, semente: v, sementeDia: ymd(new Date()) }; guardar(); }
+    } else if (tipo === "cofre") {
+      const n = (v) => { const x = parseFloat(String(v).replace(",", ".")); return Number.isFinite(x) ? x : 0; };
+      const meta = Math.max(0, Math.round(n(f.meta.value)));
+      const guardado = Math.max(0, Math.round((E.cofre?.guardado || 0) + n(f.juntar.value)));
+      E.cofre = { meta, guardado }; V.mudarProg = null; guardar();
     } else if (tipo === "prog") {
       E.progresso = { ...E.progresso, [f.dataset.a]: Math.max(0, Math.min(100, Number(f.p.value) || 0)) };
       V.mudarProg = null; guardar();

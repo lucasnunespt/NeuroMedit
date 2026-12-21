@@ -1088,3 +1088,8 @@ a.com-circ[href="#mensagens"] { position: relative; }
 
 /* Compartilhar a página (círculos, cidades, partilhas, Dias na Terra): à direita, em cima do conteúdo (a coluna é flex). */
 .com-partilhar { align-self: flex-end; }
+
+/* Encontrar pessoas (Mensagens): lista com procura; rola dentro do cartão para não empurrar as conversas. */
+.com-pessoas-lista { max-height: 22rem; overflow-y: auto; }
+.com-pessoa-linha[hidden] { display: none; }
+.com-pessoa-linha .com-quem { color: inherit; text-decoration: none; }

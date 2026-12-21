@@ -801,6 +801,21 @@ function bolhas(msgs, { nome, apagar, acao, grupo }) {
 const novasN = () => (S.convs || []).filter((c) => c.novaPara === S.eu?.uid && c.estado !== "bloqueada").length;
 /** Posso escrever a esta pessoa? Depende do que ela escolheu em "Quem me pode escrever". */
 const podeEscrever = (p) => p && p.uid !== S.eu.uid && p.estado === "aprovado" && (!p.quemEscreve || p.quemEscreve === "todos" || (p.quemEscreve === "professores" && S.eu.professor));
+/** Encontrar pessoas (dez 2026): toda a comunidade aprovada, com procura pelo nome ou @ e "Mensagem" a um toque.
+ *  A lista é só para o admin (decisão do Lucas): os membros não percorrem a lista de toda a gente.
+ *  O convite (botão de compartilhar o link da comunidade) aparece a todos. A procura filtra no aparelho. */
+function encontrarPessoas() {
+  const convite = `<div class="com-linha"><span class="com-suave com-peq">${t("pessoas_convidar_d")}</span><span class="com-esp"></span><button type="button" class="com-acao" data-share-button data-share-title="${t("pessoas_convite_titulo")}" aria-label="${t("pessoas_convidar")}">${t("pessoas_convidar")}</button></div>`;
+  if (!S.eu.admin) return `<section class="com-cartao com-cartao--p">${convite}</section>`;
+  const gente = S.pessoas.filter((m) => m.id !== S.eu.uid).map((m) => ({ ...m, uid: m.id }));
+  const linha = (p) => `<div class="com-dm-linha com-pessoa-linha" data-procura="${esc(normal(`${p.nome || ""} ${p.usuario || ""}`))}">${rosto(p.foto, p.nome)}<a class="com-quem com-quem--larga" href="#u=${esc(p.id)}"><strong>${esc(p.nome || t("papel_membro"))}</strong><span>${esc([p.usuario ? "@" + p.usuario : "", cidadeDe(p.cidade)?.nome || ""].filter(Boolean).join(" · "))}</span></a>${podeEscrever(p) ? `<button class="com-opt" type="button" data-a="conversar" data-v="${esc(p.uid)}">${IC.conversa} ${t("msg_enviar")}</button>` : ""}</div>`;
+  return `<section class="com-cartao com-novo com-pessoas" aria-labelledby="com-pe"><h2 id="com-pe" class="com-pessoa-h2">${t("pessoas_t")}</h2>
+    <label class="com-so-leitor" for="com-pe-q">${t("pessoas_ph")}</label><input id="com-pe-q" class="com-campo" type="search" data-procurar-pessoas placeholder="${t("pessoas_ph")}" autocomplete="off">
+    <div class="com-pessoas-lista">${gente.map(linha).join("")}</div>
+    <p class="com-suave com-peq" data-pessoas-vazio ${gente.length ? "hidden" : ""}>${t("pessoas_vazio")}</p>
+    ${convite}</section>`;
+}
+const normal = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function telaMensagens() {
   const eu = S.eu.uid;
   const quem = (c) => S.pessoas.find((m) => m.id === c.membros.find((x) => x !== eu)) || { nome: "", foto: "" };
@@ -810,6 +825,7 @@ function telaMensagens() {
   const pedidos = S.convs.filter((c) => c.estado === "pedido" && c.para === eu);
   const resto = S.convs.filter((c) => !(c.estado === "pedido" && c.para === eu));
   return `<div class="com-topo"><h1 class="com-h1">${t("msgs_t")}</h1><p class="com-lead">${t("msgs_lead")}</p></div>
+    ${encontrarPessoas()}
     ${pedidos.length ? `<section class="com-cartao com-novo"><h2 class="com-pessoa-h2">${t("msgs_pedidos")}</h2>${pedidos.map((c) => `<div class="com-dm-pedido">${linha(c)}<div class="com-linha"><button class="com-pri" type="button" data-a="aceitar-conversa" data-v="${c.id}">${t("msg_aceitar")}</button><button class="com-acao" type="button" data-a="bloquear-conversa" data-v="${c.id}">${t("msg_bloquear")}</button></div></div>`).join("")}</section>` : ""}
     <section class="com-cartao com-novo">${resto.length ? resto.map(linha).join("") : `<p class="com-suave com-centro">${t("msgs_vazio")}</p>`}</section>
     <p class="com-suave com-peq com-centro">${t("msgs_privacidade")} <a href="#perfil">${t("quem_escreve_l")}</a></p>`;
@@ -1493,6 +1509,14 @@ app.addEventListener("change", (e) => { const el = e.target.closest("input[data-
 app.addEventListener("submit", (e) => { const f = e.target.closest("form[data-f]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.f]?.(f); });
 document.addEventListener("click", (e) => { document.querySelectorAll("details.com-menu[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
 app.addEventListener("input", (e) => { const c = e.target; if (c.matches?.(".com-campo--balao")) { c.style.height = "auto"; c.style.height = `${c.scrollHeight}px`; } });
+// Encontrar pessoas: filtra a lista sem redesenhar (o cursor fica no campo).
+app.addEventListener("input", (e) => {
+  const c = e.target; if (!c.matches?.("[data-procurar-pessoas]")) return;
+  const q = normal(c.value).replace(/^@/, "").trim(), caixa = c.closest(".com-pessoas");
+  let n = 0;
+  caixa.querySelectorAll("[data-procura]").forEach((l) => { const ve = !q || l.dataset.procura.includes(q); l.hidden = !ve; if (ve) n++; });
+  caixa.querySelector("[data-pessoas-vazio]").hidden = n > 0;
+});
 app.addEventListener("keydown", (e) => {
   const c = e.target;
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && c.matches?.(".com-campo--balao") && matchMedia("(hover: hover) and (pointer: fine)").matches) { e.preventDefault(); c.form?.requestSubmit(); }

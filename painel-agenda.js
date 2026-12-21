@@ -78,9 +78,17 @@ export function iniciarAgenda(raiz) {
   el.roda.addEventListener("scroll", () => {
     const h = Math.max(H0, Math.min(H1, H0 + Math.round(el.roda.scrollTop / ALT)));
     pintarRoda(h);
-    if (rodaPorCodigo) return;
+    // Só a pessoa a rodar muda a hora, e só num dia que já é "A partir de".
+    // Quando a roda se esconde (dia livre ou indisponível, ou mudar de mês), o browser
+    // volta o scroll a 0 e dispara este evento: sem esta guarda, o dia selecionado
+    // passava sozinho a "a partir das 06:00".
+    if (rodaPorCodigo || el.roda.parentElement.hidden || tipoDe(st.sel).k !== "from") return;
+    const alvo = `${st.ano}-${st.mes}-${st.sel}`;
     clearTimeout(rodaTimer);
-    rodaTimer = setTimeout(() => { if (h !== rodaHora) { rodaHora = h; definir({ k: "from", h }); } }, 160);
+    rodaTimer = setTimeout(() => {
+      if (alvo !== `${st.ano}-${st.mes}-${st.sel}` || tipoDe(st.sel).k !== "from") return;
+      if (h !== rodaHora) { rodaHora = h; definir({ k: "from", h }); }
+    }, 160);
   });
   el.roda.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;

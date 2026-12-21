@@ -46,6 +46,8 @@ Antes de criar um componente novo, usa um destes:
 | **Planeta** | Planeta de pontos de brilho para fundo de página: SVG base + SVG que respira em 11 s. Um por ecrã, num canto. | ativos do grupo Planetas no design system |
 | **SessionCard** | Cartão da biblioteca: disponível (link), "Em breve" (bloqueado, com ícone `lock`) ou com "Por que funciona" dobrado por baixo. Sempre dentro de `nm-session-grid`. | `library.html`, `library.css` (alinhamento em curso, ver Roadmap › Para o site) |
 | **Copo** | Progresso que enche como água num copo, com o ritmo esperado tracejado; variante **Cofre** para dinheiro (meta e quanto já guardou). Superfície ondula ao ritmo de `duration-breath`, parada com menos movimento. | `comunidade-dias.js` (`copoSvg`), `comunidade.css` (`.com-copo*`) |
+| **Folha** (ramo) | Ramo de folhas pequenas a contornar cada partilha por dentro, diferente em cada uma (gerado a partir do id). Só traço, 32% de opacidade, atrás do texto. | `comunidade-folha.js`, `.com-ramo*` |
+| **FolhaPartilha** | Compartilhar um post: enviar a quem já conversa no NeuroMedit e grelha de apps (sem logótipos). No telemóvel sobe de baixo. | `comunidade-partilhar.js`, `.com-fp-*` |
 
 Fora do design system por agora (não copiar como modelo sem o propor antes): cabeçalho, folha "Menu", painel de definições e ecrã de feedback. Estão por documentar, por esta ordem, em `project/07-roadmap.md` do design system.
 

@@ -234,3 +234,12 @@ Próximas fases (por ordem):
 - **Astronomia:** estações pelas fórmulas de Jean Meeus; fases da Lua aproximadas (± meio dia); eclipses da NASA (F. Espenak) até 2030, sem os penumbrais. Depois de 2030 a lista de eclipses fica vazia até alguém acrescentar os novos.
 - **Textos:** chaves `com_dias_*` nas cinco línguas (`translations-*.js`). `com_calma` ficou "Calma agora"; `com_calma_s` passou a ser só o nome acessível do botão.
 - **Fica para a segunda versão:** a Redoma como fundo opcional em Ajustes (primeiro entra no design system como proposta), guardar o plano na conta, eclipses depois de 2030.
+
+## Posts como numa rede social (dez 2026)
+
+- **Início fixo**: sem link, a Comunidade abre nas "Partilhas depois da prática" (pelo nome; se mudar o nome, usa o círculo com ordem 0).
+- **Ramo de folhas douradas** a contornar cada partilha por dentro, discreto e sempre diferente (`comunidade-folha.js`).
+- **Ver mais**: textos com mais de 6 linhas mostram o começo e o botão; na página da partilha aparece tudo.
+- **Compartilhar** ao lado de Ressoou e Comentar: folha com quem já conversa no NeuroMedit (envia por mensagem direta) e WhatsApp, Telegram, Facebook, LinkedIn, X, e-mail, copiar link e, no telemóvel, a folha do sistema (Instagram).
+- **Menu ⋯**: Copiar link, Ver perfil e Mensagem ao autor (se tiver nome), além de editar, denunciar e apagar.
+- Por fazer (muda regras): republicar com uma frase; cidades por onde a pessoa passou e fotos no perfil.

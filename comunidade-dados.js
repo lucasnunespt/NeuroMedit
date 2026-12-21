@@ -70,6 +70,8 @@ export async function carregarEu() {
     quemEscreve: membro?.quemEscreve || "todos",
     bio: membro?.bio || "",
     interesses: membro?.interesses || [],
+    // Os motivos com que a pessoa pediu para entrar (sono, calma, foco, prof): sugerem as áreas do plano do ano.
+    motivos: membro?.motivos || [],
     fotoGoogle: u.photoURL || "",
     cidade: membro?.cidade || ""
   };

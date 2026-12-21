@@ -866,12 +866,11 @@ a.com-pratica:focus-visible { outline: 2px solid var(--accent-dark); outline-off
 .com-nome-link { color: inherit; text-decoration: none; }
 .com-nome-link:hover, .com-nome-link:focus-visible { text-decoration: underline; }
 /* "Preciso de calma agora": sempre à mão, no fim da barra lateral; leva ao alívio imediato. */
-.com-calma { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.4rem; padding: 0.7rem 0.85rem; border-radius: var(--radius-md); background: var(--accent-light); color: var(--button-text); text-decoration: none; transition: background-color var(--duration-quick) var(--easing-calm); }
-.com-calma:hover { background: var(--accent-light-hover); }
+/* "Calma agora" (dez 2026): branco quente (luz-glow-core) em vez do âmbar, texto curto, a mesma forma de pílula dos botões. */
+.com-calma { display: flex; align-items: center; gap: 0.7rem; min-height: var(--control-height); margin-bottom: 0.4rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--luz-glow-core); color: var(--button-text); text-decoration: none; font-weight: 600; transition: background-color var(--duration-quick) var(--easing-calm), box-shadow var(--duration-quick) var(--easing-calm); }
+.com-calma:hover { box-shadow: var(--glow-gold); }
 .com-calma svg { flex: none; width: 20px; height: 20px; }
-.com-calma > span { display: flex; flex-direction: column; gap: 0.1rem; font-weight: 600; }
-.com-pagina .com-calma, .com-pagina .com-calma span, .com-pagina .com-calma small, .com-pagina .com-calma svg { color: var(--button-text); }
-.com-calma small { font-weight: 400; font-size: 0.8rem; }
+.com-pagina .com-calma, .com-pagina .com-calma span, .com-pagina .com-calma svg { color: var(--button-text); }
 .com-calma:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
 
 /* ---------- A página de cada pessoa: o que faz, encontros, fotos, comunidades (nov 2026) ---------- */
@@ -1016,3 +1015,64 @@ a.com-circ[href="#mensagens"] { position: relative; }
   .com-intro-acoes { align-items: stretch; width: 100%; }
   .com-intro-pe { justify-content: space-between; }
 }
+
+/* ---------- Dias na Terra (#dias, dez 2026) ----------
+   Uma coluna só, sem a coluna da direita: um número, o que vem a seguir, o plano.
+   Só tokens; o resto vem dos componentes da página (com-cartao, com-pri, com-opt, com-campo). */
+.com-lay--dias .com-meio { max-width: 640px; }
+.com-lay--dias .com-meio > .com-linha { margin-top: -0.4rem; }
+.com-dias-cab { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.com-dias-n { margin: 0.35rem 0 0; color: var(--text); font-size: clamp(2.8rem, 8vw, 4rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.com-meio .com-dias-u { margin: 0.2rem 0 0.6rem; color: var(--text); }
+.com-dias-h { margin: 0; color: var(--text); }
+.com-meio .com-dias-h--peq { font-size: 1.05rem; font-weight: 500; letter-spacing: 0; }
+.com-dias-orbita { flex: none; width: 96px; height: 96px; }
+.com-dias-orbita .o-anel { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.com-dias-orbita .o-feito { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.com-dias-orbita .o-sol { fill: var(--accent-light); }
+.com-dias-orbita .o-aniv { fill: var(--text-soft); }
+.com-dias-orbita .o-terra { fill: var(--accent-dark); }
+.com-dias-lista { margin: 0; padding: 0; list-style: none; }
+.com-dias-lista li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.com-dias-lista li:first-child { border-top: 0; padding-top: 0; }
+.com-dias-lista span { flex: 1 1 auto; min-width: 0; color: var(--text); }
+.com-dias-lista small { display: block; color: var(--text-soft); font-size: 0.85rem; }
+.com-dias-lista b { flex: none; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.com-dias-trilho { height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: var(--line); }
+.com-dias-trilho i { display: block; height: 100%; background: var(--accent); transition: width var(--duration-calm) var(--easing-calm); }
+.com-dias-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+.com-dias-2 .com-sel { max-width: none; color: var(--text); font-size: 0.9rem; }
+.com-dias-hemi { margin: 0; padding: 0; border: 0; }
+.com-dias-hemi legend { margin-bottom: 0.4rem; color: var(--text); font-size: 0.9rem; }
+.com-dias-erro { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--text); font-weight: 500; }
+.com-dias-erro svg { flex: none; width: 20px; height: 20px; color: var(--accent-dark); }
+.com-dias-frase { margin: 0.8rem 0 0; color: var(--accent-dark); font-family: var(--font-serif); font-size: 1.15rem; font-style: italic; }
+.com-dias-area { min-height: 7rem; resize: vertical; line-height: 1.5; }
+.com-dias-chips { flex-wrap: wrap; }
+.com-dias-campo { max-width: none; color: var(--text); font-size: 0.9rem; }
+.com-dias-visao { margin: 0.4rem 0 0; padding: 0; border: 0; color: var(--accent-dark); font-family: var(--font-serif); font-size: 1.15rem; font-style: italic; line-height: 1.5; white-space: pre-wrap; }
+.com-dias-check { display: flex; align-items: flex-start; gap: 0.75rem; color: var(--text); cursor: pointer; }
+.com-dias-check input { flex: none; width: 22px; height: 22px; margin: 0.1rem 0 0; accent-color: var(--accent); }
+.com-dias-check .is-feito { color: var(--text-soft); text-decoration: line-through; }
+.com-dias-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.com-dias-linha b { color: var(--text); font-size: 1.3rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.com-dias-meta { margin: 0.3rem 0 0.6rem; color: var(--text); }
+/* A barra de cada área: o progresso em accent e o ritmo esperado como uma linha fina (como no painel Metas 2027). */
+.com-dias-barra { position: relative; height: 8px; border-radius: var(--radius-pill); background: var(--line); }
+.com-dias-barra i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--accent); transition: width var(--duration-calm) var(--easing-calm); }
+.com-dias-barra u { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
+.com-dias-hab { margin: 0.4rem 0 0; color: var(--text); }
+.com-dias-hab span { color: var(--accent-dark); }
+.com-dias-mm { flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.com-dias-mm:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.com-dias-lista li .com-dias-mm + b { min-width: 1.5rem; text-align: center; }
+.com-dias-prog label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--text); }
+.com-dias-prog input[type=range] { flex: 1 1 100%; min-height: 44px; margin: 0; accent-color: var(--accent); }
+.com-dias-prog output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.com-dias-lua { display: flex; align-items: center; gap: 0.75rem; }
+.com-dias-lua p { margin: 0; color: var(--text); }
+.com-dias-lua small { display: block; color: var(--text-soft); font-size: 0.85rem; }
+.com-dias-luasvg { flex: none; width: 40px; height: 40px; }
+.com-dias-luasvg .l-fundo { fill: var(--line); }
+.com-dias-luasvg .l-luz { fill: var(--luz-gold); }
+@media (max-width: 480px) { .com-dias-orbita { width: 72px; height: 72px; } }

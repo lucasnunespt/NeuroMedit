@@ -1111,6 +1111,16 @@ const PARTILHAVEIS = ["circulo", "partilha", "cidade", "cidades", "dias"];
 const botaoPartilhar = (tela) => (PARTILHAVEIS.includes(tela)
   ? `<div class="com-partilhar"><button type="button" class="share-button" data-share-button data-share-keep="hash" data-share-title="${esc(lugarAtual(tela))} · NeuroMedit" aria-label="${t("partilhar_pag")}" title="${t("partilhar_pag")}"></button></div>`
   : "");
+/** Pedidos para entrar no topo (só o admin, só quando há pedidos): a primeira coisa que vê ao entrar, sem ir à Gestão.
+ *  Não aparece na Gestão (que já os mostra) nem nas conversas, onde atrapalharia o chat. */
+const SEM_PEDIDOS_TOPO = ["gestao", "conversa", "mensagens", "grupo"];
+function pedidosTopo(tela) {
+  if (!S.eu.admin || SEM_PEDIDOS_TOPO.includes(tela)) return "";
+  const pedidos = S.gestao.membros.filter((m) => m.estado === "pendente");
+  if (!pedidos.length) return "";
+  return `<section class="com-cartao com-cartao--p com-prof com-pedidos-topo" aria-labelledby="com-pt"><h2 id="com-pt" class="com-dir-t"><span class="com-ic com-ic--prof">${IC.pessoa}</span>${t("pedidos")} · ${pedidos.length}</h2>
+    ${pedidos.map((m) => `<div class="com-linha"><span class="com-ini" aria-hidden="true">${esc(inicial(m.nome))}</span><div class="com-quem com-quem--larga"><strong>${esc(m.nome)}</strong><span>${esc(m.email)}${m.cidade ? " · " + esc(cidadeDe(m.cidade)?.nome || m.cidade) : ""}${m.motivos?.length ? " · " + esc(m.motivos.map(motivo).join(", ")) : ""}</span></div><button class="com-opt" type="button" data-a="aprovar" data-v="${m.id}">${IC.certo} ${t("aprovar")}</button><button class="com-acao" type="button" data-a="recusar" data-v="${m.id}">${t("recusar")}</button></div>`).join("")}</section>`;
+}
 function desenhar() {
   if (!S.pronto) { app.innerHTML = `<p class="com-suave com-centro com-espera">${t("um_momento")}</p>`; return; }
   if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; return; }
@@ -1121,7 +1131,7 @@ function desenhar() {
   const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade", dias: "dias" }[chave] || "circulo";
   const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade, dias: () => telaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade), motivos: S.eu.motivos }) }[tela]();
   app.classList.add("com-pagina--app");
-  app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${botaoPartilhar(tela)}${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
+  app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${pedidosTopo(tela)}${botaoPartilhar(tela)}${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
   document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);

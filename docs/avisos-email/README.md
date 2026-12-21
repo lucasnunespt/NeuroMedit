@@ -7,6 +7,7 @@ Três avisos automáticos, grátis, enviados pela sua conta Google:
 | Pedido novo | você | até 10 min depois de alguém pedir uma sessão |
 | Sessão cancelada | você | até 10 min depois de a pessoa cancelar |
 | Véspera | a pessoa | às 18h do dia antes de uma sessão confirmada |
+| Pedido para entrar na comunidade | você | até 10 min depois de alguém pedir para entrar |
 | Limpeza de moradas | — | às 3h: a morada de quem recebe a sessão em casa é apagada 2 dias depois da sessão |
 
 Com contas por profissional, os avisos de um pedido de outro profissional vão para o e-mail dele (Ajustes dele), não para o seu.
@@ -21,6 +22,14 @@ Os e-mails para você vão para o "E-mail para avisos" dos Ajustes do painel. O 
 4. Engrenagem **Definições do projeto** → marque "Mostrar o ficheiro de manifesto appsscript.json". Abra `appsscript.json` e cole o desta pasta.
 5. Escolha a função `instalar` no menu de cima e carregue em **Executar**. O Google pede autorização: aceite (ler o Firestore, enviar e-mails, criar gatilhos).
 6. Pronto. Para testar já: execute `verificarPedidos` à mão e veja o registo de execução.
+
+## Atualizar (quando este ficheiro muda)
+
+1. Em [script.google.com](https://script.google.com), abra o projeto "NeuroMedit avisos".
+2. Apague o conteúdo de `Code.gs` e cole o desta pasta. Guarde (Ctrl+S).
+3. Não é preciso voltar a `instalar`: os gatilhos continuam. Se o Google pedir autorização outra vez, aceite.
+
+O aviso de pedidos para entrar na comunidade (dez 2026) começa na primeira volta depois de colar: quem já estava à espera não gera e-mail (aparece no topo da comunidade); só os pedidos novos.
 
 ## Bom saber
 

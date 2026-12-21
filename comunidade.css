@@ -1086,5 +1086,5 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-dias-luasvg .l-luz { fill: var(--luz-gold); }
 @media (max-width: 480px) { .com-dias-orbita { width: 72px; height: 72px; } }
 
-/* Compartilhar a página (círculos, cidades, partilhas, Dias na Terra): à direita, ao lado do título. */
-.com-partilhar { float: right; position: relative; z-index: 1; margin: 0 0 0.5rem 0.75rem; }
+/* Compartilhar a página (círculos, cidades, partilhas, Dias na Terra): à direita, em cima do conteúdo (a coluna é flex). */
+.com-partilhar { align-self: flex-end; }

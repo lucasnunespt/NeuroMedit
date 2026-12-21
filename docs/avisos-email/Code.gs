@@ -5,6 +5,7 @@
  *   1. Pedido novo      → e-mail para o Lucas quando alguém pede uma sessão (verifica a cada 10 min).
  *   2. Sessão cancelada → e-mail para o Lucas quando a pessoa cancela (a cada 10 min).
  *   3. Véspera          → e-mail para a pessoa, no dia antes de uma sessão confirmada (todos os dias às 18h).
+ *   4. Entrada na comunidade → e-mail para o Lucas quando alguém pede para entrar (junto com o 1, a cada 10 min).
  * E uma limpeza: a morada do cliente (sessões em casa dele) é apagada dois dias depois da sessão (todos os dias às 3h).
  *
  * Contas por profissional: um pedido com proId avisa o e-mail desse profissional (/pros/{proId}, sessao.emailAvisos);
@@ -20,6 +21,7 @@
 const PROJETO = "neuromedit";
 const BASE = "https://firestore.googleapis.com/v1/projects/" + PROJETO + "/databases/(default)/documents";
 const PAINEL = "https://neuromedit.com/painel.html";
+const COMUNIDADE = "https://neuromedit.com/comunidade.html";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
@@ -80,6 +82,60 @@ function verificarPedidos() {
     });
     marcar(b.id, "avisoCancelada");
   });
+
+  verificarEntradas(lucas);
+}
+
+// ---------- 4: pedidos para entrar na comunidade, para o Lucas
+// Não escreve nada no Firestore: quem já foi avisado fica guardado nas propriedades deste script,
+// para não mexer nos documentos dos membros (as regras do site controlam os campos que eles têm).
+function verificarEntradas(para) {
+  const props = PropertiesService.getScriptProperties();
+  const primeiraVez = props.getProperty("entradasAvisadas") === null;
+  const avisados = JSON.parse(props.getProperty("entradasAvisadas") || "[]");
+  const pendentes = membrosPendentes();
+  pendentes.forEach(function (m) {
+    if (avisados.indexOf(m.id) !== -1) return;
+    // Na primeira vez, quem já estava à espera não gera e-mail: aparece no topo da comunidade.
+    if (!primeiraVez) {
+      const email = contactoDe(m.id);
+      MailApp.sendEmail({
+        to: para,
+        subject: "Pedido para entrar na comunidade: " + (m.nome || email || "alguém"),
+        body: [
+          (m.nome || "Alguém") + " pediu para entrar na Comunidade NeuroMedit.",
+          "",
+          "E-mail: " + (email || "—"),
+          m.cidade ? "Cidade: " + m.cidade : "",
+          m.motivos && m.motivos.length ? "Porque veio: " + m.motivos.join(", ") : "",
+          "",
+          "Aprovar ou recusar: " + COMUNIDADE
+        ].filter(function (l, i, a) { return l || a[i - 1]; }).join("\n")
+      });
+    }
+    avisados.push(m.id);
+  });
+  // Só se guardam os que ainda estão à espera, para a lista não crescer para sempre.
+  const ids = pendentes.map(function (m) { return m.id; });
+  props.setProperty("entradasAvisadas", JSON.stringify(avisados.filter(function (id) { return ids.indexOf(id) !== -1; })));
+}
+
+function membrosPendentes() {
+  const res = pedido(BASE + ":runQuery", {
+    method: "post",
+    payload: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "comMembros" }],
+      where: { fieldFilter: { field: { fieldPath: "estado" }, op: "EQUAL", value: { stringValue: "pendente" } } }
+    } })
+  });
+  return res.filter(function (x) { return x.document; }).map(function (x) {
+    const d = valores(x.document.fields);
+    d.id = x.document.name.split("/").pop();
+    return d;
+  });
+}
+function contactoDe(uid) {
+  try { return valores(pedido(BASE + "/comMembros/" + uid + "/privado/contacto").fields).email || ""; } catch (e) { return ""; }
 }
 
 // ---------- 3: lembrete na véspera, para a pessoa

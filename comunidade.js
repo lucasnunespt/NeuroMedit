@@ -306,6 +306,7 @@ function telaFora() {
     <section class="com-cartao" aria-labelledby="com-q2"><h2 id="com-q2">${t("q2_t")}</h2>
       <p class="com-suave">${t("q2_d")}</p>
       ${cuidados()}
+      ${campoArroba("com-pe-u")}
       <label class="com-chk"><input type="checkbox" data-a="aceitar" ${S.aceito ? "checked" : ""}>${t("aceito")}</label>
       <p class="com-suave com-peq">${t("dados_aviso")}</p>
       <div class="com-linha"><button class="com-pri" data-a="pedir" type="button" ${S.aceito ? "" : "disabled"}>${convidado ? t("entrar_com") : (nomeCid ? esc(t("pedir_em", { c: nomeCid })) : t("pedir"))}</button>
@@ -1164,21 +1165,64 @@ function pedidosTopo(tela) {
   return `<section class="com-cartao com-cartao--p com-prof com-pedidos-topo" aria-labelledby="com-pt"><h2 id="com-pt" class="com-dir-t"><span class="com-ic com-ic--prof">${IC.pessoa}</span>${t("pedidos")} · ${pedidos.length}</h2>
     ${pedidos.map((m) => `<div class="com-linha"><span class="com-ini" aria-hidden="true">${esc(inicial(m.nome))}</span><div class="com-quem com-quem--larga"><strong>${esc(m.nome)}</strong><span>${esc(m.email)}${m.cidade ? " · " + esc(cidadeDe(m.cidade)?.nome || m.cidade) : ""}${m.motivos?.length ? " · " + esc(m.motivos.map(motivo).join(", ")) : ""}</span></div><button class="com-opt" type="button" data-a="aprovar" data-v="${m.id}">${IC.certo} ${t("aprovar")}</button><button class="com-acao" type="button" data-a="recusar" data-v="${m.id}">${t("recusar")}</button></div>`).join("")}</section>`;
 }
+/* ---------- O @ é obrigatório (dez 2026) ----------
+   Quem pede para entrar escolhe o @ no mesmo ecrã. Quem já é membro e ainda não tem, vê só este cartão
+   até escolher: assim toda a gente aparece na lupa e pode ser encontrada pelos amigos. */
+const sugerirArroba = (nome) => {
+  let u = String(nome || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, ".").replace(/[^a-z0-9._]/g, "").replace(/\.{2,}/g, ".").replace(/^\.|\.$/g, "").slice(0, 20);
+  return u.length >= 3 ? u : (u + "meditar").slice(0, 20);
+};
+const campoArroba = (id) => `<div class="com-sel com-sel--larga"><label for="${id}">${t("usuario_l")}</label>
+  <div class="com-arroba"><span aria-hidden="true">@</span><input id="${id}" class="com-campo" name="usuario" data-arroba type="text" minlength="3" maxlength="20" pattern="[a-z0-9._]{3,20}" autocapitalize="none" autocomplete="username" spellcheck="false" required value="${esc(S.arroba ?? S.arrobaSugerido ?? sugerirArroba(S.eu?.nome))}" aria-describedby="${id}-d"></div>
+  <p id="${id}-d" class="com-suave com-peq">${t("usuario_d")}</p></div>`;
+/** Um @ livre parecido com `base`: o próprio, ou com _ , um número ou a cidade no fim (o @ é único na base de dados). */
+async function arrobaLivre(base) {
+  const b = base.slice(0, 18), cid = (cidadeDe(S.cidadeEscolhida || S.eu?.cidade)?.nome || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "").slice(0, 8);
+  const opcoes = [base, `${b}_`, `${b}2`, cid ? `${base.slice(0, 19 - cid.length)}.${cid}` : "", `${b}3`, `${b}_${String(Date.now()).slice(-2)}`].filter((x) => dados.USUARIO_OK.test(x));
+  for (const o of opcoes) if (await dados.usuarioLivre(o).catch(() => false)) return o;
+  return "";
+}
+/** Ao abrir o campo, troca a sugestão por uma que esteja livre (só se a pessoa ainda não escreveu nada). */
+async function prepararArroba() {
+  if (S.arroba !== undefined || S.arrobaSugerido !== undefined) return;
+  S.arrobaSugerido = sugerirArroba(S.eu?.nome);
+  const livre = await arrobaLivre(S.arrobaSugerido);
+  if (!livre || S.arroba !== undefined) return;
+  S.arrobaSugerido = livre;
+  const campo = app.querySelector("[data-arroba]"); if (campo) campo.value = livre;
+}
+async function validarArroba(valor) {
+  const u = String(valor || "").trim().toLowerCase().replace(/^@/, "");
+  const campo = app.querySelector("[data-arroba]");
+  if (!dados.USUARIO_OK.test(u)) { aviso(t("usuario_invalido")); campo?.focus(); return ""; }
+  if (!(await dados.usuarioLivre(u).catch(() => false))) {
+    const outro = await arrobaLivre(u);
+    if (outro && campo) { campo.value = outro; S.arroba = outro; }
+    aviso(outro ? t("arroba_ocupado_sug", { u, s: outro }) : t("usuario_ocupado")); campo?.focus(); return "";
+  }
+  return u;
+}
+function telaEscolherArroba() {
+  return `<section class="com-cartao com-novo" aria-labelledby="com-ea-t"><h1 id="com-ea-t" class="com-h1">${t("arroba_t")}</h1>
+    <p class="com-lead">${t("arroba_d")}</p>
+    <form data-f="escolher-arroba" class="com-novo">${campoArroba("com-ea-u")}<div class="com-linha"><button class="com-pri" type="submit">${t("arroba_ok")}</button></div></form></section>`;
+}
 function desenhar() {
   if (!S.pronto) { app.innerHTML = `<p class="com-suave com-centro com-espera">${t("um_momento")}</p>`; return; }
   if (S.erro) { app.innerHTML = `<main class="com-entrada">${capa()}<section class="com-cartao"><h2>${t("ligando")}</h2><p class="com-suave">${esc(t(S.erro))}${S.erroCodigo ? `<br><small>${esc(S.erroCodigo.trim())}</small>` : ""}</p><div class="com-linha"><a class="com-opt" href="library.html">${t("ir_biblioteca")}</a></div></section></main>`; window.nmSemCarregar?.mostrar(app.querySelector(".com-cartao")); return; }
   // Durante a introdução, a barra de baixo some (como durante a prática): a saída é "Saltar introdução".
   document.body.classList.toggle("com-intro-aberta", !S.user && S.intro !== null);
-  if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); return; }
+  if (!S.user || S.eu.estado !== "aprovado") { app.classList.remove("com-pagina--app"); app.innerHTML = telaFora(); montarGlobo(); if (app.querySelector("[data-arroba]")) prepararArroba(); return; }
   const { chave } = rota();
   const tela = { c: "circulo", "": "circulo", p: "partilha", grupos: "grupos", g: "grupo", gestao: "gestao", perfil: "perfil", u: "pessoa", mensagens: "mensagens", m: "conversa", cidades: "cidades", cidade: "cidade", dias: "dias" }[chave] || "circulo";
-  const meio = { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade, dias: () => telaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade), motivos: S.eu.motivos }) }[tela]();
+  const meio = !S.eu.usuario ? telaEscolherArroba() : { circulo: telaCirculo, partilha: telaPartilha, grupos: telaGrupos, grupo: telaGrupo, gestao: () => (S.eu.admin ? telaGestao() : telaCirculo()), perfil: telaPerfil, pessoa: telaPessoa, mensagens: telaMensagens, conversa: telaConversa, cidades: telaCidades, cidade: telaCidade, dias: () => telaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade), motivos: S.eu.motivos }) }[tela]();
   app.classList.add("com-pagina--app");
   app.innerHTML = `<div class="com-lay${tela === "dias" ? " com-lay--dias" : ""}">${lateral(tela)}<main class="com-meio">${pedidosTopo(tela)}${botaoPartilhar(tela)}${meio}</main>${tela === "dias" ? direitaDias({ t, esc, cidade: cidadeComLugar(S.eu.cidade) }) : direita(tela)}</div>`;
   mostrarPrevia();
   montarGlobo();
   medirTextos();
   pintarRamos(app);
+  if (app.querySelector("[data-arroba]")) prepararArroba();
   document.documentElement.classList.toggle("com-chat-fixo", tela === "conversa" && !!S.conv);
   if (tela === "conversa" && D.id && D.id === S.conv?.id) fecharDoca();
   if (tela === "grupo" || tela === "conversa") rolarConversa();
@@ -1319,9 +1363,13 @@ const ACOES = {
   motivo: (v) => { S.motivos[v] = !S.motivos[v]; desenhar(); },
   aceitar: (v, el) => { S.aceito = el.checked; desenhar(); },
   pedir: async () => {
+    const usuario = await validarArroba(S.arroba ?? S.arrobaSugerido ?? sugerirArroba(S.eu.nome));
+    if (!usuario) return;
     const anf = S.eu.conviteAnfitriao ? S.eu.conviteCidade : "";
     const nomeCid = anf ? cidadeDe(anf)?.nome || "" : "";
     if (!await tentar(() => dados.pedirEntrada({ nome: S.eu.nome, motivos: Object.keys(S.motivos).filter((k) => S.motivos[k]), convidado: S.eu.convidado, cidade: S.cidadeEscolhida, anfitriaoDe: anf }))) return;
+    // Se o @ falhar aqui (raro: alguém o escolheu no mesmo segundo), a pessoa escolhe outro ao entrar.
+    await dados.escolherUsuario(usuario).catch(() => {});
     if (anf) { location.hash = `#cidade=${anf}`; await arrancar(S.user); aviso(t("a_agora_anf", { c: nomeCid })); } else await arrancar(S.user);
   },
   "escolher-cidade": (_, el) => { S.cidadeEscolhida = el.value; guardarEscolha(); },
@@ -1485,6 +1533,15 @@ const ACOES = {
 
 /* ---------- Formulários ---------- */
 const FORMS = {
+  "escolher-arroba": async (f) => {
+    const u = await validarArroba(new FormData(f).get("usuario"));
+    if (!u) return;
+    if (await tentar(() => dados.escolherUsuario(u, S.eu.usuario))) {
+      S.eu.usuario = u; S.arroba = undefined;
+      dados.sincronizarPaginaPro(S.eu, u).catch(() => {});
+      aviso(t("arroba_feito", { u })); desenhar();
+    }
+  },
   publicar: async (f) => {
     const d = new FormData(f);
     const texto = d.get("texto").trim(); if (!texto) return;
@@ -1554,6 +1611,8 @@ app.addEventListener("change", (e) => { const el = e.target.closest("input[data-
 app.addEventListener("submit", (e) => { const f = e.target.closest("form[data-f]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.f]?.(f); });
 document.addEventListener("click", (e) => { document.querySelectorAll("details.com-menu[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
 app.addEventListener("input", (e) => { const c = e.target; if (c.matches?.(".com-campo--balao")) { c.style.height = "auto"; c.style.height = `${c.scrollHeight}px`; } });
+// O @ escrito fica guardado entre redesenhos (ex.: ao marcar "Aceito").
+app.addEventListener("input", (e) => { if (e.target.matches?.("[data-arroba]")) S.arroba = e.target.value; });
 // Encontrar pessoas: filtra a lista sem redesenhar (o cursor fica no campo).
 app.addEventListener("input", (e) => {
   const c = e.target; if (!c.matches?.("[data-procurar-pessoas]")) return;

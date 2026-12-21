@@ -117,6 +117,15 @@ export async function usuarioLivre(nome) {
   const s = await getDoc(ref("comUsuarios", nome));
   return !s.exists() || s.data().uid === uid();
 }
+/** O @ é obrigatório (dez 2026): escolhido ao pedir para entrar ou, para quem ainda não tem, ao abrir a comunidade.
+ *  Reserva o nome em comUsuarios e grava-o no membro no mesmo lote (as regras exigem as duas coisas juntas). */
+export async function escolherUsuario(usuario, anterior) {
+  const lote = writeBatch(db);
+  if (anterior && anterior !== usuario) lote.delete(ref("comUsuarios", anterior));
+  lote.set(ref("comUsuarios", usuario), { uid: uid(), em: serverTimestamp() });
+  lote.update(ref("comMembros", uid()), { usuario });
+  await lote.commit();
+}
 export async function guardarPerfilCompleto(eu, { nome, cidade, usuario, bio, interesses, foto }) {
   const lote = writeBatch(db);
   const d = { nome: nome.slice(0, 60), bio: (bio || "").slice(0, 140), interesses: (interesses || []).filter((i) => INTERESSES.includes(i)).slice(0, 6) };

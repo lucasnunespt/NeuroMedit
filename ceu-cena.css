@@ -1,0 +1,83 @@
+/* ==========================================================
+   ceu-cena.css — o céu do nascimento, desenhado (proposta ao design system, dez 2026).
+   É sempre noite aqui dentro, em qualquer tema: os valores de cor são os do tema
+   "night" do design system; a luz vem dos tokens --luz-*.
+   ========================================================== */
+.ceu-cena {
+  --bg: #0b0706; --bg-soft: #1a0d12; --text: #f4e6da;
+  --text-soft: color-mix(in srgb, var(--text) 74%, transparent);
+  --text-secondary: var(--text-soft); --text-primary: var(--text); --text-muted: var(--text-soft);
+  --line: color-mix(in srgb, var(--luz-gold) 24%, transparent);
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 1.35rem 1.25rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(to bottom, var(--bg), var(--bg-soft));
+  color: var(--text); text-align: center;
+  container-type: inline-size;
+}
+.ceu-fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.ceu-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; text-align: left; }
+.ceu-topo > div { flex: 1; min-width: 0; padding-top: 0.25rem; }
+.ceu-topo .ceu-titulo { margin: 0; color: var(--text); font-size: 1.25rem; font-weight: 500; line-height: 1.25; text-wrap: balance; }
+.ceu-topo .ceu-titulo + p { margin: 0.5rem 0 0; white-space: pre-line; color: var(--text-soft); font-size: 0.85rem; line-height: 1.5; }
+.ceu-lua { flex: none; width: min(61cqi, 290px); margin: -0.9rem -1.6rem 0 -0.75rem; }
+.ceu-lua canvas { display: block; width: 100%; aspect-ratio: 1; }
+.ceu-lua figcaption { margin-top: -0.6rem; color: var(--text-soft); font-size: 0.85rem; text-align: center; }
+
+/* A roda: arrasta-se para o lado; a página continua a rolar na vertical */
+.ceu-roda { position: relative; width: min(100%, 420px); aspect-ratio: 1; margin: -0.25rem auto 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ceu-roda.is-arrasto { cursor: grabbing; }
+.ceu-roda::before, .ceu-roda::after { content: ""; position: absolute; border: 1px solid var(--line); border-radius: var(--radius-pill); pointer-events: none; }
+.ceu-roda::before { inset: 0; }
+.ceu-roda::after { inset: 14.5%; }
+.ceu-roda button { font: inherit; color: inherit; }
+.ceu-signo { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: inherit; opacity: 0.6; transition: opacity var(--duration-quick) var(--easing-calm); }
+.ceu-signo svg { display: block; width: 22px; height: 22px; margin: auto; fill: var(--luz-glow-mid); }
+.ceu-signo svg { color: var(--luz-glow-mid); }
+.ceu-signo .furo { fill: var(--bg); }
+.ceu-numero { display: grid; place-items: center; min-height: 28px; margin-top: 0.9rem; }
+.ceu-numero + .ceu-nome { margin-top: 0.3rem; }
+.ceu-numero svg { fill: var(--luz-gold); }
+.ceu-signo span { color: var(--luz-glow-mid); font-size: 1.15rem; line-height: 1; }
+.ceu-signo[aria-pressed="true"] span { color: var(--luz-glow-core); font-size: 1.55rem; }
+.ceu-signo[aria-pressed="true"] { opacity: 1; }
+.ceu-signo[aria-pressed="true"] svg { width: 28px; height: 28px; fill: var(--luz-glow-core); }
+.ceu-astro { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; display: grid; place-items: center; pointer-events: none; }
+.ceu-astro i { width: 9px; height: 9px; border-radius: var(--radius-pill); background: var(--luz-gold); box-shadow: var(--glow-gold); }
+.ceu-astro--lua i { background: transparent; box-shadow: inset -3px 0 0 0 var(--luz-glow-core); }
+.ceu-astro--casa i { width: 8px; height: 8px; border: 1.5px solid var(--luz-glow-mid); border-radius: 0; background: none; box-shadow: none; transform: rotate(45deg); }
+.ceu-astro--asc i { width: 0; height: 0; border: 5px solid transparent; border-bottom: 8px solid var(--luz-glow-mid); border-top: 0; border-radius: 0; background: none; box-shadow: none; }
+.ceu-figura { position: absolute; inset: 15%; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: inherit; }
+.ceu-figura canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.ceu-cena button:focus-visible { outline: 2px solid var(--luz-gold); outline-offset: 2px; }
+
+.ceu-nome { margin: 1rem 0 0; font-family: var(--font-serif); font-size: clamp(2rem, 11cqi, 2.8rem); font-weight: 400; line-height: 1.1; color: var(--luz-glow-core); }
+.ceu-onde { min-height: 1.5em; line-height: 1.55; white-space: pre-line; margin: 0.35rem 0 1.1rem; color: var(--text-soft); font-size: 0.95rem; }
+.ceu-tres { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0.5rem; }
+.ceu-tres button, .ceu-troca { min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; font-size: 0.92rem; cursor: pointer; transition: background var(--duration-quick) var(--easing-calm); }
+.ceu-tres button { display: flex; align-items: center; justify-content: center; padding: 0 0.4rem; }
+.ceu-tres .ceu-astro { position: static; margin: 0; }
+.ceu-tres button[aria-pressed="true"] { border-color: var(--luz-gold); background: var(--luz-gold-soft); }
+.ceu-tres button:disabled { opacity: 0.5; cursor: default; }
+.ceu-troca { margin-top: 0.6rem; padding: 0 1.2rem; border-color: transparent; color: var(--luz-glow-mid); }
+.ceu-nota { margin: 0.4rem 0 0; color: var(--text-soft); font-size: 0.85rem; line-height: 1.5; text-align: left; }
+.ceu-nota summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; list-style: none; text-align: center; }
+.ceu-nota summary::-webkit-details-marker { display: none; }
+.ceu-nota summary span { border-bottom: 1px solid var(--line); }
+.ceu-nota p { margin: 0.4rem 0 0; white-space: pre-line; }
+@container (max-width: 330px) { .ceu-tres button { font-size: 0.82rem; } }
+
+/* Escolher o mapa: qual tradição lê o mesmo céu */
+.ceu-mapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 0.4rem; margin: 0; padding: 0; border: 0; }
+.ceu-mapas button { min-height: 46px; padding: 0 0.3rem; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; font-size: 0.92rem; cursor: pointer; }
+.ceu-mapas button[aria-pressed="true"] { border-color: var(--accent-dark, var(--accent)); background: var(--accent-light); color: var(--button-text); }
+.ceu-mapas { margin-bottom: 0.75rem; }
+.ceu-mapas button:focus-visible, .ceu-lingua:focus-visible { outline: 2px solid var(--accent-dark, var(--accent)); outline-offset: 2px; }
+.ceu-lingua { display: block; min-height: 44px; margin: 0.5rem auto 0; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-pill); background: transparent; color: var(--text); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.ceu-lingua[hidden] { display: none; }
+.ceu-aviso:empty { display: none; }
+
+/* As páginas do site dão cor e margem aos parágrafos; aqui dentro mandam os valores da cena. */
+.ceu-cena.ceu-cena.ceu-cena p { max-width: none; color: var(--text-soft); }
+.ceu-cena.ceu-cena.ceu-cena .ceu-titulo { color: var(--text); }
+.ceu-cena.ceu-cena.ceu-cena .ceu-nome { color: var(--luz-glow-core); }

@@ -5,7 +5,7 @@
    Sol, a Lua e o horizonte no nascimento, no zodíaco tropical.
 
    Decisões (22 dez 2026):
-   - Só posições e a fase da Lua. Nunca traços de personalidade nem previsões: a
+   - Só posições, calendários e a fase da Lua. Nunca traços de personalidade nem previsões: a
      posição é astronomia, o significado do signo é tradição, e o cartão diz isso.
    - O fuso vem da cidade, com o horário de verão daquele ano (Intl). A pessoa não
      escolhe UTC à mão.
@@ -51,18 +51,9 @@ const FORA = [
   ["caracas", "Caracas", "VE", 10.49, -66.88, "America/Caracas"]
 ].map(([id, nome, pais, lat, lon, fuso]) => ({ id: "x-" + id, nome, pais, regiao: "", lat, lon, fuso }));
 
+/* As escolhas antigas guardavam só o id de uma destas cidades; as novas guardam a cidade inteira (campo-cidade.js). */
 const TODAS = [...CIDADES_INICIAIS, ...FORA];
-export const cidadeNatal = (id) => TODAS.find((c) => c.id === id) || null;
-
-/** As opções do seletor, por país, com os nomes dos países na língua da página. */
-export function opcoesCidades(escolhida, esc, lingua) {
-  let nomePais = (p) => p;
-  try { const d = new Intl.DisplayNames([lingua], { type: "region" }); nomePais = (p) => d.of(p) || p; } catch { /* sem Intl.DisplayNames: fica o código */ }
-  const porPais = new Map();
-  for (const c of TODAS) porPais.set(c.pais, [...(porPais.get(c.pais) || []), c]);
-  const ordem = [...porPais].map(([p, l]) => [nomePais(p), l]).sort((a, b) => a[0].localeCompare(b[0], lingua));
-  return ordem.map(([p, l]) => `<optgroup label="${esc(p)}">${l.sort((a, b) => a.nome.localeCompare(b.nome, lingua)).map((c) => `<option value="${esc(c.id)}"${c.id === escolhida ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</optgroup>`).join("");
-}
+export const cidadeNatal = (v) => (v && typeof v === "object" && v.fuso ? v : TODAS.find((c) => c.id === v) || null);
 
 /* ---------- A biblioteca, só a pedido ---------- */
 let pedido = null;
@@ -98,7 +89,7 @@ function ascendente(A, quando, lat, lon) {
   return norm(Math.atan2(Math.cos(s), -(Math.sin(s) * Math.cos(e) + Math.tan(f) * Math.sin(e))) / r);
 }
 
-/** { sol: [n], lua: [n], asc: n | null, perto: n | null, fase: 0..1 }. Os signos vão de 0 (Áries) a 11 (Peixes);
+/** { sol: [n], lua: [n], asc: n | null, grau: longitudes de 0 a 360, pontas: as do início e do fim do dia (ou da hora), perto: n | null, fase: 0..1 }. Os signos vão de 0 (Áries) a 11 (Peixes);
     dois valores = nesse dia o astro mudou de signo e falta a hora para saber. */
 export function calcular(data, hora, cidade, A = window.Astronomy) {
   const fuso = fusoDe(cidade);
@@ -109,5 +100,7 @@ export function calcular(data, hora, cidade, A = window.Astronomy) {
   // Perto da fronteira entre dois signos (3°, uns 12 minutos), a hora ou a cidade aproximadas podem trocá-lo.
   const dentro = g === null ? 0 : g % 30;
   const perto = g === null ? null : dentro < 3 ? (signo(g) + 11) % 12 : dentro > 27 ? (signo(g) + 1) % 12 : null;
-  return { sol: de("Sun"), lua: de("Moon"), asc: g === null ? null : signo(g), perto, fase: A.MoonPhase(meio) / 360 };
+  const pontos = (corpo) => pontas.map((q) => longitude(A, corpo, q));
+  const grau = { sol: longitude(A, "Sun", meio), lua: longitude(A, "Moon", meio), asc: g };
+  return { sol: de("Sun"), lua: de("Moon"), asc: g === null ? null : signo(g), grau, pontas: { sol: pontos("Sun"), lua: pontos("Moon") }, perto, fase: A.MoonPhase(meio) / 360 };
 }

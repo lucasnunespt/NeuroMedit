@@ -1,0 +1,133 @@
+/* philo-figuras.css — imagens da página Filosofia (about.html).
+   Pontos de luz desenhados em SVG; cores só de tokens, por isso seguem o tema.
+   Telemóvel: a imagem por cima do texto. Computador: texto à esquerda, imagem à direita. */
+
+.philo-page .philo-duo {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.philo-page .philo-block .philo-duo {
+  max-width: 62ch;
+}
+
+.philo-fig {
+  order: -1;
+  margin: 0;
+  min-width: 0;
+}
+
+.philo-fig figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.philo-svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.philo-svg text {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  fill: var(--text-soft);
+}
+
+.philo-svg .f-destaque { fill: var(--text); font-weight: 600; }
+.philo-svg .f-forte { fill: var(--accent-dark); }
+.philo-svg .f-luz { fill: var(--accent); }
+.philo-svg .f-halo { fill: var(--accent); opacity: 0.18; }
+.philo-svg .f-area { fill: var(--accent); opacity: 0.1; }
+.philo-svg .f-vazio { fill: none; stroke: var(--text-soft); stroke-width: 1.2; opacity: 0.45; }
+.philo-svg .f-linha,
+.philo-svg .f-onda { fill: none; stroke: var(--accent-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.philo-svg .f-onda { stroke-width: 3; }
+
+/* O Ser de Luz vive sempre sobre o escuro da Luz, num círculo (design system › Figuras).
+   #050506 é o token "bg" do tema luz. */
+.philo-ser {
+  width: min(64vw, 260px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: #050506;
+}
+
+.philo-ser canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* O botão respira: não fica colado ao texto */
+.philo-page .philo-block .why-hero-actions {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 720px) {
+  .philo-page .philo-duo,
+  .philo-page .philo-block .philo-duo,
+  .philo-page .philo-block--quiet > .narrow,
+  .philo-page .why-contact .narrow,
+  .philo-par {
+    width: min(var(--container), calc(100% - 2 * var(--gutter)));
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  .philo-page .philo-duo {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 6vw, 5rem);
+  }
+
+  .philo-fig { order: 0; }
+  .philo-svg { max-width: 420px; }
+  .philo-ser { width: 100%; max-width: 380px; }
+  .philo-page .why-hero-content { max-width: none; margin-inline: 0; }
+
+  .philo-par {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 6vw, 5rem);
+  }
+
+  .philo-page .philo-par .philo-block > .narrow {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .philo-page .philo-par .philo-block h2 { font-size: clamp(1.35rem, 4vw, 1.7rem); }
+}
+
+@media (min-width: 940px) {
+  .philo-page .philo-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* hero-type.css centra o topo em 720px e desloca-o; com a imagem ao lado, o topo usa a largura toda. */
+@media (min-width: 720px) {
+  .philo-page .why-hero > .container.philo-duo {
+    width: min(var(--container), calc(100% - 2 * var(--gutter)));
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+    left: auto;
+    transform: none;
+  }
+}
+
+/* No tablet, o topo dá mais espaço aos botões para ficarem numa só linha. */
+@media (min-width: 720px) and (max-width: 939px) {
+  .philo-page .why-hero > .container.philo-duo {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+}

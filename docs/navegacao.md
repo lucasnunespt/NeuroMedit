@@ -21,3 +21,10 @@
 | Reserva (pedido enviado, as minhas sessões) | Voltar | o perfil |
 | Painel | Comunidade · Site · Ver a minha página | `comunidade.html` · `home.html` · `perfil.html` |
 | Conversa | Mensagens | `#mensagens` |
+
+## Filosofia e Ciência (22 dez 2026)
+
+- A barra do topo do computador tem três destinos: **Início, Biblioteca, Creators**. A página nova não volta a pôr "Filosofia" lá.
+- **Filosofia** (`about.html`) e **Ciência** (`evidencia.html`) chegam-se por: grupo "Conhecer" na coluna esquerda da Comunidade (só para quem entrou), folha Menu do telemóvel, rodapé das páginas principais e busca (lupa).
+- Ícones: `compass` (Filosofia) e `flask` (Ciência), sempre com o nome ao lado.
+- A Ciência mostra "Filosofia › Ciência" no topo. "Ver a ciência", na Filosofia, abre a página Ciência.

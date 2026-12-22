@@ -124,3 +124,25 @@
 .ev-list + .ev-empty {
   margin-top: 1.5rem;
 }
+
+/* Caminho de volta: Filosofia › Ciência */
+.ev-trilha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+
+.ev-trilha a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ev-trilha a:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}

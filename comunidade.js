@@ -42,6 +42,8 @@ const IC = {
   minimizar: I('<path d="M6 12h12"/>'),
   expandir: I('<path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/>'),
   pin: I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
+  bussola: I('<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6L13.4 13.4L8.6 15.4L10.6 10.6Z"/>'),
+  frasco: I('<path d="M9.25 3.75H14.75M10.25 3.75V9.5L5.35 17.9C4.75 18.95 5.5 20.25 6.7 20.25H17.3C18.5 20.25 19.25 18.95 18.65 17.9L13.75 9.5V3.75M7.6 14.75H16.4"/>'),
   globo: I('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5z"/>'),
   video: I('<rect x="3.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>'),
   sino: I('<path d="M6.5 17.5V11a5.5 5.5 0 0 1 11 0v6.5"/><path d="M4.5 17.5h15"/><path d="M10 20.5h4"/>'),
@@ -352,6 +354,11 @@ function lateral(tela) {
     <nav class="com-lista">
       ${S.circulos.map(circ).map((c) => `<a class="com-circ ${(tela === "circulo" || tela === "partilha") && c.id === S.circuloId ? "is-on" : ""}" href="#c=${c.id}"${(tela === "circulo" || tela === "partilha") && c.id === S.circuloId ? ' aria-current="page"' : ""}><span>${esc(c.nome)}</span><small>${esc(c.sub || "")}</small></a>`).join("")}
       <a class="com-circ ${tela === "grupos" || tela === "grupo" ? "is-on" : ""}" href="#grupos"><span>${t("grupos_t")}</span><small>${t("grupos_s")}</small></a>
+    </nav>
+    <p class="com-cap">${t("conhecer")}</p>
+    <nav class="com-lista" aria-label="${t("conhecer")}">
+      <a class="com-circ com-circ--conta" href="about.html">${IC.bussola}<span>${esc(tGlobal("global_nav_about", "Filosofia"))}<small>${t("filosofia_s")}</small></span></a>
+      <a class="com-circ com-circ--conta" href="evidencia.html">${IC.frasco}<span>${esc(tGlobal("ev_003", "Ciência"))}<small>${t("ciencia_s")}</small></span></a>
     </nav>
     <div class="com-esq-fim">
       <a class="com-calma" href="index.html" aria-label="${t("calma")}: ${t("calma_s")}">${IC.sol}<span>${t("calma")}</span></a>

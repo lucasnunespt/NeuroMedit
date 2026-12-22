@@ -212,6 +212,9 @@
         dialog.showModal();
       });
 
+      // Vindo do botão "i" da biblioteca: abre já a explicação.
+      if (window.location.hash === "#sobre") dialog.showModal();
+
       closeButton?.addEventListener("click", () => {
         dialog.close();
       });

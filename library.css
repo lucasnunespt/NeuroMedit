@@ -346,6 +346,7 @@ a.session-card:not(.session-card--locked) {
 /* Cartão com "Por que funciona" (SessionCard › why): o cartão é o <article>,
    a ligação fica lá dentro e o <details> por baixo. Aberto, ocupa a grelha toda. */
 .session-card.has-why {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -361,6 +362,37 @@ a.session-card:not(.session-card--locked) {
   text-decoration: none;
   border-radius: inherit;
   cursor: pointer;
+}
+
+/* Botão redondo "i" (estudos ou explicação da meditação): no canto do cartão, sem mudar o tamanho dele */
+.session-card-studies {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent-dark);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.session-card-studies svg {
+  width: 20px;
+  height: 20px;
+}
+
+.session-card-studies:hover {
+  background: var(--surface-strong);
+  border-color: var(--accent);
+}
+
+.session-card-studies:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
 }
 
 .session-grid .session-card.has-why:has(details[open]) {
@@ -667,6 +699,10 @@ a.session-card:not(.session-card--locked) {
 
   .session-card,
   .quick-card {
+    padding: 1.3rem;
+  }
+
+  .session-card.has-why .session-card-link {
     padding: 1.3rem;
   }
 }

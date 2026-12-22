@@ -248,3 +248,15 @@ Próximas fases (por ordem):
 - **Compartilhar** ao lado de Ressoou e Comentar: folha com quem já conversa no NeuroMedit (envia por mensagem direta) e WhatsApp, Telegram, Facebook, LinkedIn, X, e-mail, copiar link e, no telemóvel, a folha do sistema (Instagram).
 - **Menu ⋯**: Copiar link, Ver perfil e Mensagem ao autor (se tiver nome), além de editar, denunciar e apagar.
 - Por fazer (muda regras): republicar com uma frase; cidades por onde a pessoa passou e fotos no perfil.
+
+## A vitrine da entrada (dez 2026)
+
+Por baixo da porta, quem ainda não entrou vê tudo o que o NeuroMedit oferece, em cinco partes: Conhecer-se, Meditar, Estar com outras pessoas, Entender, Sessões e quem ensina. No fim, "Escolher o meu lugar" volta à porta.
+
+- As imagens (`assets/images/vitrine`) são capturas do próprio site, sem texto dentro, para servirem às cinco línguas. A foto do campo é um fotograma de `assets/videos/flowers.mp4`.
+- "10.000 dias" é um número de exemplo e diz-se "Exemplo".
+- O cartão do céu é escuro em todos os temas: é a exceção já registada do CeuNascimento.
+- A introdução passou de três para quatro coisas ("Conhecer-se" é a primeira).
+- Quando nascer uma funcionalidade nova, entra aqui, e "Novo" sai das antigas.
+- No design system: `CartaoVitrine` e `LinhaIcone` (22 dez 2026).
+- O céu do nascimento abre sempre no mapa ocidental; os outros só quando se escolhem.

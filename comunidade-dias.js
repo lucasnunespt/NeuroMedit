@@ -55,8 +55,11 @@ const MAX_AREAS = 3;
 /* ---------- Guardar (só neste aparelho) ---------- */
 const lerJSON = (store, k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch { return d; } };
 const PLANO_VAZIO = { visao: "", areas: [], metas: {}, habitos: {}, horas: "", revisao: "dom", trava: "", semente: "", sementeDia: "" };
-let E = Object.assign({ data: "", hora: "", ate: "", hemi: "", natal: "", mapa: "ocidental", hindi: false, ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
+let E = Object.assign({ data: "", hora: "", ate: "", hemi: "", natal: "", hindi: false, ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
 /* Estado de ecrã: não se guarda. */
+/* O céu abre sempre no mapa ocidental, o calendário em que vivemos; os outros só quando se escolhem
+   (pedido do Lucas, dez 2026). Antes guardava-se o último mapa visto e a página abria no chinês. */
+delete E.mapa;
 /* Até que ano planejar: só existe se a pessoa escolher. Antes havia uma idade já preenchida (50), que assustou
    pessoas nos testes de usabilidade (dez 2026). Quem tinha escrito outra idade mantém-na, em ano; os 50 saem. */
 if (E.alvo) {
@@ -67,7 +70,7 @@ const anoAte = () => (Number(E.ate) >= new Date().getFullYear() ? Number(E.ate) 
 const LIMITE_ATE = 80;
 /** Um ano escrito à mão: devolve-o se servir, "" se vier vazio, null se não servir. */
 const lerAte = (v) => { const n = parseInt(v, 10), y = new Date().getFullYear(); return !String(v).trim() ? "" : n >= y && n <= y + LIMITE_ATE ? n : null; };
-let V = { editar: false, ate: false, erroAte: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null, ceu: false, ceuErro: "", natal: null, cena: null };
+let V = { editar: false, ate: false, erroAte: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null, ceu: false, ceuErro: "", natal: null, cena: null, mapa: "ocidental" };
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { /* sem storage: fica só em memória */ } };
 
 /* ---------- Contas ---------- */
@@ -376,7 +379,7 @@ function passoPlano({ t, esc }) {
 /* ---------- O plano pronto ---------- */
 /* Copo (componente do design system): a água sobe com o progresso; a linha tracejada é o ritmo esperado.
    A superfície ondula ao ritmo da respiração-mestra; com menos movimento, fica parada. */
-function copoSvg(p, r, id, rotulo) {
+export function copoSvg(p, r, id, rotulo) {
   const topo = 10, fundo = 94, h = fundo - topo;
   const nivel = (fundo - (h * p) / 100).toFixed(1), ry = (fundo - h * r).toFixed(1);
   const forma = "M12 8 L68 8 L62 89 Q61 96 54 96 L26 96 Q19 96 18 89 Z";
@@ -453,7 +456,7 @@ function planoPronto({ t, esc, agora, b, cidade }) {
 }
 
 /* Órbita pequena e quieta: o anel do ano, o ponto do aniversário e a Terra hoje. Decorativa. */
-function orbita(b, agora) {
+export function orbita(b, agora) {
   let ult = anivEm(b, agora.getFullYear()); if (ult > agora) ult = anivEm(b, agora.getFullYear() - 1);
   const f = (agora - ult) / (anivEm(b, ult.getFullYear() + 1) - ult);
   const ang = f * 2 * Math.PI - Math.PI / 2, r = 44;
@@ -497,7 +500,7 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
       const no = document.createElement("div");
       lugar.replaceChildren(no);
       V.cena = { chave, no, vista: montarMapas(no, { ceu: ceu.calcular(E.data, E.hora, natal), data: E.data, hora: E.hora, cidade: natal, lingua: lingua(), signos: Array.from({ length: 12 }, (_, i) => t("signo_" + i)),
-        nomeFase: (f) => t(faseDe(f)), iFase: (f) => FASES.indexOf(faseDe(f)), mapa: E.mapa, hindi: E.hindi, erro: t("ceu_erro"), aoMudar: (m) => { Object.assign(E, m); guardar(); } }) };
+        nomeFase: (f) => t(faseDe(f)), iFase: (f) => FASES.indexOf(faseDe(f)), mapa: V.mapa, hindi: E.hindi, erro: t("ceu_erro"), aoMudar: ({ mapa, hindi }) => { V.mapa = mapa; E.hindi = hindi; guardar(); } }) };
     } catch { V.ceuErro = "ceu_erro"; redesenhar(); }
   };
   new MutationObserver(prepararCeu).observe(app, { childList: true });

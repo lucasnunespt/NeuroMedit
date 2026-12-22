@@ -29,7 +29,7 @@
     "library.html", "calm.html", "focus.html", "sleep.html", "states.html",
     "healing-return-to-yourself.html", "healing-remember-your-value.html",
     "complete.html", "body.html", "dream.html",
-    "voltar.html", "observador.html",
+    "voltar.html", "observador.html", "a-voz-de-dentro.html",
     "radio.html", "eu-te-escuto.html"
   ];
   const activeTab = (page === "" || page === "home.html") ? "home"
@@ -242,6 +242,7 @@
       "radio.html": "radio quem esta falando nomear pensamentos rotular mente tagarela voz interior pensamento intrusivo ruminacao arquiteto da frequencia who is speaking naming thoughts inner voice rumination quien esta hablando nombrar pensamientos chi sta parlando pensieri кто говорит мысли внутренний голос",
       "eu-te-escuto.html": "eu te escuto mas nao te compro desfusao pensamento negativo autocritica nao vou conseguir distancia acreditar radio i hear you but i dont buy it defusion negative thoughts self criticism te escucho pero no te compro ti ascolto ma non ti compro я тебя слышу негативные мысли",
       "observador.html": "observar observador consciencia presenca presente mindfulness atencao plena mente corpo pensamentos sensacoes aqui agora awareness observer presence present mind body thoughts sensations here now presencia observar cuerpo consapevolezza presenza osservare corpo mente осознанность присутствие наблюдать тело ум",
+      "a-voz-de-dentro.html": "voz de dentro interior essencia autentico autenticidade ser eu mesmo identidade valor autoestima amor proprio aprovacao expectativas escutar inner voice essence authentic self-worth approval expectations esencia autenticidad aprobacion voz interior essenza autenticita approvazione voce interiore суть подлинность самооценка одобрение внутренний голос",
       "body.html": "corpo tensao tenso relaxamento muscular escaneamento soltar ombros reinicio corporal body scan tension tense muscles release shoulders body reset corpo tensione cuerpo tension hombros тело напряжение мышцы",
       "healing-return-to-yourself.html": "cura curar emocional psicologia autocompaixao acolhimento culpa perdao passado regresso a si voltar para si sentimentos emocoes healing emotional self-compassion guilt past forgiveness feelings emotions guarigione emozioni colpa passato sanacion emociones culpa pasado исцеление эмоции вина прошлое",
       "healing-remember-your-value.html": "valor autoestima confianca merecimento amor proprio autoimagem insegura inseguranca lembre o seu valor worth self-esteem confidence self-worth insecure self-love autostima valore autoestima confianza valor самооценка ценность уверенность"

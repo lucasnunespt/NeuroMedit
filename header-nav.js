@@ -775,7 +775,7 @@
         const text = [...card.querySelectorAll("p")].find((el) => el !== meta);
         const heading = section?.querySelector("h2");
         return {
-          href: card.getAttribute("href") || "",
+          href: card.getAttribute("href") || card.querySelector("a[href]")?.getAttribute("href") || "",
           locked: card.classList.contains("session-card--locked"),
           section: section?.id || "",
           keys: { meta: keyOf(meta), title: keyOf(title), text: keyOf(text), heading: keyOf(heading) },

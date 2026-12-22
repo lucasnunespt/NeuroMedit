@@ -55,9 +55,19 @@ const MAX_AREAS = 3;
 /* ---------- Guardar (só neste aparelho) ---------- */
 const lerJSON = (store, k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch { return d; } };
 const PLANO_VAZIO = { visao: "", areas: [], metas: {}, habitos: {}, horas: "", revisao: "dom", trava: "", semente: "", sementeDia: "" };
-let E = Object.assign({ data: "", hora: "", alvo: 50, hemi: "", natal: "", mapa: "ocidental", hindi: false, ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
+let E = Object.assign({ data: "", hora: "", ate: "", hemi: "", natal: "", mapa: "ocidental", hindi: false, ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
 /* Estado de ecrã: não se guarda. */
-let V = { editar: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null, ceu: false, ceuErro: "", natal: null, cena: null };
+/* Até que ano planejar: só existe se a pessoa escolher. Antes havia uma idade já preenchida (50), que assustou
+   pessoas nos testes de usabilidade (dez 2026). Quem tinha escrito outra idade mantém-na, em ano; os 50 saem. */
+if (E.alvo) {
+  if (E.alvo !== 50 && E.data && !E.ate) E.ate = Number(E.data.slice(0, 4)) + E.alvo;
+  delete E.alvo;
+}
+const anoAte = () => (Number(E.ate) >= new Date().getFullYear() ? Number(E.ate) : null);
+const LIMITE_ATE = 80;
+/** Um ano escrito à mão: devolve-o se servir, "" se vier vazio, null se não servir. */
+const lerAte = (v) => { const n = parseInt(v, 10), y = new Date().getFullYear(); return !String(v).trim() ? "" : n >= y && n <= y + LIMITE_ATE ? n : null; };
+let V = { editar: false, ate: false, erroAte: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null, ceu: false, ceuErro: "", natal: null, cena: null };
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { /* sem storage: fica só em memória */ } };
 
 /* ---------- Contas ---------- */
@@ -201,19 +211,13 @@ export function direitaDias({ t, esc, cidade }) {
   const hemi = hemisferio(cidade);
   const hora = est ? est.d.toLocaleTimeString(lingua(), { hour: "2-digit", minute: "2-digit" }) : "";
   const estTxt = est && hemi !== "e" ? t("dias_ceu_est", { e: t(NOMES[hemi][est.i]), d: est.d.toLocaleDateString(lingua(), { day: "numeric", month: "long" }), h: hora }) : "";
-  const alvo = anivEm(b, b.getFullYear() + E.alvo);
-  const pct = Math.max(0, Math.min(100, Math.round(((agora - b) / (alvo - b)) * 100)));
   return `<aside class="com-dir" aria-label="${t("dias_dir_aria")}">
     <section class="com-cartao com-cartao--p" aria-labelledby="dias-ceu">
       <h3 id="dias-ceu" class="com-dir-t">${t("dias_ceu_t")}</h3>
       <div class="com-dias-lua">${luaSvg(id)}<p><span>${t(fase)}</span><small>${cheia === 0 ? t("dias_cheia_hoje") : t("dias_cheia_em", { n: cheia })}</small></p></div>
       ${estTxt ? `<p class="com-suave com-peq">${esc(estTxt)}</p>` : ""}
     </section>
-    <section class="com-cartao com-cartao--p" aria-labelledby="dias-alvo">
-      <h3 id="dias-alvo" class="com-dir-t">${t("dias_ate", { a: E.alvo })}</h3>
-      <div class="com-dias-trilho" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <p class="com-suave com-peq">${esc(t("dias_caminho", { p: pct, n: fmt(Math.max(0, diasAte(alvo, agora))) }))}</p>
-    </section>
+    ${cartaoAte({ t, esc, agora, fmt })}
   </aside>`;
 }
 
@@ -278,6 +282,29 @@ function planoInicio({ t, esc, agora, motivos }) {
   </section>`;
 }
 
+/* As escolhas são "daqui a quanto tempo", nunca uma idade: servem a quem tem 20 e a quem tem 80. */
+function escolhasAte({ t }) {
+  const y = new Date().getFullYear(), ate = anoAte(), atalhos = [1, 3, 5, 10].map((n) => [n, y + n]);
+  const anos = (n) => new Intl.NumberFormat(lingua(), { style: "unit", unit: "year", unitDisplay: "long" }).format(n);
+  return `<div class="com-linha com-dias-chips" role="group" aria-label="${t("dias_pq_horizonte")}">${atalhos.map(([n, v]) => `<button class="com-opt ${ate === v ? "is-on" : ""}" type="button" data-d="ate" data-v="${v}" aria-pressed="${ate === v}">${anos(n)}</button>`).join("")}</div>
+    <label class="com-sel com-dias-campo">${t("dias_outro_ano")}<input class="com-campo" type="number" name="ate" min="${y}" max="${y + LIMITE_ATE}" inputmode="numeric" value="${ate && !atalhos.some(([, v]) => v === ate) ? ate : ""}"></label>`;
+}
+function cartaoAte({ t, esc, agora, fmt }) {
+  const ate = anoAte(), abre = (h) => `<section class="com-cartao com-cartao--p" aria-labelledby="dias-alvo"><h3 id="dias-alvo" class="com-dir-t">${h}</h3>`;
+  if (V.ate) {
+    return `${abre(t("dias_pq_horizonte"))}<form class="com-novo com-dias-form" data-d-f="ate" novalidate>${escolhasAte({ t })}
+      ${V.erroAte ? `<p class="com-dias-erro" role="alert">${ALERTA}${erroAno(t)}</p>` : ""}
+      <div class="com-linha"><button class="com-pri" type="submit">${t("dias_guardar")}</button><button class="com-acao" type="button" data-d="ate-fechar">${t("dias_cancelar")}</button></div></form></section>`;
+  }
+  if (!ate) {
+    return `${abre(t("dias_longe_t"))}<p class="com-suave com-peq">${t("dias_longe_d")}</p>
+      <div class="com-linha"><button class="com-opt" type="button" data-d="ate-abrir">${t("dias_longe_b")}</button></div></section>`;
+  }
+  return `${abre(esc(t("dias_ate", { a: ate })))}<p class="com-suave com-peq">${esc(t("dias_ate_d", { n: fmt(diasAte(new Date(ate, 11, 31), agora)) }))}</p>
+    <div class="com-linha"><button class="com-acao" type="button" data-d="ate-abrir">${t("dias_ate_mudar")}</button><button class="com-acao" type="button" data-d="ate-tirar">${t("ceu_tirar")}</button></div></section>`;
+}
+const erroAno = (t) => { const y = new Date().getFullYear(); return t("dias_erro_ano", { a: y, b: y + LIMITE_ATE }); };
+
 function formulario({ t, esc, cidade, hemi }) {
   const precisaHemi = !cidade;
   return `
@@ -289,7 +316,6 @@ function formulario({ t, esc, cidade, hemi }) {
       <div class="com-dias-2">
         <label class="com-sel">${t("dias_data_l")}<input class="com-campo" type="date" name="data" value="${esc(E.data)}" required ${V.erro ? 'aria-invalid="true" aria-describedby="dias-erro"' : ""}></label>
         <label class="com-sel">${t("dias_hora_l")}<input class="com-campo" type="time" name="hora" value="${esc(E.hora)}"></label>
-        <label class="com-sel">${t("dias_alvo_l")}<input class="com-campo" type="number" name="alvo" min="20" max="110" inputmode="numeric" value="${E.alvo}"></label>
       </div>
       ${precisaHemi ? `<fieldset class="com-dias-hemi"><legend>${t("dias_hemi_l")}</legend><div class="com-linha">
         <button class="com-opt ${hemi === "n" ? "is-on" : ""}" type="button" data-d="hemi" data-v="n" aria-pressed="${hemi === "n"}">${t("dias_norte")}</button>
@@ -306,7 +332,7 @@ function formulario({ t, esc, cidade, hemi }) {
 }
 
 /* ---------- As perguntas ---------- */
-const PASSOS = { rapido: ["um", "semente"], completo: ["visao", "areas", "metas", "habitos", "ritmo", "semente"] };
+const PASSOS = { rapido: ["um", "semente"], completo: ["horizonte", "visao", "areas", "metas", "habitos", "ritmo", "semente"] };
 const nomeArea = (t, id) => t("dias_a_" + id);
 
 function passoPlano({ t, esc }) {
@@ -317,6 +343,7 @@ function passoPlano({ t, esc }) {
     <fieldset class="com-dias-hemi"><legend>${t("dias_rapido_areas")}</legend><div class="com-linha com-dias-chips">${AREAS.map((a) => { const on = R.areas[0] === a; return `<button class="com-opt ${on ? "is-on" : ""}" type="button" data-d="area-um" data-v="${a}" aria-pressed="${on}">${nomeArea(t, a)}</button>`; }).join("")}</div></fieldset>
     ${R.porque.areas ? `<p class="com-suave com-peq">${esc(R.porque.areas)}</p>` : ""}
     <p class="com-suave com-peq">${t("dias_mais_coisas")} <button class="com-acao" type="button" data-d="ir-completo">${t("dias_completo")}</button></p>`;
+  if (k === "horizonte") corpo = escolhasAte({ t });
   if (k === "visao") corpo = `<textarea class="com-campo com-dias-area" id="dias-r" name="visao" maxlength="600" aria-labelledby="${tituloId}">${esc(R.visao)}</textarea>`;
   if (k === "semente") corpo = `<textarea class="com-campo com-dias-area" id="dias-r" name="semente" maxlength="300" aria-labelledby="${tituloId}">${esc(R.semente)}</textarea>`;
   if (k === "areas") corpo = `<div class="com-linha com-dias-chips" role="group" aria-labelledby="${tituloId}">${AREAS.map((a) => { const on = R.areas.includes(a); return `<button class="com-opt ${on ? "is-on" : ""}" type="button" data-d="area" data-v="${a}" aria-pressed="${on}">${nomeArea(t, a)}</button>`; }).join("")}</div>
@@ -333,10 +360,10 @@ function passoPlano({ t, esc }) {
     <p class="com-sobre">${esc(t("dias_passo", { n: V.passo + 1, total: n, nome: t("dias_pn_" + k) }))}</p>
     <div class="com-dias-trilho" aria-hidden="true"><i style="width:${((V.passo + 1) / n) * 100}%"></i></div>
     <form class="com-novo com-dias-form" data-d-f="plano">
-      <h2 class="com-dias-h" id="${tituloId}">${esc(t("dias_pq_" + k, { a: E.alvo, y }))}</h2>
+      <h2 class="com-dias-h" id="${tituloId}">${esc(t(k === "visao" && !anoAte() ? "dias_pq_visao_livre" : "dias_pq_" + k, { a: anoAte(), y }))}</h2>
       <p class="com-suave">${t("dias_pd_" + k)}</p>
       ${corpo}
-      ${V.erro ? `<p class="com-dias-erro" id="dias-erro" role="alert">${ALERTA}${t(V.erro)}</p>` : ""}
+      ${V.erro ? `<p class="com-dias-erro" id="dias-erro" role="alert">${ALERTA}${V.erro === "dias_erro_ano" ? erroAno(t) : t(V.erro)}</p>` : ""}
       <div class="com-linha">
         <button class="com-acao" type="button" data-d="voltar">${t("dias_voltar")}</button>
         <button class="com-pri" type="submit">${t(V.passo === n - 1 ? "dias_ver_plano" : "dias_continuar")}</button>
@@ -500,6 +527,16 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
       redesenhar(); focarCeu(app);
       return;
     }
+    else if (a === "ate") {
+      E.ate = Number(el.dataset.v); guardar();
+      if (V.ate) { V.ate = V.erroAte = false; redesenhar(); focarAte(app); return; }
+    }
+    else if (a.startsWith("ate-")) {
+      V.ate = a === "ate-abrir"; V.erroAte = false;
+      if (a === "ate-tirar") { E.ate = ""; guardar(); }
+      redesenhar(); focarAte(app);
+      return;
+    }
     else if (a === "mesmo-assim") V.mesmoAssim = true;
     else if (a === "rapido" || a === "completo") { V.modo = a; V.passo = 0; V.rascunho = novoRascunho(a); }
     else if (a === "ir-completo") {
@@ -539,7 +576,7 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
       E.ano = null; E.progresso = {}; E.semana = {}; E.feito = {}; E.cofre = { meta: 0, guardado: 0 }; guardar(); aviso?.(t("dias_apagado"));
     } else return;
     redesenhar();
-    focar(app, a === "sem" || a === "area" || a === "area-um" || a === "rev" ? el : null);
+    focar(app, a === "sem" || a === "ate" || a === "area" || a === "area-um" || a === "rev" ? el : null);
   });
   app.addEventListener("change", (e) => {
     const el = e.target;
@@ -559,6 +596,13 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     e.preventDefault();
     V.erro = false;
     const tipo = f.dataset.dF;
+    if (tipo === "ate") {
+      const v = lerAte(f.ate.value);
+      V.erroAte = v === null; V.ate = V.erroAte;
+      if (v) { E.ate = v; guardar(); }
+      redesenhar(); focarAte(app);
+      return;
+    }
     if (tipo === "ceu") {
       E.hora = f.hora.value;
       V.ceuErro = V.natal ? "" : "ceu_erro_cidade";
@@ -575,7 +619,10 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     } else if (tipo === "plano") {
       lerCampos(f);
       const R = V.rascunho, k = PASSOS[V.modo][V.passo];
-      if (k === "areas" && !R.areas.length) V.erro = "dias_erro_areas";
+      const v = k === "horizonte" ? lerAte(f.ate.value) : "";
+      if (v) { E.ate = v; guardar(); }
+      if (v === null) V.erro = "dias_erro_ano";
+      else if (k === "areas" && !R.areas.length) V.erro = "dias_erro_areas";
       else if (V.passo < PASSOS[V.modo].length - 1) V.passo += 1;
       else {
         const { porque, modo, ...plano } = R;
@@ -605,7 +652,11 @@ function lerNasc(app) {
   const f = app.querySelector("form[data-d-f=nasc]");
   if (!f) return;
   E.data = f.data.value; E.hora = f.hora.value;
-  E.alvo = Math.max(20, Math.min(110, parseInt(f.alvo.value, 10) || 50));
+}
+/* "Até que ano" vive na coluna da direita (no telemóvel, em baixo): o foco fica nela. */
+function focarAte(app) {
+  const h = app.querySelector("#dias-alvo");
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); }
 }
 /* O cartão do céu está a meio da página: o foco fica nele, não salta para o topo. */
 function focarCeu(app) {

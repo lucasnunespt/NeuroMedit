@@ -1047,6 +1047,8 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-dias-trilho i { display: block; height: 100%; background: var(--accent); transition: width var(--duration-calm) var(--easing-calm); }
 .com-dias-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
 .com-dias-2 .com-sel { max-width: none; color: var(--text); font-size: 0.9rem; }
+/* Numa coluna, a base de 200px do .com-sel vira altura e deixa um vazio por baixo do campo. */
+.com-novo > .com-sel { flex: 0 0 auto; }
 .com-dias-hemi { margin: 0; padding: 0; border: 0; }
 .com-dias-hemi legend { margin-bottom: 0.4rem; color: var(--text); font-size: 0.9rem; }
 .com-dias-erro { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--text); font-weight: 500; }

@@ -9,7 +9,7 @@ Registo de tudo o que foi feito nesta frente de trabalho (outubro de 2026), para
 | `evidencia.html` + `evidencia.css` | **Ciência.** 7 estudos (Killingsworth 2010, Hasenkamp 2012, Brewer 2011, Hölzel 2011, Kral 2022, Balban 2023, Kim 2025), cada um com a "leitura honesta" e um botão para o artigo. Secção "O que a ciência ainda não consegue" (6 limites, incluindo Van Dam 2018). |
 | `leituras.html` | **Leituras.** O que escrevi (artigos do LinkedIn, case studies, estudos, poema, apresentação) e o que estudei, por tema, com botões. |
 
-- As duas têm `noindex, nofollow`. Não aparecem em nenhum menu.
+- As duas têm `noindex, nofollow`. Não apareciam em nenhum menu; desde 22 dez 2026 a Ciência tem entradas próprias (ver `navegacao.md`). A Leituras continua só ligada a partir da Ciência.
 - Entrada discreta: botão "Ver os estudos e os limites" no fim da página Filosofia (`about.html`, bloco "Sem milagres").
 - Todos os links de artigos são DOI ou a página da revista. As editoras bloquearam a leitura automática: convém abrir cada botão uma vez.
 

@@ -54,6 +54,25 @@
       desktopNav.appendChild(buildContributorsLink("desktop"));
     }
 
+    // Filosofia e Ciência saíram da barra do computador (dez 2026): vivem no menu, na Comunidade, no rodapé e na busca.
+    const about = mobileNav?.querySelector('[data-nav-key="about"]');
+    if (about && !mobileNav.querySelector('[data-nav-key="science"]')) {
+      const aboutIcon = about.querySelector(".header-nav-icon");
+      if (aboutIcon) aboutIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"></circle><path d="M15.4 8.6L13.4 13.4L8.6 15.4L10.6 10.6Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+      const science = document.createElement("a");
+      science.href = "evidencia.html";
+      science.className = "header-mobile-link nav-link";
+      science.dataset.navKey = "science";
+      science.innerHTML = '<span class="header-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true"><path d="M9.25 3.75H14.75M10.25 3.75V9.5L5.35 17.9C4.75 18.95 5.5 20.25 6.7 20.25H17.3C18.5 20.25 19.25 18.95 18.65 17.9L13.75 9.5V3.75M7.6 14.75H16.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="header-mobile-text" data-i18n="ev_003">Ciência</span>';
+      if (isCurrentPage({ href: "evidencia.html", key: "science" })) {
+        about.classList.remove("active");
+        about.removeAttribute("aria-current");
+        science.classList.add("active");
+        science.setAttribute("aria-current", "page");
+      }
+      about.after(science);
+    }
+
     if (mobileNav && !mobileNav.querySelector('[data-nav-key="contributors"]')) {
       mobileNav.appendChild(buildContributorsLink("mobile"));
     }
@@ -788,10 +807,17 @@
     return practices;
   }
 
+  // Páginas que não estão na barra do topo, com as palavras por que se procuram.
+  const EXTRA_PAGES = [
+    { href: "about.html", key: "global_nav_about", fallback: "Filosofia", kw: "filosofia philosophy sobre about contato contact философия" },
+    { href: "evidencia.html", key: "ev_003", fallback: "Ciência", kw: "ciencia science scienza estudos estudios studies studi artigos articulos articles articoli neurociencia neuroscience neuroscienza pesquisa evidencia cerebro brain cervello наука исследования статьи" }
+  ];
+
   function pages() {
     const seen = new Set();
     return [...document.querySelectorAll(".header-nav-desktop a.header-nav-link")]
       .map((link) => ({ href: link.getAttribute("href"), title: (link.querySelector(".header-nav-text")?.textContent || link.textContent).trim() }))
+      .concat(EXTRA_PAGES.map((page) => ({ href: page.href, title: tr(page.key, page.fallback), kw: page.kw })))
       .filter((page) => page.href && !seen.has(page.href) && seen.add(page.href));
   }
 
@@ -802,7 +828,7 @@
       return;
     }
     const matches = (text) => terms.every((term) => normalize(text).includes(term));
-    const pageHits = pages().filter((page) => matches(page.title));
+    const pageHits = pages().filter((page) => matches(`${page.title} ${page.kw || ""}`));
     const items = await loadPractices();
     const practiceHits = items.map((item) => ({
       ...item,

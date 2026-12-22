@@ -764,7 +764,7 @@ a.com-pratica:focus-visible { outline: 2px solid var(--accent-dark); outline-off
 .com-porta-cab { grid-area: cab; display: flex; flex-direction: column; gap: 0.9rem; }
 .com-porta-globo { grid-area: globo; display: flex; flex-direction: column; gap: 0.75rem; align-self: center; }
 .com-porta-passos { grid-area: passos; display: flex; flex-direction: column; gap: 1.25rem; }
-.com-pagina .com-porta-t { max-width: 16ch; }
+.com-pagina .com-porta-t { max-width: 16ch; overflow-wrap: break-word; }
 .com-pagina .com-porta-lead { max-width: 46ch; }
 
 .com-passos { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding: 0; list-style: none; color: var(--text-soft); font-size: 0.9rem; }
@@ -1012,6 +1012,8 @@ a.com-circ[href="#mensagens"] { position: relative; }
   .com-porta--intro { padding-bottom: 2rem; }
   .com-intro > .com-sobre { display: none; }
   .com-intro-lista span { display: none; }
+  .com-intro-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-intro-lista li { justify-content: center; }
   .com-intro-acoes { align-items: stretch; width: 100%; }
   .com-intro-pe { justify-content: space-between; }
 }
@@ -1159,3 +1161,51 @@ a.com-circ[href="#mensagens"] { position: relative; }
 /* Bandeiras no lugar do código do país (assets/bandeiras): círculo, a bandeira preenche-o. */
 .com-bandeira { overflow: hidden; padding: 0; }
 .com-bandeira img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- A vitrine da entrada (dez 2026): tudo o que o NeuroMedit oferece ---------- */
+.com-vit { display: flex; flex-direction: column; gap: 3.5rem; margin-top: 1.5rem; }
+.com-vit-cab, .com-vit-parte { display: flex; flex-direction: column; gap: 1rem; }
+.com-pagina .com-vit h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 500; }
+.com-pagina .com-vit h3 { font-size: 1.4rem; line-height: 1.2; }
+.com-vit h4 { margin: 0; font-size: 1.08rem; line-height: 1.3; font-weight: 600; }
+.com-vit .com-badge { align-self: flex-start; }
+.com-vit-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.com-vit-fig { overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 132px; }
+.com-vit-dias { justify-content: space-between; }
+.com-vit-dias small { display: block; margin-top: 0.5rem; color: var(--text-soft); font-size: 0.9rem; }
+/* O céu: a exceção registada do CeuNascimento (sempre noite) */
+.com-vit-ceu.ceu-cena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); align-items: center; gap: 1rem; padding: 0; text-align: left; }
+.com-vit-lua { display: block; order: 1; width: 100%; height: auto; -webkit-mask-image: linear-gradient(to right, transparent, black 18%); mask-image: linear-gradient(to right, transparent, black 18%); }
+/* Duas colunas: a foto à esquerda, a partilha e a lista empilhadas à direita. */
+.com-vit-outros { grid-template-rows: auto 1fr; }
+.com-vit-outros > :first-child { grid-row: 1 / span 2; }
+.com-vit-outros .com-vit-foto { flex: 1; aspect-ratio: auto; min-height: 260px; }
+.com-vit-outros .com-vit-foto img { position: absolute; inset: 0; }
+.com-vit-ceu-txt { display: flex; flex-direction: column; gap: 0.85rem; padding: 2rem 0 2rem 2.5rem; }
+.com-vit-ceu .com-badge { background: transparent; color: var(--luz-glow-mid); }
+.com-vit-ceu h4 { font-family: var(--font-serif); font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 400; line-height: 1.25; color: var(--luz-glow-core); }
+.com-vit-ceu p { max-width: 42ch; color: var(--text-soft); line-height: 1.55; }
+.com-vit-mapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; color: var(--text-soft); font-size: 0.9rem; text-align: center; }
+.com-vit-mapas img { display: block; width: min(100%, 104px); height: auto; margin: 0 auto 0.25rem; }
+.com-imagem.com-vit-foto { width: 100%; }
+.com-vit-lista { gap: 0; }
+.com-vit-linha { display: flex; align-items: center; gap: 0.9rem; min-height: var(--control-height); padding: 0.8rem 0; }
+.com-vit-linha + .com-vit-linha { border-top: 1px solid var(--line); }
+.com-pagina a.com-vit-linha { color: var(--text); text-decoration: none; }
+a.com-vit-linha:hover strong { color: var(--accent-dark); }
+a.com-vit-linha:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; border-radius: var(--radius-sm); }
+.com-vit-parte--dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.com-vit-parte--dupla > div { display: flex; flex-direction: column; gap: 1rem; }
+.com-vit-fim { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding: 1rem 0; text-align: center; }
+.com-vit-fim p { font-family: var(--font-serif); font-size: 1.4rem; }
+@media (max-width: 720px) {
+  .com-vit-dois { grid-template-columns: minmax(0, 1fr); }
+  .com-vit-parte--dupla { grid-template-columns: minmax(0, 1fr); gap: 3.5rem; }
+  .com-vit-ceu.ceu-cena { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .com-vit-ceu-txt { padding: 0.5rem 1.35rem 1.75rem; }
+  .com-vit-lua { order: 0; -webkit-mask-image: linear-gradient(to top, transparent, black 7%); mask-image: linear-gradient(to top, transparent, black 7%); }
+  .com-vit-outros { grid-template-rows: none; }
+  .com-vit-outros > :first-child { grid-row: auto; }
+  .com-vit-outros .com-vit-foto { flex: none; aspect-ratio: 4 / 3; }
+  .com-vit-fim .com-pri { width: 100%; }
+}

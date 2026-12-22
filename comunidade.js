@@ -11,7 +11,7 @@
    ========================================================== */
 import * as dados from "./comunidade-dados.js";
 import { criarTerra } from "./terra.js";
-import { telaDias, ligarDias, direitaDias } from "./comunidade-dias.js";
+import { telaDias, ligarDias, direitaDias, copoSvg, orbita } from "./comunidade-dias.js";
 import { pintarRamos } from "./comunidade-folha.js";
 import { abrirFolhaPartilha } from "./comunidade-partilhar.js";
 
@@ -43,6 +43,7 @@ const IC = {
   expandir: I('<path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/>'),
   pin: I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   bussola: I('<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6L13.4 13.4L8.6 15.4L10.6 10.6Z"/>'),
+  livro: I('<path d="M12 6.5C10.3 5.4 8.3 4.85 6.25 4.9C5.03 4.93 3.83 5.18 2.7 5.65V18.35C3.83 17.88 5.03 17.63 6.25 17.6C8.3 17.55 10.3 18.1 12 19.2C13.7 18.1 15.7 17.55 17.75 17.6C18.97 17.63 20.17 17.88 21.3 18.35V5.65C20.17 5.18 18.97 4.93 17.75 4.9C15.7 4.85 13.7 5.4 12 6.5Z"/><path d="M12 6.5V19.2"/>'),
   frasco: I('<path d="M9.25 3.75H14.75M10.25 3.75V9.5L5.35 17.9C4.75 18.95 5.5 20.25 6.7 20.25H17.3C18.5 20.25 19.25 18.95 18.65 17.9L13.75 9.5V3.75M7.6 14.75H16.4"/>'),
   globo: I('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5z"/>'),
   video: I('<rect x="3.5" y="6.5" width="12" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>'),
@@ -187,24 +188,81 @@ const cuidados = () => `
     ${[1, 2, 3, 4].map((i) => `<li><strong>${t(`cui${i}_t`)}</strong> <span>${t(`cui${i}_d`)}</span></li>`).join("")}
   </ol>`;
 
+/* ---------- A vitrine: tudo o que o NeuroMedit oferece, antes de entrar (dez 2026) ----------
+   Uma imagem por assunto e uma frase; as imagens são do próprio site (assets/images/vitrine),
+   sem texto dentro, para servirem às cinco línguas. Os números são exemplos e dizem-no. */
+const MAPAS_VIT = ["ocidental", "chines", "asteca", "maia", "indiano", "egipcio"];
+const PRATICAS_VIT = [
+  ["calm.html", "venus", "library_calm_title", "library_calm_session_1_title"],
+  ["a-voz-de-dentro.html", "saturno", "library_healing_title", "library_healing_voz_title"],
+  ["voltar.html", "netuno", "library_focus_title", "library_focus_voltar_title"],
+  ["sleep.html", "lua", "library_sleep_title", "library_sleep_session_1_title"]
+];
+const linhaVit = (ic, tit, desc, href) => {
+  const dentro = `<span class="com-ic">${IC[ic]}</span><span class="com-quem"><strong>${esc(tit)}</strong><span>${desc}</span></span>`;
+  return href ? `<a class="com-vit-linha" href="${href}">${dentro}</a>` : `<div class="com-vit-linha">${dentro}</div>`;
+};
 const previa = () => `
-  <section class="com-bloco" aria-labelledby="com-pv">
-    <p class="com-sobre">${t("pv_eyebrow")}</p>
-    <h2 id="com-pv">${t("pv_title")}</h2>
-    <div class="com-grade">
-      ${(S.circulos.length ? S.circulos : dados.CIRCULOS_INICIAIS).slice(0, 4).map(circ).map((c) => `<div class="com-cartao com-cartao--p"><strong>${esc(c.nome)}</strong><span>${esc(c.proposito)}</span></div>`).join("")}
+  <section class="com-vit" aria-labelledby="com-pv">
+    <div class="com-vit-cab"><h2 id="com-pv">${t("pv_title")}</h2><p class="com-lead">${t("vit_lead")}</p></div>
+
+    <div class="com-vit-parte">
+      <h3>${t("vit_si_t")}</h3>
+      <article class="com-vit-ceu ceu-cena">
+        <img class="com-vit-lua" src="assets/images/vitrine/ceu.webp" width="900" height="1107" loading="lazy" alt="${esc(t("vit_ceu_alt"))}">
+        <div class="com-vit-ceu-txt">
+          <span class="com-badge">${t("vit_novo")}</span>
+          <h4>${t("ceu_t")}</h4>
+          <p>${t("vit_ceu_d")}</p>
+          <ul class="com-vit-mapas">${MAPAS_VIT.map((m) => `<li><img src="assets/images/vitrine/${m}.webp" width="240" height="240" loading="lazy" alt="">${t("vit_m_" + m)}</li>`).join("")}</ul>
+        </div>
+      </article>
+      <div class="com-vit-dois">
+        <article class="com-cartao">
+          <div class="com-vit-fig com-vit-dias" aria-hidden="true"><div><div class="com-dias-n">${(10000).toLocaleString(document.documentElement.lang || "pt-BR", { useGrouping: "always" })}</div><small>${t("dias_vividos")} · ${t("pv_exemplo")}</small></div>${orbita(new Date(1999, 7, 6), new Date(2026, 11, 22))}</div>
+          <span class="com-badge">${t("vit_novo")}</span><h4>${t("dias_t")}</h4><p class="com-suave">${t("vit_dias_d")}</p>
+        </article>
+        <article class="com-cartao">
+          <div class="com-vit-fig" aria-hidden="true">${[[70, "a"], [45, "b"], [25, "c"]].map(([p, id]) => copoSvg(p, 0, "vit-" + id, "")).join("")}</div>
+          <span class="com-badge">${t("vit_novo")}</span><h4>${t("vit_ano_t")}</h4><p class="com-suave">${t("vit_ano_d")}</p>
+        </article>
+      </div>
     </div>
-    <article class="com-cartao" aria-label="${t("pv_exemplo_aria")}">
-      <div class="com-linha"><span class="com-ini" aria-hidden="true">·</span><div class="com-quem"><strong>${t("pv_assim")}</strong><span>${t("pv_exemplo")}</span></div></div>
-      <p>${t("pv_texto")}</p>
-      ${cartaoPratica("Respiração Calma")}
-    </article>
-    <div class="com-grade">
-      <div class="com-cartao com-cartao--p com-linha"><span class="com-ic">${IC.pin}</span><div class="com-quem"><strong>${t("pv_cid_t")}</strong><span>${t("pv_cid_d")}</span></div></div>
-      <div class="com-cartao com-cartao--p com-linha"><span class="com-ic">${IC.megafone}</span><div class="com-quem"><strong>${t("pv_prof_t")}</strong><span>${t("pv_prof_d")}</span></div></div>
-      <div class="com-cartao com-cartao--p com-linha"><span class="com-ic">${IC.agenda}</span><div class="com-quem"><strong>${t("pv_enc_t")}</strong><span>${t("pv_enc_d")}</span></div></div>
-      <div class="com-cartao com-cartao--p com-linha"><span class="com-ic">${IC.conversa}</span><div class="com-quem"><strong>${t("pv_grp_t")}</strong><span>${t("pv_grp_d")}</span></div></div>
+
+    <div class="com-vit-parte">
+      <h3>${t("vit_med_t")}</h3><p class="com-lead">${t("vit_med_d")}</p>
+      <div class="com-vit-dois">${PRATICAS_VIT.map(([href, pl, grupo, nome]) => `<a class="com-pratica" href="${href}"><span class="com-pratica-capa">${planeta(pl)}</span><span class="com-quem"><small>${esc(tGlobal(grupo, ""))}</small><strong>${esc(tGlobal(nome, ""))}</strong></span><span class="com-pratica-play" aria-hidden="true">${IC.play}</span></a>`).join("")}</div>
+      <div><a class="com-opt" href="library.html">${t("vit_med_b")}</a></div>
     </div>
+
+    <div class="com-vit-parte">
+      <h3>${t("vit_out_t")}</h3>
+      <div class="com-vit-dois com-vit-outros">
+        <article class="com-cartao">
+          <div class="com-imagem com-vit-foto"><img src="assets/images/vitrine/campo.webp" width="960" height="720" loading="lazy" alt=""></div>
+          <h4>${t("pv_enc_t")}</h4><p class="com-suave">${t("vit_enc_d")}</p>
+        </article>
+        <article class="com-cartao" aria-label="${t("pv_exemplo_aria")}">
+          <h4>${t("pv_assim")}</h4><p class="com-suave">${t("pv_texto")}</p>
+          ${cartaoPratica("Respiração Calma")}
+        </article>
+        <div class="com-cartao com-vit-lista">
+        ${linhaVit("folha", t("vit_cir_t"), t("vit_cir_d"))}${linhaVit("pin", t("pv_cid_t"), t("pv_cid_d"))}
+        ${linhaVit("pessoa", t("pv_grp_t"), t("pv_grp_d"))}${linhaVit("conversa", t("vit_msg_t"), t("vit_msg_d"))}
+        </div>
+      </div>
+    </div>
+
+    <div class="com-vit-parte com-vit-parte--dupla">
+      <div><h3>${t("vit_ent_t")}</h3><div class="com-cartao com-vit-lista">
+        ${linhaVit("bussola", tGlobal("global_nav_about", "Filosofia"), t("vit_filo_d"), "about.html")}
+        ${linhaVit("frasco", tGlobal("ev_003", "Ciência"), t("vit_cien_d"), "evidencia.html")}
+        ${linhaVit("livro", tGlobal("ev_059", "Leituras"), t("vit_leit_d"), "leituras.html")}</div></div>
+      <div><h3>${t("vit_pro_t")}</h3><div class="com-cartao com-vit-lista">
+        ${linhaVit("agenda", t("vit_res_t"), t("vit_res_d"), "colaboradores.html")}
+        ${linhaVit("megafone", t("vit_ens_t"), t("vit_ens_d"), "profissional.html")}</div></div>
+    </div>
+    ${S.user ? "" : `<div class="com-vit-fim"><p>${t("vit_fim_t")}</p><button class="com-pri" type="button" data-a="vit-lugar">${t("intro_comecar")}</button></div>`}
   </section>`;
 
 const capa = () => `
@@ -248,7 +306,7 @@ const legendaGlobo = () => `<ul class="terra-legenda"><li><i></i>${t("leg_aberta
 function introPorta() {
   const i = S.intro;
   const pontos = Array.from({ length: INTRO_N }, (_, k) => `<span class="${k === i ? "is-on" : ""}"></span>`).join("");
-  const lista = i === 2 ? `<ul class="com-intro-lista">${[1, 2, 3].map((k) => `<li><strong>${t(`intro_f${k}_t`)}</strong><span>${t(`intro_f${k}_d`)}</span></li>`).join("")}</ul>` : "";
+  const lista = i === 2 ? `<ul class="com-intro-lista">${[0, 1, 2, 3].map((k) => `<li><strong>${t(`intro_f${k}_t`)}</strong><span>${t(`intro_f${k}_d`)}</span></li>`).join("")}</ul>` : "";
   return `<div class="com-porta-cab com-intro" role="group" aria-label="${esc(t("intro_aria", { n: i + 1, total: INTRO_N }))}">
       <p class="com-sobre">${t("porta_eyebrow")}</p>
       <h1 id="com-porta-t" class="com-porta-t" tabindex="-1">${t(`intro${i + 1}_t`)}</h1>
@@ -1394,6 +1452,8 @@ const ACOES = {
     app.querySelector(".com-porta-passos")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     focarPasso();
   },
+  // Do fim da vitrine volta-se à porta, já no passo de escolher o lugar.
+  "vit-lugar": () => { if (S.intro !== null) ACOES["intro-saltar"](); app.querySelector(".com-porta")?.scrollIntoView({ block: "start" }); },
   "intro-ver": () => { S.intro = 0; desenhar(); app.querySelector("#com-porta-t")?.focus({ preventScroll: true }); },
   "fora-trocar-cidade": () => { S.trocarCid = true; desenhar(); app.querySelector("#com-cid")?.focus(); },
   "porta-pais": (v) => {

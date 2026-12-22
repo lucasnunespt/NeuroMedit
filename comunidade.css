@@ -1084,6 +1084,19 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-dias-luasvg { flex: none; width: 40px; height: 40px; }
 .com-dias-luasvg .l-fundo { fill: var(--line); }
 .com-dias-luasvg .l-luz { fill: var(--luz-gold); }
+/* O céu do nascimento: Sol, Lua e ascendente lado a lado */
+.com-ceu-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin: 0; }
+.com-ceu-tres div { padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.com-ceu-tres dt { color: var(--text-soft); font-size: 0.85rem; }
+.com-ceu-tres dd { margin: 0.15rem 0 0; color: var(--text); font-size: 1.1rem; font-weight: 500; overflow-wrap: anywhere; }
+.com-ceu h2:focus { outline: none; }
+/* No telemóvel, três linhas iguais em vez de duas caixas e uma sozinha. */
+@media (max-width: 480px) {
+  .com-ceu-tres { grid-template-columns: 1fr; gap: 0; }
+  .com-ceu-tres div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+  .com-ceu-tres div:first-child { border-top: 0; }
+  .com-ceu-tres dd { margin: 0; text-align: right; }
+}
 @media (max-width: 480px) { .com-dias-orbita { width: 72px; height: 72px; } }
 
 /* Compartilhar a página (círculos, cidades, partilhas, Dias na Terra): à direita, em cima do conteúdo (a coluna é flex). */

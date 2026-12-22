@@ -1023,7 +1023,12 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-lay--dias .com-meio > .com-linha { margin-top: -0.4rem; }
 .com-dias-cab { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .com-dias-n { margin: 0.35rem 0 0; color: var(--text); font-size: clamp(2.8rem, 8vw, 4rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.com-meio .com-dias-u { margin: 0.2rem 0 0.6rem; color: var(--text); }
+/* .com-pagina p { margin: 0 } ganha a uma classe só: estes parágrafos precisam de duas. */
+.com-meio .com-dias-n { margin: 0.6rem 0 0; }
+.com-meio .com-dias-cab .com-dias-frase { margin-top: 0.75rem; line-height: 1.4; }
+.com-dias-cab > div { min-width: 0; }
+@media (max-width: 940px) { .com-lay--dias .com-meio { max-width: none; } }
+.com-meio .com-dias-u { margin: 0.5rem 0 0.6rem; color: var(--text); }
 .com-dias-h { margin: 0; color: var(--text); }
 .com-meio .com-dias-h--peq { font-size: 1.05rem; font-weight: 500; letter-spacing: 0; }
 .com-dias-orbita { flex: none; width: 96px; height: 96px; }
@@ -1090,7 +1095,9 @@ a.com-circ[href="#mensagens"] { position: relative; }
 .com-ceu .com-dias-form > .com-sel { flex: 0 0 auto; max-width: none; color: var(--text); font-size: 0.9rem; }
 .com-ceu .campo-cidade :is(select, input):focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
 .com-ceu .campo-cidade select, .com-ceu .campo-cidade input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: 1rem; }
-.com-ceu:not(.com-cartao) > .com-dias-frase, .com-ceu:not(.com-cartao) > .com-linha { padding-inline: 0.5rem; }
+.com-ceu:not(.com-cartao) { position: relative; display: flex; flex-direction: column; gap: 0.75rem; }
+.com-ceu:not(.com-cartao) > .com-dias-frase { margin-top: 0.75rem; padding-inline: 0.75rem; line-height: 1.4; }
+.com-ceu:not(.com-cartao) > .com-linha { gap: 0.5rem 0.25rem; }
 @media (max-width: 480px) { .com-dias-orbita { width: 72px; height: 72px; } }
 
 /* Compartilhar a página (círculos, cidades, partilhas, Dias na Terra): à direita, em cima do conteúdo (a coluna é flex). */

@@ -1,10 +1,10 @@
 /* campo-cidade.css — país e cidade de nascimento (proposta ao design system, dez 2026). Só tokens. */
 .campo-cidade { display: grid; gap: 0.75rem; min-width: 0; }
-.campo-cidade > label, .campo-cidade-busca { display: grid; gap: 0.25rem; min-width: 0; font-size: 0.9rem; }
+.campo-cidade > label, .campo-cidade-busca { display: grid; gap: 0.4rem; min-width: 0; font-size: 0.9rem; }
 .campo-cidade ul { margin: 0.25rem 0 0; padding: 0.35rem; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-soft); }
 .campo-cidade ul[hidden] { display: none; }
 .campo-cidade li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 46px; padding: 0.35rem 0.7rem; border-radius: var(--radius-chip); font-size: 1rem; cursor: pointer; }
 .campo-cidade li small { flex: none; max-width: 50%; color: var(--text-soft); font-size: 0.85rem; text-align: right; }
 .campo-cidade li[aria-selected="true"] { background: var(--line); }
 @media (hover: hover) { .campo-cidade li:hover { background: var(--line); } }
-.campo-cidade p { margin: 0; color: var(--text-soft); font-size: 0.85rem; }
+.campo-cidade p { margin: 0; line-height: 1.5; color: var(--text-soft); font-size: 0.85rem; }

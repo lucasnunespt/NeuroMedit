@@ -14,6 +14,7 @@ Cada áudio procura aqui um arquivo com o mesmo nome e a extensão `.vtt`:
 | assets/audio/return-to-yourself.mp3.mp3 | legendas/return-to-yourself.vtt |
 | assets/audio/O rádio.m4a | legendas/O rádio.vtt ✔ |
 | assets/audio/Eu te escuto mas não te compro.m4a | legendas/Eu te escuto mas não te compro.vtt ✔ |
+| assets/audio/a-voz-de-dentro.m4a | legendas/a-voz-de-dentro.vtt ✔ |
 
 ## Formato (WebVTT)
 

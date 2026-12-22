@@ -29,6 +29,7 @@
    ========================================================== */
 
 import * as ceu from "./comunidade-ceu.js";
+import { criarCampoCidade } from "./campo-cidade.js";
 
 const DIA = 864e5;
 const LUA = 29.530589;
@@ -54,9 +55,9 @@ const MAX_AREAS = 3;
 /* ---------- Guardar (só neste aparelho) ---------- */
 const lerJSON = (store, k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch { return d; } };
 const PLANO_VAZIO = { visao: "", areas: [], metas: {}, habitos: {}, horas: "", revisao: "dom", trava: "", semente: "", sementeDia: "" };
-let E = Object.assign({ data: "", hora: "", alvo: 50, hemi: "", natal: "", ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
+let E = Object.assign({ data: "", hora: "", alvo: 50, hemi: "", natal: "", mapa: "ocidental", hindi: false, ano: null, progresso: {}, semana: {}, feito: {}, cofre: { meta: 0, guardado: 0 } }, lerJSON(localStorage, CHAVE, {}));
 /* Estado de ecrã: não se guarda. */
-let V = { editar: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null, ceu: false, ceuErro: "" };
+let V = { editar: false, erro: false, modo: null, passo: -1, rascunho: null, mesmoAssim: false, mudarProg: null, ceu: false, ceuErro: "", natal: null, cena: null };
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { /* sem storage: fica só em memória */ } };
 
 /* ---------- Contas ---------- */
@@ -216,51 +217,32 @@ export function direitaDias({ t, esc, cidade }) {
   </aside>`;
 }
 
-/* O céu do nascimento: um convite pequeno; só calcula quando a pessoa pede (ver comunidade-ceu.js). */
+/* O céu do nascimento: um convite pequeno; só carrega e calcula quando a pessoa pede.
+   Contas em comunidade-ceu.js, mapas em ceu-mapas.js, desenho em ceu-cena.js. */
 function cartaoCeu({ t, esc }) {
-  const titulo = `<h2 class="com-dias-h com-dias-h--peq" id="dias-nasc-t">${t("ceu_t")}</h2>`;
-  const abre = `<section class="com-cartao com-ceu" id="dias-ceu-nasc" aria-labelledby="dias-nasc-t">${titulo}`;
+  const abre = (h, classe = "com-cartao ") => `<section class="${classe}com-ceu" id="dias-ceu-nasc" aria-labelledby="dias-nasc-t"><h2 class="com-dias-h com-dias-h--peq${h}" id="dias-nasc-t">${t("ceu_t")}</h2>`;
   const natal = ceu.cidadeNatal(E.natal);
   if (V.ceu) {
-    return `${abre}
+    return `${abre("")}
       <form class="com-novo com-dias-form" data-d-f="ceu" novalidate>
-        <div class="com-dias-2">
-          <label class="com-sel">${t("ceu_cidade_l")}<select class="com-campo" name="natal" required ${V.ceuErro ? 'aria-invalid="true" aria-describedby="ceu-erro"' : ""}><option value="">${t("ceu_cidade_ph")}</option>${ceu.opcoesCidades(E.natal, esc, lingua())}</select></label>
-          <label class="com-sel">${t("dias_hora_l")}<input class="com-campo" type="time" name="hora" value="${esc(E.hora)}"></label>
-        </div>
-        <p class="com-suave com-peq">${t("ceu_cidade_d")}</p>
+        <div data-ceu-cidade></div>
+        <label class="com-sel">${t("dias_hora_l")}<input class="com-campo" type="time" name="hora" value="${esc(E.hora)}"></label>
         ${V.ceuErro ? `<p class="com-dias-erro" id="ceu-erro" role="alert">${ALERTA}${t(V.ceuErro)}</p>` : ""}
         <div class="com-linha"><button class="com-pri" type="submit">${t("ceu_ver")}</button><button class="com-acao" type="button" data-d="ceu-fechar">${t("dias_cancelar")}</button></div>
         <p class="com-suave com-peq">${t("dias_privado")}</p>
       </form></section>`;
   }
   if (!natal) {
-    return `${abre}<p class="com-suave">${t("ceu_d")}</p>
+    return `${abre("")}<p class="com-suave">${t("ceu_d")}</p>
       <div class="com-linha"><button class="com-opt" type="button" data-d="ceu-abrir">${t("ceu_abrir")}</button></div></section>`;
   }
-  if (!ceu.pronto()) {
-    return `${abre}<p class="com-suave" data-ceu-espera>${t(V.ceuErro || "um_momento")}</p>
-      ${V.ceuErro ? `<div class="com-linha"><button class="com-opt" type="button" data-d="ceu-tentar">${t("ceu_tentar")}</button></div>` : ""}</section>`;
+  if (V.ceuErro) {
+    return `${abre("")}<p class="com-suave">${t(V.ceuErro)}</p>
+      <div class="com-linha"><button class="com-opt" type="button" data-d="ceu-tentar">${t("ceu_tentar")}</button></div></section>`;
   }
-  const c = ceu.calcular(E.data, E.hora, natal);
-  const nome = (l) => l.map((n) => t("signo_" + n)).join(` ${t("ceu_ou")} `);
-  const [y, m, d] = E.data.split("-").map(Number);
-  const quando = new Date(y, m - 1, d).toLocaleDateString(lingua(), { day: "numeric", month: "long", year: "numeric" });
-  const notas = [
-    !E.hora && t("ceu_sem_hora"),
-    c.perto !== null && t("ceu_perto", { s: t("signo_" + c.perto) })
-  ].filter(Boolean);
-  return `${abre}
-    <p class="com-suave com-peq">${esc([quando, E.hora, natal.nome].filter(Boolean).join(" · "))}</p>
-    <dl class="com-ceu-tres">
-      <div><dt>${t("ceu_sol")}</dt><dd>${nome(c.sol)}</dd></div>
-      <div><dt>${t("ceu_lua")}</dt><dd>${nome(c.lua)}</dd></div>
-      <div><dt>${t("ceu_asc")}</dt><dd>${c.asc === null ? "—" : nome([c.asc])}</dd></div>
-    </dl>
-    <div class="com-dias-lua">${luaSvg(c.fase)}<p><span>${t(faseDe(c.fase))}</span><small>${t("ceu_fase")}</small></p></div>
-    ${notas.map((n) => `<p class="com-suave com-peq">${esc(n)}</p>`).join("")}
+  return `${abre(" com-ceu-oculto", "")}
+    <div data-ceu-cena><p class="com-suave">${t("um_momento")}</p></div>
     <p class="com-dias-frase">${t("ceu_pergunta")}</p>
-    <p class="com-suave com-peq">${t("ceu_nota")}</p>
     <div class="com-linha"><button class="com-acao" type="button" data-d="ceu-abrir">${t("ceu_mudar")}</button><button class="com-acao" type="button" data-d="ceu-tirar">${t("ceu_tirar")}</button></div>
   </section>`;
 }
@@ -467,15 +449,29 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     if (modo === "rapido" && !E.ano) r.areas = r.areas.slice(0, 1);
     return r;
   };
-  // Quem já pediu o céu: carrega a biblioteca e volta a desenhar quando estiver pronta.
-  const prepararCeu = () => {
-    if (!app.querySelector("[data-ceu-espera]") || ceu.pronto() || V.ceuErro) return;
-    ceu.carregar().catch(() => { V.ceuErro = "ceu_erro"; }).then(() => {
-      if (!app.querySelector("[data-ceu-espera]")) return;
-      const focado = document.activeElement?.id === "dias-nasc-t";
-      redesenhar();
-      if (focado) focarCeu(app);
-    });
+  // O céu é desenhado depois de a tela estar pronta. A tela refaz-se a cada toque: se nada mudou
+  // no nascimento, volta a pôr-se o mesmo desenho, sem recomeçar.
+  const prepararCeu = async () => {
+    const campo = app.querySelector("[data-ceu-cidade]:empty");
+    if (campo) {
+      const { pais } = perfil() || {};
+      criarCampoCidade(campo, { lingua: lingua(), valor: V.natal, pais, aoMudar: (c) => { V.natal = c; if (c) { V.ceuErro = ""; app.querySelector("#ceu-erro")?.remove(); } }, t: {
+        pais: t("ceu_pais_l"), cidade: t("ceu_cidade_l"), dica: t("ceu_cidade_ph"), nada: t("ceu_cidade_d"), erro: t("ceu_erro_cidades"), comunidade: t("ceu_na_com"), outros: t("ceu_outros") } });
+    }
+    const lugar = app.querySelector("[data-ceu-cena]"), natal = ceu.cidadeNatal(E.natal);
+    if (!lugar || lugar.dataset.pronto || !natal) return;
+    lugar.dataset.pronto = "1";
+    const chave = JSON.stringify([E.data, E.hora, natal, lingua()]);
+    if (V.cena?.chave === chave) { lugar.replaceChildren(V.cena.no); return; }
+    try {
+      const [{ montarMapas }] = await Promise.all([import("./ceu-mapas.js"), ceu.carregar()]);
+      if (!lugar.isConnected) return;
+      V.cena?.vista.destruir();
+      const no = document.createElement("div");
+      lugar.replaceChildren(no);
+      V.cena = { chave, no, vista: montarMapas(no, { ceu: ceu.calcular(E.data, E.hora, natal), data: E.data, hora: E.hora, cidade: natal, lingua: lingua(), signos: Array.from({ length: 12 }, (_, i) => t("signo_" + i)),
+        nomeFase: (f) => t(faseDe(f)), iFase: (f) => FASES.indexOf(faseDe(f)), mapa: E.mapa, hindi: E.hindi, erro: t("ceu_erro"), aoMudar: (m) => { Object.assign(E, m); guardar(); } }) };
+    } catch { V.ceuErro = "ceu_erro"; redesenhar(); }
   };
   new MutationObserver(prepararCeu).observe(app, { childList: true });
   const lerCampos = (f) => {
@@ -499,7 +495,8 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     else if (a.startsWith("ceu-")) {
       V.ceuErro = "";
       V.ceu = a === "ceu-abrir";
-      if (a === "ceu-tirar") { E.natal = ""; guardar(); }
+      if (V.ceu) V.natal = ceu.cidadeNatal(E.natal);
+      if (a === "ceu-tirar") { E.natal = ""; V.cena?.vista.destruir(); V.cena = null; guardar(); }
       redesenhar(); focarCeu(app);
       return;
     }
@@ -564,9 +561,9 @@ export function ligarDias(app, { t, redesenhar, aviso, perfil }) {
     const tipo = f.dataset.dF;
     if (tipo === "ceu") {
       E.hora = f.hora.value;
-      E.natal = f.natal.value;
-      V.ceuErro = E.natal ? "" : "ceu_erro_cidade";
-      V.ceu = !E.natal;
+      V.ceuErro = V.natal ? "" : "ceu_erro_cidade";
+      V.ceu = !V.natal;
+      if (V.natal) E.natal = V.natal;
       guardar(); redesenhar(); focarCeu(app);
       return;
     }

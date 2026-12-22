@@ -222,6 +222,11 @@ Próximas fases (por ordem):
 
 - **Dias:** quantos dias a pessoa já viveu (um número só), a idade, "Hoje é todos os dias." e uma lista curta "A seguir" (aniversário, próxima estação, lua cheia e, se houver nos próximos 120 dias e for visível no país dela, um eclipse).
 - **Coluna da direita** (`direitaDias`): "O céu de hoje" (fase da Lua, quando fica cheia, próxima estação com hora) e "Até os N" (quanto do caminho até à idade escolhida). No telemóvel desce para baixo do conteúdo, como a `com-dir` das outras telas.
+- **O céu do seu nascimento** (22 dez 2026): seis mapas do mesmo nascimento, com a Lua daquele dia. Cada mapa e a biblioteca de astronomia só se carregam a pedido.
+  - `comunidade-ceu.js` faz as contas ocidentais; `ceu-chines.js`, `ceu-mesoamerica.js`, `ceu-indiano.js` e `ceu-egipcio.js` as outras; `ceu-mapas.js` junta e `ceu-cena.js` desenha. Regras e créditos: componente `CeuNascimento` do design system.
+  - Os textos vivem em `ceu-textos.js`, e não nos `translations-*.js`, para não pesarem em todas as páginas. O hindi existe só no mapa indiano.
+  - `E.natal` guarda a cidade inteira (nome, lugar, fuso); `E.mapa` e `E.hindi`, a última escolha. Tudo em `nm-dias`, só no aparelho.
+  - As cidades (`dados/cidades/`) geram-se com `ferramentas/gerar-cidades.cjs`.
 - **Plano do ano**, com a estrutura do painel Metas 2027, mais simples: até 3 áreas (Corpo e mente, Trabalho, Projeto próprio, Aprender, Relações, Dinheiro), cada uma com meta, hábito e barra com a linha do ritmo esperado; "Hoje" (a semente, com visto; noutro dia pede uma nova); "Esta semana" (os hábitos com − e +); dia da revisão. Copiar e apagar (com segundo toque a confirmar).
 - **Dois caminhos:** Rápido (2 perguntas: o que quer para o ano e em que área, e a semente de hoje) ou Completo (6 passos: visão, áreas, metas, hábitos, ritmo, hoje). Em dezembro planeia-se o ano seguinte.
 - **Personalização sem perguntas a mais**, tudo no aparelho:

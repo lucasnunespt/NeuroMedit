@@ -65,7 +65,7 @@
 
 <div id="settings-overlay" class="settings-overlay" aria-hidden="true"></div>
 
-<aside id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-label="Configurações" data-i18n="set_title" data-i18n-attr="aria-label" aria-hidden="true">
+<aside id="settings-panel" class="settings-panel" role="dialog" aria-modal="true" aria-label="Configurações" data-i18n="set_title" data-i18n-attr="aria-label" aria-hidden="true" inert>
   <div class="settings-header">
     <h2 class="settings-title" data-i18n="set_title">Configurações</h2>
     <button type="button" id="settings-close" class="settings-close" aria-label="Fechar configurações" title="Fechar configurações" data-i18n="set_close" data-i18n-attr="aria-label,title">
@@ -182,7 +182,7 @@
 </aside>`;
 
   const AUTH_MODAL_TEMPLATE = `
-<div id="auth-modal-overlay" class="auth-modal-overlay" aria-hidden="true">
+<div id="auth-modal-overlay" class="auth-modal-overlay" aria-hidden="true" inert>
   <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Fechar" title="Fechar" data-i18n="set_close_short" data-i18n-attr="aria-label,title">
       <svg class="auth-modal-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
@@ -272,12 +272,12 @@
         document.body.classList.remove("settings-open");
         overlay.classList.remove("is-open");
         panel.classList.remove("is-open");
-        panel.setAttribute("aria-hidden", "true");
+        panel.setAttribute("aria-hidden", "true"); panel.inert = true;
         syncFocusIdleState();
       }
 
       authOverlay.classList.add("is-active");
-      authOverlay.setAttribute("aria-hidden", "false");
+      authOverlay.setAttribute("aria-hidden", "false"); authOverlay.inert = false;
       document.getElementById("auth-btn-signin")?.focus();
       document.addEventListener("keydown", onAuthModalEscape);
     }
@@ -287,7 +287,7 @@
     const authOverlay = document.getElementById("auth-modal-overlay");
     if (authOverlay) {
       authOverlay.classList.remove("is-active");
-      authOverlay.setAttribute("aria-hidden", "true");
+      authOverlay.setAttribute("aria-hidden", "true"); authOverlay.inert = true;
       document.removeEventListener("keydown", onAuthModalEscape);
     }
   }
@@ -706,7 +706,7 @@
       document.body.classList.remove("settings-focus-idle");
       overlay.classList.add("is-open");
       panel.classList.add("is-open");
-      panel.setAttribute("aria-hidden", "false");
+      panel.setAttribute("aria-hidden", "false"); panel.inert = false;
       closeBtn.focus();
       document.addEventListener("keydown", onEscape);
     }
@@ -715,7 +715,7 @@
       document.body.classList.remove("settings-open");
       overlay.classList.remove("is-open");
       panel.classList.remove("is-open");
-      panel.setAttribute("aria-hidden", "true");
+      panel.setAttribute("aria-hidden", "true"); panel.inert = true;
       document.removeEventListener("keydown", onEscape);
       syncFocusIdleState();
       fab.focus();

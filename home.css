@@ -863,8 +863,11 @@ a.featured-card:focus-visible {
   margin: 0;
   color: var(--text-soft, var(--text));
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  /* numa linha só em todos os idiomas, até 320px de largura */
-  white-space: nowrap;
+  /* numa linha só em todos os idiomas, até 320px de largura. Dez 2026: era nowrap; com o texto
+     ampliado (200 %) a frase passava do ecrã. Como cabe numa linha no tamanho normal, "normal"
+     só a parte quando a pessoa aumenta o texto. */
+  white-space: normal;
+  text-wrap: balance;
   font-size: clamp(0.92rem, 3.9vw, 1.2rem);
   font-style: italic;
   font-weight: 400;

@@ -110,17 +110,19 @@ body.settings-muted-motion .hero-aura-breathe {
   gap: 1rem;
 }
 
-/* Botão primário — dourado terroso */
+/* Botão primário — dourado terroso.
+   Dez 2026 (acessibilidade): o texto claro sobre o dourado dava 3,07:1. Texto escuro dá 4,62:1
+   (mínimo 4,5:1) e é o mesmo par do mockup da home no design system. */
 .hero-redesign .primary-button {
   background-color: #a88a5c;
-  color: #fbf8f1;
+  color: #2a2620;
   padding: 1.05rem 2.4rem;
   border-color: transparent;
   box-shadow: 0 10px 26px rgba(168, 138, 92, 0.25);
 }
 
 .hero-redesign .primary-button:hover {
-  background-color: #9a7c4e;
+  background-color: #b9905e; /* clareia em vez de escurecer, para o texto escuro manter 5,17:1 */
   transform: translateY(-1px);
   box-shadow: 0 14px 32px rgba(168, 138, 92, 0.3);
 }

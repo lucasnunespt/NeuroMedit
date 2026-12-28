@@ -57,7 +57,10 @@ export function criarTerra(o) {
     </div>
     <div class="terra-etiqueta" aria-hidden="true"></div>`;
   const cv = el.querySelector("canvas"), cx = cv.getContext("2d"), etq = el.querySelector(".terra-etiqueta");
-  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Movimento reduzido: o do sistema ou o "Reduzir animações" das Configurações (dez 2026),
+  // lido a cada quadro para valer logo que se liga, sem recarregar a página.
+  const mqReduz = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduz = () => mqReduz.matches || document.body.classList.contains("settings-muted-motion");
   let COR = null, DUR = 1400, BREATH = 11000;
   const lerTokens = () => {
     const css = getComputedStyle(el), tok = (n) => css.getPropertyValue(n).trim();
@@ -134,7 +137,7 @@ export function criarTerra(o) {
       cx.globalAlpha = sel || hov ? 1 : (paisSel ? 0.45 : 0.75); cx.strokeStyle = COR.ouro; cx.lineWidth = sel ? 1.6 : 1.1; tracar(ls);
     }
     // Cidades: abertas respiram em dourado; em breve, ponto claro com anel escuro.
-    const resp = reduz ? 1 : 0.62 + 0.38 * (0.5 - 0.5 * Math.cos((t % BREATH) / BREATH * Math.PI * 2));
+    const resp = reduz() ? 1 : 0.62 + 0.38 * (0.5 - 0.5 * Math.cos((t % BREATH) / BREATH * Math.PI * 2));
     for (const ci of o.cidades) {
       const [x, y, c] = projLL(ci.lat, ci.lon);
       if (c <= 0.02) continue;
@@ -190,8 +193,8 @@ export function criarTerra(o) {
     const vis = Math.max(0, Math.min(1, 2.4 - v.zoom));   // de perto vê-se a superfície, não o núcleo
     if (!F || vis <= 0) return;
     if (!corpo) { corpo = criarCorpo(F); figT0 = t; }
-    const seg = t / 1000, b = reduz ? 0.5 : F.breath(seg);
-    const form = reduz ? 1 : Math.min(1, (t - figT0) / 3200);
+    const seg = t / 1000, b = reduz() ? 0.5 : F.breath(seg);
+    const form = reduz() ? 1 : Math.min(1, (t - figT0) / 3200);
     const escuro = temaEscuro();
     // Tudo num desenho à parte: depois, os países da frente "apagam" o corpo onde passam por cima.
     const bw = Math.ceil(W * dpr), bh = Math.ceil(H * dpr);
@@ -217,7 +220,7 @@ export function criarTerra(o) {
     for (let k = 0; k < proj3.length; k++) {
       const [x, y, z, p] = proj3[k];
       if (p.s * 1000 % proj3.length > visiveis && form < 1) continue;
-      const tw = reduz ? 1 : 0.75 + 0.25 * Math.sin(seg * p.f * 2 + p.ph);
+      const tw = reduz() ? 1 : 0.75 + 0.25 * Math.sin(seg * p.f * 2 + p.ph);
       const prof = Math.max(0.25, Math.min(1, 0.6 + z * 6));        // mais perto = mais brilhante
       const d = Math.max(1.2, tam * 0.02 * p.s * (0.8 + 0.4 * prof));
       bx.globalAlpha = (escuro ? 0.42 : 0.5) * prof * tw;
@@ -253,7 +256,7 @@ export function criarTerra(o) {
 
   function voar(alvo, dur = DUR) {
     const de = { ...v }, dl = ((alvo.lon - de.lon + 540) % 360) - 180;
-    voo = { de, para: { lon: de.lon + dl, lat: alvo.lat, zoom: alvo.zoom, oy: alvo.oy || 0 }, t0: performance.now(), dur: reduz ? 0 : dur };
+    voo = { de, para: { lon: de.lon + dl, lat: alvo.lat, zoom: alvo.zoom, oy: alvo.oy || 0 }, t0: performance.now(), dur: reduz() ? 0 : dur };
     vel = { lon: 0, lat: 0 }; sujo = true;
   }
   function quadro(t) {
@@ -272,7 +275,7 @@ export function criarTerra(o) {
       v.lon += vel.lon; v.lat = Math.max(-80, Math.min(80, v.lat + vel.lat)); vel.lon *= 0.93; vel.lat *= 0.93; sujo = true;
     }
     // Sem movimento reduzido, redesenha sempre (a respiração das cidades abertas); com ele, só quando muda.
-    if (W && (sujo || !reduz)) { desenhar(t); sujo = false; }
+    if (W && (sujo || !reduz())) { desenhar(t); sujo = false; }
     requestAnimationFrame(quadro);
   }
 
@@ -309,7 +312,7 @@ export function criarTerra(o) {
     if (arrasto) {
       const dx = x - arrasto.x, dy = y - arrasto.y, k = 180 / Math.PI / (R0 * v.zoom);
       if (Math.abs(x - arrasto.x0) + Math.abs(y - arrasto.y0) > 4) arrasto.moveu = true;
-      v.lon -= dx * k; v.lat = Math.max(-80, Math.min(80, v.lat + dy * k)); vel = reduz ? { lon: 0, lat: 0 } : { lon: -dx * k, lat: dy * k };
+      v.lon -= dx * k; v.lat = Math.max(-80, Math.min(80, v.lat + dy * k)); vel = reduz() ? { lon: 0, lat: 0 } : { lon: -dx * k, lat: dy * k };
       arrasto.x = x; arrasto.y = y; sujo = true; return;
     }
     if (e.pointerType === "mouse") { const h = alvoEm(x, y); if (JSON.stringify(h) !== JSON.stringify(hover)) { hover = h; sujo = true; cv.style.cursor = h ? "pointer" : ""; } }

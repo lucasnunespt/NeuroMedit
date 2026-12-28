@@ -53,7 +53,7 @@
   // o botão principal oferece "Continuar de onde parou" e há um link discreto
   // "Começar do início". Retoma 5s antes do ponto salvo, para reorientar.
   // ---------------------------------------------------------------------------
-  const RESUME_KEY = `neuromedit.resume.${window.location.pathname.split("/").pop() || sessionType}`;
+  const RESUME_KEY = `neuromedit.resume.${(window.location.pathname.split("/").pop() || sessionType).replace(/^([^.]+)$/, "$1.html")}`;
   const RESUME_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
   const RESUME_MIN_S = 20;
   let pendingResumeS = 0;
@@ -396,7 +396,7 @@
     try {
       window.sessionStorage.setItem(
         "neuromedit.lastSession",
-        window.location.pathname.split("/").pop() || "calm.html"
+        (window.location.pathname.split("/").pop() || "calm.html").replace(/^([^.]+)$/, "$1.html")
       );
     } catch (e) {
       // Session storage is optional; completion still works without it.

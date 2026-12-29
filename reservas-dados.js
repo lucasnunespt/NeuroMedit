@@ -76,6 +76,9 @@ export function precos(cfg, hoje = new Date()) {
   };
 }
 
+/** O sinal de um plano: o da massagem para tudo o que a inclui, o normal para o resto. */
+export const sinalDe = (cfg, pl) => (pl.massagem ? cfg.sinalMassagem || cfg.sinal : cfg.sinal);
+
 /** O nome por extenso de um plano: "Soltar: 1 massagem + 1 meditação". */
 export const nomePlano = (pl) => (pl.titulo ? `${pl.titulo}: ${pl.nome}` : pl.nome);
 

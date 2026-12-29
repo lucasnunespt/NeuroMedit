@@ -2,6 +2,11 @@
 
 O que mudou no [neuromedit.com](https://neuromedit.com), do mais recente para o mais antigo. Cada linha corresponde a um ou mais pedidos de alteração (PR) neste repositório.
 
+## 29 de dezembro de 2026: massagem e pacotes
+
+- **Massagem na reserva.** Além da meditação, já se marca massagem e três pacotes: Começar (3 meditações), Soltar (1 massagem + 1 meditação) e Cuidar (2 massagens + 3 meditações). Preços e duração mudam-se nos Ajustes.
+- **No meu espaço, no parque, na praia ou em sua casa.** Em casa do cliente, o suplemento por visita aparece no total antes de pedir.
+
 ## 3 a 5 de dezembro de 2026: a Comunidade vira a porta principal
 
 - **A Comunidade é a página principal.** Quem abre neuromedit.com entra direto na Comunidade, o lugar que nasceu de todas as meditações. (#51)

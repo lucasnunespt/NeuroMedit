@@ -251,7 +251,7 @@
   <script type="module">
     import { lerPerfil, linkRota } from "./perfil-dados.js";
     import { pintarAulas } from "./aulas.js";
-    import { lerAjustes, lerAgenda, lerOcupados, horasLivres, precos, euro, pad2, proDaPagina, comPro } from "./reservas-dados.js";
+    import { lerAjustes, lerAgenda, lerOcupados, horasLivres, precos, nomePlano, euro, pad2, proDaPagina, comPro } from "./reservas-dados.js";
     import { auth, db, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "./firebase-init.js";
     import { collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { prosAprovados } from "./conta-pro.js";
@@ -318,7 +318,7 @@
       const box = $("[data-sessoes]");
       box.textContent = "";
       box.append(el("span", "chip", `Sessão individual · ${cfg.duracao} min · ${euro(pr.planos[0].valor)}`));
-      pr.planos.slice(1).forEach((pl) => box.append(el("span", "chip", `${pl.nome} · ${euro(pl.valor)}`)));
+      pr.planos.slice(1).forEach((pl) => box.append(el("span", "chip", `${nomePlano(pl)} · ${euro(pl.valor)}`)));
       const ate = pr.ate ? pr.ate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) : "";
       $("[data-preco]").textContent =
         `Sessão individual de ${cfg.duracao} min · ${euro(pr.planos[0].valor)}` +

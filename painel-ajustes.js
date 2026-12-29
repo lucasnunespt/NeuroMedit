@@ -10,12 +10,19 @@ import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-f
 import { proPainel } from "./conta-pro.js";
 
 export const PADRAO = {
+  servicos: 2,
   receberPedidos: true,
   precoAvulsa: 30,
-  descontoLancamento: 20,
-  descontoAte: "2026-12-31",
-  pacote3: 90,
-  pacote4: 80,
+  descontoLancamento: 0,
+  descontoAte: "",
+  pacote3: 75,
+  pacote4: 0,
+  // Massagem e pacotes de massagem com meditação (dez 2026). Preço 0 = não é oferecido.
+  precoMassagem: 100,
+  duracaoMassagem: 60,
+  combo11: 130, // Soltar: 1 massagem + 1 meditação, na mesma visita
+  combo23: 275, // Cuidar: 2 massagens + 3 meditações
+  suplementoCasa: 20, // por visita, quando a sessão é em casa do cliente
   sinal: 4,
   mbway: "933 594 881",
   duracao: 30,
@@ -27,21 +34,39 @@ export const PADRAO = {
     { k: "free" }, { k: "free" }
   ],
   locais: {
-    "Espaço interior tranquilo": true,
-    "Ao ar livre": true,
+    "No meu espaço": true,
+    "Parque ou natureza": true,
+    "Praia": true,
+    "Em sua casa (eu vou até você)": true,
     "Casa do Ser": true,
-    "Consultório": true,
-    "Parque ou natureza": true
+    "Consultório": true
   },
   emailAvisos: "lucasnunesneuro@gmail.com",
   whatsapp: "+351 933 594 881"
 };
+
+/**
+ * Os serviços e preços de 2027 (dez 2026) sobre os ajustes do Lucas guardados antes deles: preço real sem o desconto
+ * de lançamento, 3 meditações por 75 €, sem pacote de 4, e os locais novos. Só vale até o painel guardar de novo:
+ * a partir daí o documento tem servicos: 2 e manda o que estiver nos Ajustes.
+ */
+export function comServicosNovos(guardado) {
+  if (guardado.servicos >= 2) return guardado;
+  const { "Espaço interior tranquilo": _a, "Ao ar livre": _b, ...outros } = guardado.locais || {};
+  return {
+    ...guardado, servicos: 2,
+    precoAvulsa: PADRAO.precoAvulsa, pacote3: PADRAO.pacote3, pacote4: PADRAO.pacote4,
+    descontoLancamento: 0, descontoAte: "",
+    locais: { ...PADRAO.locais, ...outros }
+  };
+}
 
 /** Base para outros profissionais: sem os contactos, os locais nem o desconto do Lucas. */
 export const PADRAO_PRO = {
   ...PADRAO,
   receberPedidos: false,
   precoAvulsa: 0, pacote3: 0, pacote4: 0, descontoLancamento: 0, descontoAte: "",
+  precoMassagem: 0, combo11: 0, combo23: 0, suplementoCasa: 0,
   sinal: 0, mbway: "",
   duracao: 60,
   semana: [{ k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }],
@@ -74,6 +99,9 @@ export function iniciarAjustes(raiz) {
       }
     }, 700);
   }
+
+  // Massagem e os pacotes Soltar e Cuidar são só do Lucas.
+  if (pro) raiz.querySelector("[data-aj-massagem]")?.remove();
 
   // ---------- campos simples (data-aj="nome", type number/text/date)
   raiz.querySelectorAll("[data-aj]").forEach((inp) => {
@@ -179,11 +207,15 @@ export function iniciarAjustes(raiz) {
   // ---------- resumo dos preços com desconto
   const resumo = raiz.querySelector("[data-aj-resumo]");
   function resumoPrecos() {
+    const pacote = (nome, v) => (v > 0 ? `, ${nome} ${euro(v)}` : "");
+    const massagem = cfg.precoMassagem > 0
+      ? ` Massagem ${euro(cfg.precoMassagem)}${pacote("Soltar", cfg.combo11)}${pacote("Cuidar", cfg.combo23)}.`
+      : "";
     const f = 1 - (cfg.descontoLancamento || 0) / 100;
     const ate = cfg.descontoAte ? new Date(cfg.descontoAte + "T00:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) : "";
     resumo.textContent = cfg.descontoLancamento > 0
-      ? `Até ${ate}, quem reserva vê: sessão ${euro(cfg.precoAvulsa * f)}, pacote de 3 ${euro(cfg.pacote3 * f)}, pacote de 4 ${euro(cfg.pacote4)}. Restante a pagar na hora numa sessão avulsa: ${euro(cfg.precoAvulsa * f - cfg.sinal)}.`
-      : `Quem reserva vê: sessão ${euro(cfg.precoAvulsa)}, pacote de 3 ${euro(cfg.pacote3)}, pacote de 4 ${euro(cfg.pacote4)}.`;
+      ? `Até ${ate}, quem reserva vê: sessão ${euro(cfg.precoAvulsa * f)}, pacote de 3 ${euro(cfg.pacote3 * f)}${pacote("pacote de 4", cfg.pacote4)}. Restante a pagar na hora numa sessão avulsa: ${euro(cfg.precoAvulsa * f - cfg.sinal)}.${massagem}`
+      : `Quem reserva vê: sessão ${euro(cfg.precoAvulsa)}${pacote("pacote de 3", cfg.pacote3)}${pacote("pacote de 4", cfg.pacote4)}.${massagem}`;
   }
 
   function pintarTudo() {
@@ -196,7 +228,7 @@ export function iniciarAjustes(raiz) {
     try {
       const snap = await getDoc(ref);
       if (snap.exists()) {
-        cfg = { ...cfg, ...(pro ? snap.data().sessao || {} : snap.data()) };
+        cfg = { ...cfg, ...(pro ? snap.data().sessao || {} : comServicosNovos(snap.data())) };
         estado.textContent = "Guardado.";
         pintarTudo();
       } else {

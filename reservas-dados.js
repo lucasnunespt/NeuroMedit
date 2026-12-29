@@ -9,7 +9,7 @@
  */
 import { db, doc, getDoc } from "./firebase-init.js";
 import { collection, getDocs, query, where, documentId } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { PADRAO, PADRAO_PRO } from "./painel-ajustes.js";
+import { PADRAO, PADRAO_PRO, comServicosNovos } from "./painel-ajustes.js";
 
 export const pad2 = (n) => String(n).padStart(2, "0");
 export const chaveMes = (a, m) => `${a}-${pad2(m + 1)}`;
@@ -30,7 +30,7 @@ export async function lerAjustes(proId = "") {
   try {
     if (!proId) {
       const s = await getDoc(doc(db, "settings", "sessao"));
-      return s.exists() ? { ...PADRAO, ...s.data() } : { ...PADRAO };
+      return s.exists() ? { ...PADRAO, ...comServicosNovos(s.data()) } : { ...PADRAO };
     }
     const s = await getDoc(doc(db, "pros", proId));
     return s.exists() ? { ...PADRAO_PRO, ...(s.data().sessao || {}) } : { ...PADRAO_PRO };
@@ -44,16 +44,31 @@ export function precos(cfg, hoje = new Date()) {
   const ate = cfg.descontoAte ? new Date(cfg.descontoAte + "T23:59:59") : null;
   const ativo = cfg.descontoLancamento > 0 && ate && hoje <= ate;
   const f = ativo ? 1 - cfg.descontoLancamento / 100 : 1;
+  const comMassagem = cfg.precoMassagem > 0;
+  const uma = comMassagem ? "meditação" : "sessão", varias = comMassagem ? "meditações" : "sessões";
+  // id = o que se escolhe na reserva; n = quantas sessões inclui; min = duração de cada sessão, quando são todas iguais;
+  // visitas = quantas vezes nos encontramos; titulo e frase = a voz dos pacotes.
+  const planos = [
+    { id: "1", n: 1, nome: `1 ${uma}`, min: cfg.duracao, valor: Math.round(cfg.precoAvulsa * f), antes: ativo ? cfg.precoAvulsa : null },
+    { id: "3", n: 3, nome: `3 ${varias}`, ...(comMassagem ? { titulo: "Começar", frase: "Para criar o hábito de parar." } : {}), min: cfg.duracao, valor: Math.round(cfg.pacote3 * f), antes: ativo ? cfg.pacote3 : null },
+    { id: "4", n: 4, nome: `4 ${varias}`, min: cfg.duracao, valor: Math.round(cfg.pacote4), antes: null }
+  ];
+  // Massagem e pacotes: o desconto de lançamento é só da meditação.
+  if (comMassagem) planos.push(
+    { id: "massagem", n: 1, nome: "1 massagem", min: cfg.duracaoMassagem, valor: cfg.precoMassagem, antes: null, massagem: true },
+    { id: "combo11", n: 2, visitas: 1, titulo: "Soltar", frase: "O corpo solta primeiro. A mente acompanha.", nome: "1 massagem + 1 meditação", valor: cfg.combo11, antes: null, massagem: true },
+    { id: "combo23", n: 5, titulo: "Cuidar", frase: "Um tempo só seu, que continua.", nome: "2 massagens + 3 meditações", valor: cfg.combo23, antes: null, massagem: true }
+  );
   return {
     desconto: ativo ? cfg.descontoLancamento : 0,
     ate,
-    planos: [
-      { n: 1, nome: "1 sessão", valor: Math.round(cfg.precoAvulsa * f), antes: ativo ? cfg.precoAvulsa : null },
-      { n: 3, nome: "3 sessões", valor: Math.round(cfg.pacote3 * f), antes: ativo ? cfg.pacote3 : null },
-      { n: 4, nome: "4 sessões", valor: Math.round(cfg.pacote4), antes: null }
-    ].filter((pl, i) => i === 0 || pl.valor > 0) // um pacote sem preço não existe (profissionais sem pacotes)
+    comMassagem,
+    planos: planos.filter((pl, i) => i === 0 || pl.valor > 0) // um pacote sem preço não existe (profissionais sem pacotes)
   };
 }
+
+/** O nome por extenso de um plano: "Soltar: 1 massagem + 1 meditação". */
+export const nomePlano = (pl) => (pl.titulo ? `${pl.titulo}: ${pl.nome}` : pl.nome);
 
 /** Agenda publicada do mês: { "11": {k:"free"}, "12": {k:"from", h:19}, ... } */
 export async function lerAgenda(ano, mes, proId = "") {
@@ -85,7 +100,9 @@ export function horasLivres({ ano, mes, dia, agenda, ocupados, cfg, agora = new 
   if (!d || d.k === "none") return [];
   const ini = d.k === "free" ? 9 : d.h;
   const fim = d.k === "free" ? 20 : 21;
-  const dur = cfg.duracao || 30, folga = cfg.deslocacao ?? 60;
+  // Com massagem, conta sempre a visita mais longa (Soltar: massagem e meditação seguidas), porque a pessoa só escolhe o serviço depois da hora.
+  const med = cfg.duracao || 30;
+  const dur = cfg.precoMassagem > 0 ? Math.max(med, (cfg.duracaoMassagem || 60) + (cfg.combo11 > 0 ? med : 0)) : med, folga = cfg.deslocacao ?? 60;
   const ocup = [];
   for (let h = 6; h <= 22; h++) if (ocupados.has(`${chaveDia(ano, mes, dia)}_${pad2(h)}`)) ocup.push(h * 60);
   const res = [];

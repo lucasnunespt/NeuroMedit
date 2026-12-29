@@ -54,6 +54,8 @@
     .linha { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .linha:last-child { border-bottom: 0; }
     .linha span:last-child { text-align: right; }
+    .tempo { color: var(--text-soft); }
+    .pill[aria-pressed="true"] .tempo { color: inherit; }
     .antes { color: var(--text-soft); text-decoration: line-through; margin-right: 6px; }
     .dep { padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
     .dep .btn--link { padding: 0; min-height: 40px; }
@@ -275,7 +277,7 @@
         $("[data-desconto]").hidden = false;
       }
       $("[data-precos]").innerHTML = p.planos.map((pl) =>
-        `<div class="linha"><span>${nomePlano(pl)}${pl.min ? ` de ${pl.min} min` : ""}</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
+        `<div class="linha"><span>${pl.tempo ? `${pl.titulo ? `<strong>${pl.titulo}</strong><br>` : ""}${pl.nome}<br><small class="tempo">${pl.tempo}</small>` : `${pl.nome} de ${pl.min} min`}</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
       ).join("") + (c.suplementoCasa > 0 ? `<div class="linha"><span>Em sua casa, por visita</span><span>+${euro(c.suplementoCasa)}</span></div>` : "") + (p.planos.length > 1 ? `<div class="linha"><span>Pacotes válidos por</span><span>${c.validadePacoteMeses} meses</span></div>` : "");
       const msg = `Olá, ${NOME}! Gostaria de saber mais sobre ${PRO ? "as sessões" : p.comMassagem ? "a meditação e a massagem" : "a meditação presencial"}.`;
       $$("[data-wa]").forEach((a) => { a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; });
@@ -461,7 +463,7 @@
       st.p.planos.forEach((pl) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "pill"; b.setAttribute("aria-pressed", pl.id === st.plano ? "true" : "false");
-        b.innerHTML = pl.titulo ? `<strong>${pl.titulo}</strong><small>${pl.nome}</small>${euro(pl.valor)}` : `<small>${pl.nome}</small>${euro(pl.valor)}`;
+        b.innerHTML = pl.titulo ? `<strong>${pl.titulo}</strong><small>${pl.nome}</small><small class="tempo">${pl.tempo}</small>${euro(pl.valor)}` : `<small>${pl.nome}</small>${pl.tempo ? `<small class="tempo">${pl.tempo}</small>` : ""}${euro(pl.valor)}`;
         b.addEventListener("click", () => { st.plano = pl.id; desenharDetalhes(); });
         box.append(b);
       });
@@ -482,8 +484,8 @@
       const resto = ` O restante na hora: ${euro(total - st.cfg.sinal)}.`;
       let t;
       if (pl.n === 1) t = `Uma ${pl.massagem ? "massagem" : "sessão individual"} de ${pl.min} minutos: ${euro(total)}.${casa}${resto}`;
-      else if (pl.visitas === 1) t = `${pl.frase} Massagem e meditação na mesma visita, ${st.cfg.duracaoMassagem + st.cfg.duracao} minutos ao todo: ${euro(total)}.${casa}${resto}`;
-      else t = `${pl.frase ? pl.frase + " " : ""}O pacote de ${st.p.comMassagem ? pl.nome : `${pl.n} sessões`} custa ${euro(pl.valor)}. Este é o horário da primeira; as outras combinamos por mensagem.`
+      else if (pl.visitas === 1) t = `${pl.frase} ${st.cfg.duracaoMassagem} minutos de massagem e, logo a seguir, ${st.cfg.duracao} de meditação. São ${st.cfg.duracaoMassagem + st.cfg.duracao} minutos na mesma visita: ${euro(total)}.${casa}${resto}`;
+      else t = `${pl.frase ? pl.frase + " " : ""}O pacote de ${st.p.comMassagem ? pl.nome : `${pl.n} sessões`} custa ${euro(pl.valor)}.${st.p.comMassagem ? ` Cada meditação dura ${st.cfg.duracao} minutos${pl.massagem ? ` e cada massagem, ${st.cfg.duracaoMassagem}` : ""}.` : ""} Este é o horário da primeira; as outras combinamos por mensagem.`
         + (sup ? ` Em sua casa são mais ${euro(sup)} por visita; hoje fica ${euro(total)}, com a primeira visita.` : "");
       $("[data-plano-nota]").textContent = t;
     }

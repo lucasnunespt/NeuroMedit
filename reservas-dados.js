@@ -53,11 +53,20 @@ export function precos(cfg, hoje = new Date()) {
     { id: "3", n: 3, nome: `3 ${varias}`, ...(comMassagem ? { titulo: "Começar", frase: "Para criar o hábito de parar." } : {}), min: cfg.duracao, valor: Math.round(cfg.pacote3 * f), antes: ativo ? cfg.pacote3 : null },
     { id: "4", n: 4, nome: `4 ${varias}`, min: cfg.duracao, valor: Math.round(cfg.pacote4), antes: null }
   ];
+  let tempos = {};
+  // tempo = a duração de cada parte, por extenso, para ninguém ter de perguntar.
+  if (comMassagem) {
+    const me = cfg.duracao, ma = cfg.duracaoMassagem;
+    planos[0].tempo = `${me} min`;
+    planos[1].tempo = `${me} min cada`;
+    planos[2].tempo = `${me} min cada`;
+    tempos = { massagem: `${ma} min`, combo11: `${ma} + ${me} min, na mesma visita`, combo23: `massagem ${ma} min, meditação ${me} min` };
+  }
   // Massagem e pacotes: o desconto de lançamento é só da meditação.
   if (comMassagem) planos.push(
-    { id: "massagem", n: 1, nome: "1 massagem", min: cfg.duracaoMassagem, valor: cfg.precoMassagem, antes: null, massagem: true },
-    { id: "combo11", n: 2, visitas: 1, titulo: "Soltar", frase: "O corpo solta primeiro. A mente acompanha.", nome: "1 massagem + 1 meditação", valor: cfg.combo11, antes: null, massagem: true },
-    { id: "combo23", n: 5, titulo: "Cuidar", frase: "Um tempo só seu, que continua.", nome: "2 massagens + 3 meditações", valor: cfg.combo23, antes: null, massagem: true }
+    { id: "massagem", tempo: tempos.massagem, n: 1, nome: "1 massagem", min: cfg.duracaoMassagem, valor: cfg.precoMassagem, antes: null, massagem: true },
+    { id: "combo11", tempo: tempos.combo11, n: 2, visitas: 1, titulo: "Soltar", frase: "O corpo solta primeiro. A mente acompanha.", nome: "1 massagem + 1 meditação", valor: cfg.combo11, antes: null, massagem: true },
+    { id: "combo23", tempo: tempos.combo23, n: 5, titulo: "Cuidar", frase: "Um tempo só seu, que continua.", nome: "2 massagens + 3 meditações", valor: cfg.combo23, antes: null, massagem: true }
   );
   return {
     desconto: ativo ? cfg.descontoLancamento : 0,

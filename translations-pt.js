@@ -324,7 +324,7 @@ window.NeuroMeditTranslations = {
     home_presencial_heading: "Prefere meditar com alguém?",
     home_presencial_signal: "Ao vivo, em Lisboa",
     home_presencial_title: "Já pensou em meditar comigo, ao vivo?",
-    home_presencial_text: "Num parque, ao ar livre, ou num espaço de meditação. Presencialmente é outra experiência: a voz perto de você, o calor de alguém ao lado, o corpo sentindo a vibração do som. Uma sessão de 30 minutos, só para você, que pode ficar com você por muito mais tempo.",
+    home_presencial_text: "Num parque, ao ar livre, ou num espaço de meditação. Presencialmente é outra experiência: a voz perto de você, o calor de alguém ao lado, o corpo sentindo a vibração do som. Uma sessão de 25 minutos, só para você, que pode ficar com você por muito mais tempo.",
     home_presencial_cta: "Agendar um horário",
     home_comunidade_signal: "Comunidade internacional de yoga e meditação",
     home_comunidade_title: "Medite com quem está perto de você.",
@@ -2174,7 +2174,7 @@ window.NeuroMeditTranslations = {
     col_form_home: "Em casa",
     col_form_online: "Online",
     inperson_title: "Se quiser, podemos meditar juntos, ao vivo.",
-    inperson_text: "Uma sessão individual de 30 minutos comigo, aqui em Lisboa. 3 sessões por 75 € por mês.",
+    inperson_text: "Uma sessão individual de 25 minutos comigo, aqui em Lisboa. 3 sessões por 75 €.",
     inperson_cta: "Ver dias e horários",
     inperson_later: "Agora não"
   }

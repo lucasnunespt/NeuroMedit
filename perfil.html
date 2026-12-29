@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Lucas Nunes · Meditação ao vivo em Lisboa · NeuroMedit</title>
-  <meta name="description" content="Sessões individuais de meditação guiada de 30 minutos em Lisboa, ao ar livre ou num espaço de meditação.">
+  <meta name="description" content="Meditação individual de 25 minutos e massagem de 60 minutos em Lisboa: no meu espaço, no parque, na praia ou em sua casa.">
   <link rel="icon" href="assets/neuromedit-symbol-vector.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="theme-sync.css">
@@ -318,7 +318,7 @@
       const box = $("[data-sessoes]");
       box.textContent = "";
       box.append(el("span", "chip", `Sessão individual · ${cfg.duracao} min · ${euro(pr.planos[0].valor)}`));
-      pr.planos.slice(1).forEach((pl) => box.append(el("span", "chip", `${nomePlano(pl)} · ${euro(pl.valor)}`)));
+      pr.planos.slice(1).forEach((pl) => box.append(el("span", "chip", `${nomePlano(pl)} · ${pl.tempo ? `${pl.tempo} · ` : ""}${euro(pl.valor)}`)));
       const ate = pr.ate ? pr.ate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) : "";
       $("[data-preco]").textContent =
         `Sessão individual de ${cfg.duracao} min · ${euro(pr.planos[0].valor)}` +

@@ -25,7 +25,7 @@ export const PADRAO = {
   suplementoCasa: 20, // por visita, quando a sessão é em casa do cliente
   sinal: 4,
   mbway: "933 594 881",
-  duracao: 30,
+  duracao: 25,
   cancelarAteHoras: 24,
   validadePacoteMeses: 2,
   deslocacao: 60,
@@ -47,7 +47,7 @@ export const PADRAO = {
 
 /**
  * Os serviços e preços de 2027 (dez 2026) sobre os ajustes do Lucas guardados antes deles: preço real sem o desconto
- * de lançamento, 3 meditações por 75 €, sem pacote de 4, e os locais novos. Só vale até o painel guardar de novo:
+ * de lançamento, 3 meditações por 75 €, sem pacote de 4, meditação de 25 minutos, e os locais novos. Só vale até o painel guardar de novo:
  * a partir daí o documento tem servicos: 2 e manda o que estiver nos Ajustes.
  */
 export function comServicosNovos(guardado) {
@@ -55,7 +55,7 @@ export function comServicosNovos(guardado) {
   const { "Espaço interior tranquilo": _a, "Ao ar livre": _b, ...outros } = guardado.locais || {};
   return {
     ...guardado, servicos: 2,
-    precoAvulsa: PADRAO.precoAvulsa, pacote3: PADRAO.pacote3, pacote4: PADRAO.pacote4,
+    duracao: PADRAO.duracao, precoAvulsa: PADRAO.precoAvulsa, pacote3: PADRAO.pacote3, pacote4: PADRAO.pacote4,
     descontoLancamento: 0, descontoAte: "",
     locais: { ...PADRAO.locais, ...outros }
   };

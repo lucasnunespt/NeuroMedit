@@ -423,7 +423,7 @@ window.NeuroMeditTranslations = {
     home_presencial_heading: "¿Prefieres meditar con alguien?",
     home_presencial_signal: "En vivo, en Lisboa",
     home_presencial_title: "¿Has pensado en meditar conmigo, en persona?",
-    home_presencial_text: "En un parque, al aire libre, o en un espacio de meditación. En persona es otra experiencia: la voz cerca de ti, el calor de alguien a tu lado, el cuerpo sintiendo la vibración del sonido. Una sesión de 30 minutos, solo para ti, que puede quedarse contigo mucho más tiempo.",
+    home_presencial_text: "En un parque, al aire libre, o en un espacio de meditación. En persona es otra experiencia: la voz cerca de ti, el calor de alguien a tu lado, el cuerpo sintiendo la vibración del sonido. Una sesión de 25 minutos, solo para ti, que puede quedarse contigo mucho más tiempo.",
     home_presencial_cta: "Reservar un horario",
     home_comunidade_signal: "Comunidad internacional de yoga y meditación",
     home_comunidade_title: "Medita con quien está cerca de ti.",
@@ -2174,7 +2174,7 @@ window.NeuroMeditTranslations = {
     col_form_home: "En casa",
     col_form_online: "Online",
     inperson_title: "Si quieres, podemos meditar juntos, en persona.",
-    inperson_text: "Una sesión individual de 30 minutos conmigo, aquí en Lisboa. 3 sesiones por 75 € al mes.",
+    inperson_text: "Una sesión individual de 25 minutos conmigo, aquí en Lisboa. 3 sesiones por 75 €.",
     inperson_cta: "Ver días y horarios",
     inperson_later: "Ahora no"
   }

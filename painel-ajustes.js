@@ -10,7 +10,7 @@ import { updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-f
 import { proPainel } from "./conta-pro.js";
 
 export const PADRAO = {
-  servicos: 2,
+  servicos: 3,
   receberPedidos: true,
   precoAvulsa: 30,
   descontoLancamento: 0,
@@ -23,7 +23,9 @@ export const PADRAO = {
   combo11: 130, // Soltar: 1 massagem + 1 meditação, na mesma visita
   combo23: 275, // Cuidar: 2 massagens + 3 meditações
   suplementoCasa: 20, // por visita, quando a sessão é em casa do cliente
-  sinal: 4,
+  // Sinais redondos, para o resto no dia também o ser e ninguém precisar de troco.
+  sinal: 5,
+  sinalMassagem: 20, // massagem e pacotes com massagem
   mbway: "933 594 881",
   duracao: 25,
   cancelarAteHoras: 24,
@@ -48,13 +50,15 @@ export const PADRAO = {
 /**
  * Os serviços e preços de 2027 (dez 2026) sobre os ajustes do Lucas guardados antes deles: preço real sem o desconto
  * de lançamento, 3 meditações por 75 €, sem pacote de 4, meditação de 25 minutos, e os locais novos. Só vale até o painel guardar de novo:
- * a partir daí o documento tem servicos: 2 e manda o que estiver nos Ajustes.
+ * a partir daí o documento tem servicos: 3 e manda o que estiver nos Ajustes.
  */
 export function comServicosNovos(guardado) {
-  if (guardado.servicos >= 2) return guardado;
+  if (guardado.servicos >= 3) return guardado;
+  const sinais = { servicos: 3, sinal: PADRAO.sinal, sinalMassagem: PADRAO.sinalMassagem };
+  if (guardado.servicos === 2) return { ...guardado, ...sinais }; // já tinha os preços novos: só mudam os sinais
   const { "Espaço interior tranquilo": _a, "Ao ar livre": _b, ...outros } = guardado.locais || {};
   return {
-    ...guardado, servicos: 2,
+    ...guardado, ...sinais,
     duracao: PADRAO.duracao, precoAvulsa: PADRAO.precoAvulsa, pacote3: PADRAO.pacote3, pacote4: PADRAO.pacote4,
     descontoLancamento: 0, descontoAte: "",
     locais: { ...PADRAO.locais, ...outros }
@@ -67,7 +71,7 @@ export const PADRAO_PRO = {
   receberPedidos: false,
   precoAvulsa: 0, pacote3: 0, pacote4: 0, descontoLancamento: 0, descontoAte: "",
   precoMassagem: 0, combo11: 0, combo23: 0, suplementoCasa: 0,
-  sinal: 0, mbway: "",
+  sinal: 0, sinalMassagem: 0, mbway: "",
   duracao: 60,
   semana: [{ k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }],
   locais: {},
@@ -101,7 +105,7 @@ export function iniciarAjustes(raiz) {
   }
 
   // Massagem e os pacotes Soltar e Cuidar são só do Lucas.
-  if (pro) raiz.querySelector("[data-aj-massagem]")?.remove();
+  if (pro) raiz.querySelectorAll("[data-aj-massagem]").forEach((e) => e.remove());
 
   // ---------- campos simples (data-aj="nome", type number/text/date)
   raiz.querySelectorAll("[data-aj]").forEach((inp) => {

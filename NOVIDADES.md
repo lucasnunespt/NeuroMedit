@@ -5,6 +5,7 @@ O que mudou no [neuromedit.com](https://neuromedit.com), do mais recente para o 
 ## 29 de dezembro de 2026: massagem e pacotes
 
 - **Massagem na reserva.** Além da meditação, já se marca massagem e três pacotes: Começar (3 meditações), Soltar (1 massagem + 1 meditação) e Cuidar (2 massagens + 3 meditações). A meditação passa a 25 minutos e a massagem dura 60, com o tempo escrito ao lado de cada serviço. Preços e duração mudam-se nos Ajustes.
+- **Sinal em valores redondos.** 5 € para as meditações e 20 € para tudo o que inclui massagem. Quem marca vê logo quanto falta pagar no dia.
 - **No meu espaço, no parque, na praia ou em sua casa.** Em casa do cliente, o suplemento por visita aparece no total antes de pedir.
 
 ## 3 a 5 de dezembro de 2026: a Comunidade vira a porta principal

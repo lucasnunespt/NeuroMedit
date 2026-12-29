@@ -323,7 +323,7 @@
       $("[data-preco]").textContent =
         `Sessão individual de ${cfg.duracao} min · ${euro(pr.planos[0].valor)}` +
         (pr.desconto ? ` (preço de lançamento até ${ate}; depois ${euro(pr.planos[0].antes)})` : "") +
-        `. Um sinal de ${euro(cfg.sinal)} por MB Way confirma o horário; o resto é pago no dia.`;
+        `. Um sinal de ${euro(cfg.sinal)}${pr.comMassagem ? ` (${euro(cfg.sinalMassagem)} com massagem)` : ""} por MB Way confirma o horário; o resto é pago no dia.`;
     }
 
     function pintarLocais(cfg, p) {

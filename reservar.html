@@ -144,7 +144,7 @@
       <div class="bolha">Podemos nos encontrar num destes lugares: <span data-locais></span>. Escolhemos juntos.</div>
       <div class="bolha" data-desconto hidden></div>
       <div class="card" data-precos></div>
-      <div class="bolha">Para confirmar o horário, peço um sinal de <span data-sinal>€4</span>, que entra no valor. Você paga por MB Way, e o restante na hora.</div>
+      <div class="bolha">Para confirmar o horário, peço um sinal de <span data-sinal>€5</span>, que entra no valor. Você paga por MB Way, e o restante na hora.</div>
       <div class="bolha">Cancelar e remarcar é simples. <a href="#politica">Veja como funciona</a>.</div>
       <div class="bolha" data-aviso-pratica>É uma prática de meditação e bem-estar. Não é terapia nem tratamento, e não substitui psicólogo ou médico.</div>
       <div class="bolha" data-aviso-conta hidden>Para reservar, você vai precisar de uma conta no NeuroMedit. É rápido: ela é criada com a sua conta Google.</div>
@@ -242,7 +242,7 @@
   <script type="module">
     import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, doc } from "./firebase-init.js";
     import { collection, query, where, getDocs, getDoc, setDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-    import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, nomePlano, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro } from "./reservas-dados.js";
+    import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, nomePlano, sinalDe, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro } from "./reservas-dados.js";
     import { lerPerfil } from "./perfil-dados.js";
     // Contas por profissional: ?p=<id> abre a reserva de outro profissional; sem ?p é o Lucas, como sempre.
     const PRO = proDaPagina();
@@ -269,7 +269,8 @@
       const du = $("[data-duracao]"); if (du) du.textContent = c.duracao;
       const locais = Object.keys(c.locais || {}).filter((k) => c.locais[k]).map((k) => (k === "Casa do Ser" ? k : k.charAt(0).toLowerCase() + k.slice(1)));
       $("[data-locais]").textContent = locais.length ? locais.join(", ") : "um lugar a combinar";
-      $("[data-sinal]").textContent = euro(c.sinal);
+      const sinais = p.comMassagem ? `${euro(c.sinal)} para as meditações, ou de ${euro(c.sinalMassagem)} se incluir massagem` : euro(c.sinal);
+      $("[data-sinal]").textContent = sinais;
       if (p.comMassagem && !PRO) $("[data-oferta]").textContent = `Ofereço meditação individual, de ${c.duracao} minutos, e massagem, de ${c.duracaoMassagem} minutos, aqui em Lisboa.`;
       if (p.desconto) {
         const ate = p.ate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
@@ -285,7 +286,7 @@
       mail.href = `mailto:${c.emailAvisos}?subject=${encodeURIComponent(p.comMassagem ? "Meditação e massagem" : "Meditação presencial")}&body=${encodeURIComponent(msg)}`;
       mail.textContent = `E-mail · ${c.emailAvisos}`;
       $("[data-regras]").innerHTML = [
-        `Para confirmar a sessão, peço um sinal de ${euro(c.sinal)}, que entra no valor. Você paga por MB Way para o ${c.mbway}, e o restante na hora.`,
+        `Para confirmar a sessão, peço um sinal de ${sinais}, que entra no valor. Você paga por MB Way para o ${c.mbway}, e o restante na hora.`,
         `Até ${c.cancelarAteHoras} horas antes, você pode cancelar sem custo, e eu devolvo o sinal.`,
         `Com menos de ${c.cancelarAteHoras} horas, remarco uma vez, sem custo, se eu tiver outro horário livre. Se preferir cancelar, o sinal não é devolvido.`,
         `Se você não puder vir e não avisar, o sinal não é devolvido e a sessão conta como realizada.`,
@@ -481,12 +482,14 @@
     function notaPlano() {
       const pl = st.p.planos.find((x) => x.id === st.plano), sup = suplemento(), total = pl.valor + sup;
       const casa = sup ? ` Inclui ${euro(sup)} de deslocação.` : "";
-      const resto = ` O restante na hora: ${euro(total - st.cfg.sinal)}.`;
+      const sinal = sinalDe(st.cfg, pl);
+      const resto = ` Agora paga só o sinal de ${euro(sinal)}; no dia, os ${euro(total - sinal)} que faltam.`;
       let t;
       if (pl.n === 1) t = `Uma ${pl.massagem ? "massagem" : "sessão individual"} de ${pl.min} minutos: ${euro(total)}.${casa}${resto}`;
       else if (pl.visitas === 1) t = `${pl.frase} ${st.cfg.duracaoMassagem} minutos de massagem e, logo a seguir, ${st.cfg.duracao} de meditação. São ${st.cfg.duracaoMassagem + st.cfg.duracao} minutos na mesma visita: ${euro(total)}.${casa}${resto}`;
       else t = `${pl.frase ? pl.frase + " " : ""}O pacote de ${st.p.comMassagem ? pl.nome : `${pl.n} sessões`} custa ${euro(pl.valor)}.${st.p.comMassagem ? ` Cada meditação dura ${st.cfg.duracao} minutos${pl.massagem ? ` e cada massagem, ${st.cfg.duracaoMassagem}` : ""}.` : ""} Este é o horário da primeira; as outras combinamos por mensagem.`
-        + (sup ? ` Em sua casa são mais ${euro(sup)} por visita; hoje fica ${euro(total)}, com a primeira visita.` : "");
+        + (sup ? ` Em sua casa são mais ${euro(sup)} por visita: com a primeira, o total fica em ${euro(total)}.` : "")
+        + resto.replace("no dia,", "no dia da primeira,");
       $("[data-plano-nota]").textContent = t;
     }
     async function pedir() {
@@ -494,7 +497,7 @@
       const tel = $("[data-tel]").value.trim();
       if (tel.replace(/\D/g, "").length < 9) { erro.textContent = "Escreva o seu número de WhatsApp, por favor."; $("[data-tel]").focus(); return; }
       const pl = st.p.planos.find((x) => x.id === st.plano);
-      const sup = suplemento(), total = pl.valor + sup;
+      const sup = suplemento(), total = pl.valor + sup, sinal = sinalDe(st.cfg, pl);
       const data = chaveDia(st.ano, st.mes, st.dia), hora = `${pad2(st.hora)}:00`;
       const slotId = `${prefixoSlot(PRO)}${data}_${pad2(st.hora)}`;
       const local = $("[data-local]").value;
@@ -505,7 +508,7 @@
       lote.set(doc(db, "slots", slotId), PRO ? { uid: st.user.uid, bookingId: bRef.id, proId: PRO } : { uid: st.user.uid, bookingId: bRef.id });
       lote.set(bRef, {
         userId: st.user.uid, nome: st.user.displayName || "", email: st.user.email || "", telefone: tel,
-        data, hora, slotId, plano: pl.n, ...(st.p.comMassagem ? { servico: nomePlano(pl) } : {}), valor: total, ...(sup ? { suplementoCasa: sup } : {}), sinal: st.cfg.sinal, local,
+        data, hora, slotId, plano: pl.n, ...(st.p.comMassagem ? { servico: nomePlano(pl) } : {}), valor: total, ...(sup ? { suplementoCasa: sup } : {}), sinal, local,
         estado: "pedida", criado: serverTimestamp(),
         ...(PRO ? { proId: PRO } : {}), ...(morada ? { moradaCliente: morada } : {})
       });
@@ -521,9 +524,9 @@
       const escolha = textoEscolha();
       st.feito = true;
       $("[data-feito-resumo]").textContent = `${escolha} · ${nomePlano(pl)} · ${euro(total)}`;
-      $("[data-feito-sinal]").textContent = `Para confirmar, envie o sinal de ${euro(st.cfg.sinal)} por MB Way para o ${st.cfg.mbway}.`;
+      $("[data-feito-sinal]").textContent = `Para confirmar, envie o sinal de ${euro(sinal)} por MB Way para o ${st.cfg.mbway}. No dia, faltam ${euro(total - sinal)}.`;
       const a = $("[data-mbway-wa]");
-      a.href = waLink(`Olá, ${NOME}! Pedi a sessão de ${escolha}${st.p.comMassagem ? ` (${nomePlano(pl)})` : ""} e enviei o sinal de ${euro(st.cfg.sinal)} por MB Way.`);
+      a.href = waLink(`Olá, ${NOME}! Pedi a sessão de ${escolha}${st.p.comMassagem ? ` (${nomePlano(pl)})` : ""} e enviei o sinal de ${euro(sinal)} por MB Way.`);
       a.target = "_blank"; a.rel = "noopener";
       st.mesCarregado = null; st.dia = null; st.hora = null;
       ir("feito");

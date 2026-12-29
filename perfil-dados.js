@@ -13,7 +13,7 @@ export const PERFIL_PADRAO = {
   profissao: "Meditação guiada com base em neurociência",
   cidade: "Lisboa",
   desde: "2026",
-  sobre: "Guio meditações com base em neurociência. Ao vivo, num parque ou num espaço de meditação, a voz fica perto de você e o corpo sente a vibração do som. Uma sessão de 30 minutos, só para você.",
+  sobre: "Guio meditações com base em neurociência. Ao vivo, num parque ou num espaço de meditação, a voz fica perto de você e o corpo sente a vibração do som. Uma sessão de 25 minutos, só para você.",
   foto: "",
   verificado: true,
   // Morada por local (o mesmo nome dos Locais nos Ajustes). Com morada, o local ganha "Como chegar".

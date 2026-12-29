@@ -37,7 +37,7 @@ function criarCartao(lugar) {
   caixa.innerHTML = `
     <p class="complete-label" data-i18n="set_inperson">${tr("set_inperson", "Meditação presencial")}</p>
     <h2 data-i18n="inperson_title">${tr("inperson_title", "Se quiser, podemos meditar juntos, ao vivo.")}</h2>
-    <p class="complete-meta" data-i18n="inperson_text">${tr("inperson_text", "Uma sessão individual de 30 minutos comigo, aqui em Lisboa. 3 sessões por 75 € por mês.")}</p>
+    <p class="complete-meta" data-i18n="inperson_text">${tr("inperson_text", "Uma sessão individual de 25 minutos comigo, aqui em Lisboa. 3 sessões por 75 €.")}</p>
     <div class="complete-actions">
       <a href="reservar.html" class="button primary-button" data-i18n="inperson_cta">${tr("inperson_cta", "Ver dias e horários")}</a>
       <button type="button" class="feedback-ghost-link" data-agora-nao data-i18n="inperson_later">${tr("inperson_later", "Agora não")}</button>

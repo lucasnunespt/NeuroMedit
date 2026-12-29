@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Meditação presencial com o Lucas · NeuroMedit</title>
-  <meta name="description" content="Sessões individuais de meditação de 30 minutos em Lisboa, com o Lucas, criador do NeuroMedit.">
+  <title>Meditação e massagem com o Lucas · NeuroMedit</title>
+  <meta name="description" content="Meditação individual e massagem em Lisboa, com o Lucas, criador do NeuroMedit. Escolha o dia e a hora.">
   <link rel="icon" href="assets/neuromedit-symbol-vector.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="theme-sync.css">
@@ -54,6 +54,8 @@
     .linha { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .linha:last-child { border-bottom: 0; }
     .linha span:last-child { text-align: right; }
+    .tempo { color: var(--text-soft); }
+    .pill[aria-pressed="true"] .tempo { color: inherit; }
     .antes { color: var(--text-soft); text-decoration: line-through; margin-right: 6px; }
     .dep { padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
     .dep .btn--link { padding: 0; min-height: 40px; }
@@ -98,9 +100,11 @@
     .dia.sel { background: var(--accent); color: var(--button-text); border-color: transparent; opacity: 1; }
     .dia:disabled { cursor: default; }
     .opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .opcoes--servicos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pill { min-height: var(--control-height); padding: 6px 8px; border-radius: var(--radius-pill); border: 1px solid var(--line);
       background: transparent; color: var(--text); font-size: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .pill small { font-size: 0.85rem; opacity: 0.85; }
+    .opcoes--servicos .pill { border-radius: var(--radius-md); padding: 10px 8px; }
     .pill[aria-pressed="true"] { background: var(--accent); color: var(--button-text); border-color: transparent; box-shadow: var(--shadow-soft); }
     .campo { box-sizing: border-box; width: 100%; min-height: var(--control-height); padding: 0 16px; border-radius: var(--radius-sm);
       border: 1px solid var(--line); background: var(--surface-strong); color: var(--text); font-size: 1rem; }
@@ -183,7 +187,7 @@
 
     <section tabindex="-1" class="passo" data-passo="detalhes" hidden>
       <div class="bolha minha" data-escolha></div>
-      <div class="bolha">Combinado. Quantas sessões você quer reservar?</div>
+      <div class="bolha">Combinado. <span data-pergunta-plano>Quantas sessões você quer reservar?</span></div>
       <div class="opcoes" data-planos></div>
       <div class="bolha" data-plano-nota></div>
       <div class="bolha">Onde prefere?</div>
@@ -238,7 +242,7 @@
   <script type="module">
     import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, doc } from "./firebase-init.js";
     import { collection, query, where, getDocs, getDoc, setDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-    import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro } from "./reservas-dados.js";
+    import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, nomePlano, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro } from "./reservas-dados.js";
     import { lerPerfil } from "./perfil-dados.js";
     // Contas por profissional: ?p=<id> abre a reserva de outro profissional; sem ?p é o Lucas, como sempre.
     const PRO = proDaPagina();
@@ -253,7 +257,7 @@
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
     const hoje = new Date();
     const st = { cfg: null, p: null, user: undefined, ano: hoje.getFullYear(), mes: hoje.getMonth(), agenda: {}, ocupados: new Set(),
-      dia: null, hora: null, plano: 1, mesCarregado: null, ultimo: null, feito: null };
+      dia: null, hora: null, plano: "1", mesCarregado: null, ultimo: null, feito: null };
 
     // ---------- textos que vêm dos Ajustes
     function waLink(texto) {
@@ -266,18 +270,19 @@
       const locais = Object.keys(c.locais || {}).filter((k) => c.locais[k]).map((k) => (k === "Casa do Ser" ? k : k.charAt(0).toLowerCase() + k.slice(1)));
       $("[data-locais]").textContent = locais.length ? locais.join(", ") : "um lugar a combinar";
       $("[data-sinal]").textContent = euro(c.sinal);
+      if (p.comMassagem && !PRO) $("[data-oferta]").textContent = `Ofereço meditação individual, de ${c.duracao} minutos, e massagem, de ${c.duracaoMassagem} minutos, aqui em Lisboa.`;
       if (p.desconto) {
         const ate = p.ate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
-        $("[data-desconto]").textContent = `Até ${ate} tenho um preço de lançamento: ${p.desconto}% de desconto para quem reservar.`;
+        $("[data-desconto]").textContent = `Até ${ate} tenho um preço de lançamento: ${p.desconto}% de desconto ${p.comMassagem ? "nas meditações " : ""}para quem reservar.`;
         $("[data-desconto]").hidden = false;
       }
       $("[data-precos]").innerHTML = p.planos.map((pl) =>
-        `<div class="linha"><span>${pl.nome} de ${c.duracao} min</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
-      ).join("") + (p.planos.length > 1 ? `<div class="linha"><span>Pacotes válidos por</span><span>${c.validadePacoteMeses} meses</span></div>` : "");
-      const msg = `Olá, ${NOME}! Gostaria de saber mais sobre ${PRO ? "as sessões" : "a meditação presencial"}.`;
+        `<div class="linha"><span>${pl.tempo ? `${pl.titulo ? `<strong>${pl.titulo}</strong><br>` : ""}${pl.nome}<br><small class="tempo">${pl.tempo}</small>` : `${pl.nome} de ${pl.min} min`}</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
+      ).join("") + (c.suplementoCasa > 0 ? `<div class="linha"><span>Em sua casa, por visita</span><span>+${euro(c.suplementoCasa)}</span></div>` : "") + (p.planos.length > 1 ? `<div class="linha"><span>Pacotes válidos por</span><span>${c.validadePacoteMeses} meses</span></div>` : "");
+      const msg = `Olá, ${NOME}! Gostaria de saber mais sobre ${PRO ? "as sessões" : p.comMassagem ? "a meditação e a massagem" : "a meditação presencial"}.`;
       $$("[data-wa]").forEach((a) => { a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; });
       const mail = $("[data-mail]");
-      mail.href = `mailto:${c.emailAvisos}?subject=${encodeURIComponent("Meditação presencial")}&body=${encodeURIComponent(msg)}`;
+      mail.href = `mailto:${c.emailAvisos}?subject=${encodeURIComponent(p.comMassagem ? "Meditação e massagem" : "Meditação presencial")}&body=${encodeURIComponent(msg)}`;
       mail.textContent = `E-mail · ${c.emailAvisos}`;
       $("[data-regras]").innerHTML = [
         `Para confirmar a sessão, peço um sinal de ${euro(c.sinal)}, que entra no valor. Você paga por MB Way para o ${c.mbway}, e o restante na hora.`,
@@ -453,30 +458,43 @@
     function desenharDetalhes() {
       $("[data-escolha]").textContent = textoEscolha();
       const box = $("[data-planos]"); box.textContent = "";
+      box.classList.toggle("opcoes--servicos", st.p.comMassagem);
+      if (st.p.comMassagem) $("[data-pergunta-plano]").textContent = "O que você quer reservar?";
       st.p.planos.forEach((pl) => {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "pill"; b.setAttribute("aria-pressed", pl.n === st.plano ? "true" : "false");
-        b.innerHTML = `<small>${pl.nome}</small>${euro(pl.valor)}`;
-        b.addEventListener("click", () => { st.plano = pl.n; desenharDetalhes(); });
+        b.type = "button"; b.className = "pill"; b.setAttribute("aria-pressed", pl.id === st.plano ? "true" : "false");
+        b.innerHTML = pl.titulo ? `<strong>${pl.titulo}</strong><small>${pl.nome}</small><small class="tempo">${pl.tempo}</small>${euro(pl.valor)}` : `<small>${pl.nome}</small>${pl.tempo ? `<small class="tempo">${pl.tempo}</small>` : ""}${euro(pl.valor)}`;
+        b.addEventListener("click", () => { st.plano = pl.id; desenharDetalhes(); });
         box.append(b);
       });
-      const pl = st.p.planos.find((x) => x.n === st.plano);
-      $("[data-plano-nota]").textContent = pl.n === 1
-        ? `Uma sessão individual de ${st.cfg.duracao} minutos: ${euro(pl.valor)}. O restante na hora: ${euro(pl.valor - st.cfg.sinal)}.`
-        : `O pacote de ${pl.n} sessões custa ${euro(pl.valor)}. Este é o horário da primeira; as outras combinamos por mensagem.`;
       const sel = $("[data-local]");
       if (!sel.options.length) {
         Object.keys(st.cfg.locais || {}).filter((k) => st.cfg.locais[k]).forEach((k) => sel.append(new Option(k, k)));
         sel.append(new Option("Combinamos depois", "A combinar"));
-        const mostrarMorada = () => { const on = emCasa(sel.value); $("[data-morada-caixa]").hidden = !on; $("[data-morada-nota]").hidden = !on; };
+        const mostrarMorada = () => { const on = emCasa(sel.value); $("[data-morada-caixa]").hidden = !on; $("[data-morada-nota]").hidden = !on; notaPlano(); };
         sel.addEventListener("change", mostrarMorada); mostrarMorada();
       }
+      notaPlano();
+    }
+    // Em casa do cliente há um suplemento por visita: o total do pedido leva o da primeira.
+    const suplemento = () => (emCasa($("[data-local]").value) ? st.cfg.suplementoCasa || 0 : 0);
+    function notaPlano() {
+      const pl = st.p.planos.find((x) => x.id === st.plano), sup = suplemento(), total = pl.valor + sup;
+      const casa = sup ? ` Inclui ${euro(sup)} de deslocação.` : "";
+      const resto = ` O restante na hora: ${euro(total - st.cfg.sinal)}.`;
+      let t;
+      if (pl.n === 1) t = `Uma ${pl.massagem ? "massagem" : "sessão individual"} de ${pl.min} minutos: ${euro(total)}.${casa}${resto}`;
+      else if (pl.visitas === 1) t = `${pl.frase} ${st.cfg.duracaoMassagem} minutos de massagem e, logo a seguir, ${st.cfg.duracao} de meditação. São ${st.cfg.duracaoMassagem + st.cfg.duracao} minutos na mesma visita: ${euro(total)}.${casa}${resto}`;
+      else t = `${pl.frase ? pl.frase + " " : ""}O pacote de ${st.p.comMassagem ? pl.nome : `${pl.n} sessões`} custa ${euro(pl.valor)}.${st.p.comMassagem ? ` Cada meditação dura ${st.cfg.duracao} minutos${pl.massagem ? ` e cada massagem, ${st.cfg.duracaoMassagem}` : ""}.` : ""} Este é o horário da primeira; as outras combinamos por mensagem.`
+        + (sup ? ` Em sua casa são mais ${euro(sup)} por visita; hoje fica ${euro(total)}, com a primeira visita.` : "");
+      $("[data-plano-nota]").textContent = t;
     }
     async function pedir() {
       const erro = $("[data-erro]"); erro.textContent = "";
       const tel = $("[data-tel]").value.trim();
       if (tel.replace(/\D/g, "").length < 9) { erro.textContent = "Escreva o seu número de WhatsApp, por favor."; $("[data-tel]").focus(); return; }
-      const pl = st.p.planos.find((x) => x.n === st.plano);
+      const pl = st.p.planos.find((x) => x.id === st.plano);
+      const sup = suplemento(), total = pl.valor + sup;
       const data = chaveDia(st.ano, st.mes, st.dia), hora = `${pad2(st.hora)}:00`;
       const slotId = `${prefixoSlot(PRO)}${data}_${pad2(st.hora)}`;
       const local = $("[data-local]").value;
@@ -487,7 +505,7 @@
       lote.set(doc(db, "slots", slotId), PRO ? { uid: st.user.uid, bookingId: bRef.id, proId: PRO } : { uid: st.user.uid, bookingId: bRef.id });
       lote.set(bRef, {
         userId: st.user.uid, nome: st.user.displayName || "", email: st.user.email || "", telefone: tel,
-        data, hora, slotId, plano: pl.n, valor: pl.valor, sinal: st.cfg.sinal, local,
+        data, hora, slotId, plano: pl.n, ...(st.p.comMassagem ? { servico: nomePlano(pl) } : {}), valor: total, ...(sup ? { suplementoCasa: sup } : {}), sinal: st.cfg.sinal, local,
         estado: "pedida", criado: serverTimestamp(),
         ...(PRO ? { proId: PRO } : {}), ...(morada ? { moradaCliente: morada } : {})
       });
@@ -502,10 +520,10 @@
       }
       const escolha = textoEscolha();
       st.feito = true;
-      $("[data-feito-resumo]").textContent = `${escolha} · ${pl.nome} · ${euro(pl.valor)}`;
+      $("[data-feito-resumo]").textContent = `${escolha} · ${nomePlano(pl)} · ${euro(total)}`;
       $("[data-feito-sinal]").textContent = `Para confirmar, envie o sinal de ${euro(st.cfg.sinal)} por MB Way para o ${st.cfg.mbway}.`;
       const a = $("[data-mbway-wa]");
-      a.href = waLink(`Olá, ${NOME}! Pedi a sessão de ${escolha} e enviei o sinal de ${euro(st.cfg.sinal)} por MB Way.`);
+      a.href = waLink(`Olá, ${NOME}! Pedi a sessão de ${escolha}${st.p.comMassagem ? ` (${nomePlano(pl)})` : ""} e enviei o sinal de ${euro(st.cfg.sinal)} por MB Way.`);
       a.target = "_blank"; a.rel = "noopener";
       st.mesCarregado = null; st.dia = null; st.hora = null;
       ir("feito");
@@ -584,6 +602,12 @@
         const card = document.createElement("div"); card.className = "card";
         const titulo = `${cap(SEMANA[quando.getDay()])}, ${quando.getDate()} de ${MESES[quando.getMonth()]}, às ${b.hora}`;
         card.innerHTML = `<div class="linha"><span></span><span>${b.estado === "pedida" ? "à espera do sinal" : "confirmada"}</span></div><div class="linha"><span>Lugar</span><span></span></div>`;
+        if (b.servico) {
+          const l = document.createElement("div"); l.className = "linha";
+          const r = document.createElement("span"); r.textContent = "Serviço";
+          const v = document.createElement("span"); v.textContent = b.servico;
+          l.append(r, v); card.append(l);
+        }
         card.querySelectorAll(".linha span")[0].textContent = titulo;
         card.querySelectorAll(".linha span")[3].textContent = b.local || "A combinar";
         const horasAntes = (quando - new Date()) / 3600000;

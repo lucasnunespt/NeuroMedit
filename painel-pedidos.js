@@ -25,6 +25,8 @@ function linkRotaSessao(b) {
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const quando = (b) => { const d = new Date(`${b.data}T${b.hora}`); return `${SEMANA[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]} · ${b.hora}`; };
+// O que foi pedido: o nome do serviço (desde dez 2026) ou, nos pedidos antigos, o tamanho do pacote.
+const oQue = (b) => (b.servico ? ` · ${b.servico}` : b.plano > 1 ? ` · pacote de ${b.plano}` : "");
 const passou = (b) => new Date(`${b.data}T${b.hora}`) < new Date();
 const ordem = (a, b) => (a.data + a.hora).localeCompare(b.data + b.hora);
 
@@ -91,7 +93,7 @@ function desenharAcoes(caixa, lista) {
       el("p", "pedido-nome", b.nome || b.email || "Sem nome"),
       el("p", "muted", tipo === "reembolso"
         ? `Devolver ${euro(b.sinal)} do sinal por MB Way · era ${quando(b)}`
-        : `${quando(b)} · ${euro(b.valor)}${b.plano > 1 ? ` · pacote de ${b.plano}` : ""}`),
+        : `${quando(b)} · ${euro(b.valor)}${oQue(b)}`),
       el("p", "muted pedido-contacto", [b.telefone, b.email, b.local].filter(Boolean).join(" · "))
     );
     if (tipo === "reembolso" && b.motivo) item.append(el("p", "muted pedido-motivo", `"${b.motivo}"`));
@@ -120,7 +122,7 @@ function desenharProximas(caixa, lista) {
     const item = el("div", "pedido");
     item.append(
       el("p", "pedido-nome", b.nome || b.email || "Sem nome"),
-      el("p", "muted", `${quando(b)} · ${euro(b.valor)}${b.plano > 1 ? ` · pacote de ${b.plano}` : ""} · ${b.local || "a combinar"}`)
+      el("p", "muted", `${quando(b)} · ${euro(b.valor)}${oQue(b)} · ${b.local || "a combinar"}`)
     );
     const acoes = el("div", "pedido-acoes");
     const cancelar = blocoCancelar(b);

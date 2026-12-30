@@ -130,7 +130,7 @@
       <li class="bottom-sheet-lang">
         <p class="bottom-sheet-lang-label" data-i18n="nav_language">Language</p>
         <div class="bottom-sheet-lang-options" role="group" aria-label="Language" data-i18n="nav_language" data-i18n-attr="aria-label">
-          ${["pt", "en", "es", "it", "ru"].map((code) => `<button type="button" data-sheet-lang="${code}" lang="${code}">${code.toUpperCase()}</button>`).join("")}
+          ${["pt", "en", "es", "it", "fr", "ru"].map((code) => `<button type="button" data-sheet-lang="${code}" lang="${code}">${code.toUpperCase()}</button>`).join("")}
         </div>
       </li>
       <li class="bottom-sheet-divider" role="separator" aria-hidden="true"></li>

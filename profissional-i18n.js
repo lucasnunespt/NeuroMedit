@@ -264,7 +264,59 @@
     "a_Terapias holísticas": "Холистические терапии", "a_Coaching": "Коучинг", "a_Fisioterapia": "Физиотерапия", "a_Psicologia": "Психология", "a_Nutrição": "Питание", "a_Outra": "Другое"
   };
 
-  const DIC = { pt: PT, en: EN, es: ES, it: IT, ru: RU };
+  const FR = {
+    titulo: "Créer ma page · NeuroMedit",
+    carregar: "Un instant…",
+    share: "Partager cette page", voltar: "Retour",
+    ob_t: "Merci de vouloir collaborer avec NeuroMedit.",
+    ob_1: "Votre présence rendra unique l'expérience de chaque personne qui arrive ici. Vous aidez le monde à devenir un peu plus calme, et je vous en suis reconnaissant.",
+    ob_2: "Dans les prochaines minutes, vous allez découvrir comment NeuroMedit est né et ce que vous pouvez faire ici en tant que collaborateur.",
+    hi_t: "Comment NeuroMedit est né",
+    hi_1: "NeuroMedit est né d'un souhait à moi, <strong>Lucas</strong> : aider mes amis les plus proches à méditer. J'ai des amis dans de nombreux endroits du monde, et je ne suis pas toujours près d'eux pour enregistrer et méditer ensemble.",
+    hi_2: "Alors j'ai pensé : au lieu d'envoyer des méditations en privé sur WhatsApp, je vais les enregistrer et les publier sur un site. Ainsi, ce ne sont pas seulement mes amis qui écoutent, mais n'importe qui. Je n'ai même pas besoin de savoir qui : savoir que j'aiderai quelqu'un me rend déjà heureux.",
+    hi_3: "<strong>NeuroMedit est né du souhait d'aider non seulement les amis que je connais, mais aussi ceux que je ne connais pas et que je ne rencontrerai peut-être jamais.</strong> Aujourd'hui, c'est une plateforme qui grandit chaque jour, et tout le site a été fait en méditation. Je suis reconnaissant que vous soyez là : vous faites partie d'un projet qui a commencé petit et qui continue de grandir.",
+    livro_t: "Mon histoire", livro: "Elle est dans mon livre, The Revolution of Softness, sur Amazon.",
+    cv_t: "Ce que vous pouvez faire en tant que collaborateur",
+    cv_lead: "Pour celles et ceux qui enseignent ou prennent soin des autres : méditation, yoga, massage, thérapies, entraînement.",
+    c1_t: "Votre page et votre lien", c1: "Un profil avec votre nom, ce que vous faites et où vous travaillez, et une page de réservation à vous, à partager où vous voulez.",
+    c2_t: "Votre agenda et vos lieux", c2: "Ouvrez vos jours libres chaque mois et indiquez où vous travaillez : studio, parc, en ligne ou chez la personne.",
+    c3_t: "Des réservations organisées", c3: "Les demandes arrivent dans votre tableau de bord avec l'acompte par MB Way, et vous voyez ce que vous avez reçu. Plus besoin de fixer les horaires par message.",
+    c4_t: "Votre communauté", c4: "Dans la communauté de yoga et de méditation, vous organisez des rencontres en direct, créez des groupes et prévenez vos abonnés. Vous pouvez même être hôte de votre ville.",
+    c5_t: "Le travail que cela demande", c5: "Six questions courtes, environ cinq minutes. La page reste en brouillon, visible par vous seul, et est mise en ligne quand vous le demandez et qu'elle est approuvée.",
+    en_1: "Ravi de vous voir ici. NeuroMedit peut être votre page de réservation : les gens voient vos horaires libres et demandent une séance.",
+    en_2: "Il y a six questions courtes. À la fin, la page reste en brouillon, visible par vous seul. Elle n'est mise en ligne qu'après votre demande et son approbation.",
+    en_3: "Pour commencer, connectez-vous avec votre compte Google. C'est ce qui ouvre votre tableau de bord.",
+    no_q: "Comment vous appelez-vous ?", no_rot: "Votre nom", no_aj: "Tel que les gens le verront sur votre page.",
+    ar_q: "Enchanté, {nome}. Quel est votre domaine ?", ar_q0: "Quel est votre domaine ?", ar_aria: "Domaine",
+    ar_rot: "Ce que vous faites, en une ligne", ar_aj: "Affiché sous votre nom.", ar_ph: "Ex. : Professeur de yoga et de méditation",
+    ar_saude: "Sur votre page, les réservations et les messages servent à organiser des séances, pas à un suivi clinique. Les témoignages ne mentionnent jamais de diagnostics.",
+    on_q: "Où se déroulent vos séances ?", on_cid: "Ville", on_ph: "Ex. : Lisbonne",
+    on_leg: "Comment travaillez-vous ? Vous pouvez en choisir plusieurs.",
+    on_nota: "Chez le client : son adresse est demandée à la réservation et supprimée automatiquement deux jours après la séance.",
+    se_q: "Combien de temps dure une séance, et combien coûte-t-elle ?", se_aria: "Durée", se_preco: "Prix (€)", se_sinal: "Acompte (€)",
+    se_mb: "Votre numéro MB Way", se_mb_aj: "L'acompte confirme l'horaire et est déduit du prix. La personne paie à ce numéro ; le reste le jour même.",
+    ct_q: "Comment peut-on vous joindre, et où dois-je envoyer les alertes de nouvelles réservations ?", ct_wa: "WhatsApp", ct_mail: "E-mail pour les alertes",
+    re_q: "C'est tout. Vérifiez avant de créer : vous pourrez tout changer plus tard dans le tableau de bord.",
+    re_nota: "La page reste en brouillon. Dans le tableau de bord, vous choisissez vos jours libres dans l'Agenda, complétez votre profil et demandez l'approbation quand vous voulez.",
+    passo: "Étape {i} sur {n} · {nome}",
+    n_nome: "Votre nom", n_area: "Ce que vous faites", n_onde: "Où", n_sessao: "Séance", n_contato: "Contact", n_resumo: "Récapitulatif",
+    b_google: "Continuer avec Google", b_seguir: "Continuer", b_ver: "Voir ce que je peux faire", b_quero: "Je veux collaborer", b_criar: "Créer ma page",
+    v_nome: "Votre nom manque, pour que les gens sachent avec qui ils réservent.",
+    v_area: "Choisissez le domaine le plus proche de votre travail.", v_prof: "Dites en une ligne ce que vous faites.",
+    v_cid: "La ville manque, pour que les gens sachent si vous êtes près d'eux.", v_modos: "Choisissez au moins une façon de travailler.",
+    v_preco: "Le prix d'une séance manque.", v_sinal: "L'acompte manque (au moins 1 €).", v_sinal2: "L'acompte ne peut pas être supérieur au prix.",
+    v_mb: "Votre numéro MB Way manque, pour que les gens puissent envoyer l'acompte.",
+    v_wa: "Votre WhatsApp manque, pour qu'on puisse vous joindre.", v_mail: "Il manque un e-mail valide, pour recevoir les alertes de réservation.",
+    e_google: "Je n'ai pas pu ouvrir la fenêtre Google. Si vous êtes dans Instagram ou WhatsApp, ouvrez cette page dans votre navigateur.",
+    e_criar: "Je n'ai pas pu créer la page. Vérifiez votre connexion et réessayez.",
+    r_nome: "Nom", r_prof: "Ce que vous faites", r_area: "Domaine", r_cid: "Ville", r_onde: "Où", r_sessao: "Séance", r_sinal: "Acompte", r_wa: "WhatsApp", r_avisos: "Alertes",
+    r_sinal_v: "{s} € par MB Way ({n})",
+    "m_No meu espaço": "Dans mon propre espace", "m_Ao ar livre": "En plein air", "m_Em casa do cliente": "Chez le client", "m_Online": "En ligne",
+    "a_Meditação": "Méditation", "a_Yoga": "Yoga", "a_Pilates": "Pilates", "a_Treino e educação física": "Entraînement et fitness", "a_Massagem": "Massage",
+    "a_Terapias holísticas": "Thérapies holistiques", "a_Coaching": "Coaching", "a_Fisioterapia": "Kinésithérapie", "a_Psicologia": "Psychologie", "a_Nutrição": "Nutrition", "a_Outra": "Autre"
+  };
+
+  const DIC = { pt: PT, en: EN, es: ES, it: IT, fr: FR, ru: RU };
   const base = (l) => String(l || "").toLowerCase().split("-")[0];
   function lingua() {
     try { const s = localStorage.getItem("neuromedit-language") || localStorage.getItem("preferredLanguage"); if (DIC[base(s)]) return base(s); } catch (e) {}

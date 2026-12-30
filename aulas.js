@@ -31,7 +31,13 @@ const TA = tradutor({
     notaConf: "Check the time with the studio before you go.", msg: "Book by message", noEstudio: "Book at {lugar}", estudio: "the studio",
     notaEstudio: "Opens the studio's website. Booking and payment happen there.", as: "to",
     "Todos os níveis": "All levels", "Iniciantes": "Beginners", "Intermédio": "Intermediate", "Avançado": "Advanced",
-    detalhes: "Group class, found on NeuroMedit. Booking happens at the studio." }
+    detalhes: "Group class, found on NeuroMedit. Booking happens at the studio." },
+  fr: { pausa: "En pause", confirmar: "À confirmer", lugar: "Lieu à confirmer", chegar: "Itinéraire", aula: "Cours collectif",
+    volta: "Reprise le {data}.", semVolta: "Pas encore de date de reprise.", cal: "Ajouter au calendrier", ics: "Autre calendrier (.ics)",
+    notaConf: "Confirmez l'horaire avec le studio avant d'y aller.", msg: "Réserver par message", noEstudio: "Réserver chez {lugar}", estudio: "le studio",
+    notaEstudio: "Ouvre le site du studio. La réservation et le paiement se font là-bas.", as: "à",
+    "Todos os níveis": "Tous niveaux", "Iniciantes": "Débutants", "Intermédio": "Intermédiaire", "Avançado": "Avancé",
+    detalhes: "Cours collectif, trouvé sur NeuroMedit. La réservation se fait au studio." }
 });
 /** O dia da semana na língua da página (para títulos e cartões públicos). */
 export const diaPublico = (i) => nomeDia(i);

@@ -40,6 +40,7 @@
         en: ["This page doesn't exist", "It may have moved to a new address.", "Go to the home page"],
         es: ["Esta página no existe", "Puede que haya cambiado de dirección.", "Ir al inicio"],
         it: ["Questa pagina non esiste", "Potrebbe aver cambiato indirizzo.", "Vai alla home"],
+        fr: ["Cette page n’existe pas", "Elle a peut-être changé d’adresse.", "Aller à l’accueil"],
         ru: ["Такой страницы нет", "Возможно, адрес изменился.", "На главную"] };
       var l = ""; try { l = (localStorage.getItem("neuromedit-language") || "").slice(0, 2); } catch (e) {}
       if (!T[l]) l = (navigator.language || "en").slice(0, 2).toLowerCase();

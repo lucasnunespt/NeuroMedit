@@ -94,7 +94,7 @@ export function horasDaDeslocacao(z, h) {
 /** Como a pessoa lê o custo da deslocação de uma zona. */
 export function textoZona(z, euroFn = euro) {
   if (!z) return "";
-  if (z.tipo === "viagem") return "você paga a viagem (e o alojamento, se for preciso)";
+  if (z.tipo === "viagem") return "orçamento a combinar: viagem, alojamento e alimentação por sua conta";
   if (z.tipo === "combinar") return "deslocação a combinar";
   const a = acrescimoZona(z);
   return a ? `+${euroFn(a)} de deslocação` : "sem acréscimo";

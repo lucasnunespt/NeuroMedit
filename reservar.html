@@ -194,6 +194,8 @@
       <label class="rotulo">Lugar<select class="campo" data-local></select></label>
       <label class="rotulo" data-morada-caixa hidden>A sua morada<input class="campo" type="text" autocomplete="street-address" maxlength="200" data-morada placeholder="Rua, número, andar, código postal"></label>
       <p class="nota" data-morada-nota hidden>A morada só serve para chegar até você. É apagada sozinha dois dias depois da sessão.</p>
+      <label class="rotulo" data-zona-caixa hidden>Onde fica a sua casa?<select class="campo" data-zona></select></label>
+      <p class="nota" data-zona-nota hidden></p>
       <div class="bolha">E o seu WhatsApp? É por ele que posso falar com você se precisar.</div>
       <label class="rotulo">Telefone (WhatsApp)<input class="campo" type="tel" autocomplete="tel" inputmode="tel" data-tel placeholder="+351 …"></label>
       <p class="nota">Ao pedir, você concorda com a <a href="#politica">política de cancelamento</a>. Uso estes dados só para cuidar das suas sessões.</p>
@@ -242,7 +244,7 @@
   <script type="module">
     import { auth, db, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, doc } from "./firebase-init.js";
     import { collection, query, where, getDocs, getDoc, setDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-    import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, nomePlano, sinalDe, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro } from "./reservas-dados.js";
+    import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, nomePlano, sinalDe, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro, zonasAtivas, acrescimoZona, horasDaDeslocacao, textoZona } from "./reservas-dados.js";
     import { lerPerfil } from "./perfil-dados.js";
     // Contas por profissional: ?p=<id> abre a reserva de outro profissional; sem ?p é o Lucas, como sempre.
     const PRO = proDaPagina();
@@ -279,7 +281,9 @@
       }
       $("[data-precos]").innerHTML = p.planos.map((pl) =>
         `<div class="linha"><span>${pl.tempo ? `${pl.titulo ? `<strong>${pl.titulo}</strong><br>` : ""}${pl.nome}<br><small class="tempo">${pl.tempo}</small>` : `${pl.nome} de ${pl.min} min`}</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
-      ).join("") + (c.suplementoCasa > 0 ? `<div class="linha"><span>Em sua casa, por visita</span><span>+${euro(c.suplementoCasa)}</span></div>` : "") + (p.planos.length > 1 ? `<div class="linha"><span>Pacotes válidos por</span><span>${c.validadePacoteMeses} meses</span></div>` : "");
+      ).join("") + (zonasAtivas(c).length
+        ? zonasAtivas(c).map((z) => `<div class="linha"><span>Em sua casa · ${z.nome}<br><small class="tempo">${z.onde}</small></span><span>${z.tipo === "fixo" ? (c.suplementoCasa + acrescimoZona(z) > 0 ? `+${euro(c.suplementoCasa + acrescimoZona(z))}` : "sem acréscimo") : z.tipo === "viagem" ? "viagem paga por si" : "a combinar"}</span></div>`).join("")
+        : (c.suplementoCasa > 0 ? `<div class="linha"><span>Em sua casa, por visita</span><span>+${euro(c.suplementoCasa)}</span></div>` : "")) + (p.planos.length > 1 ? `<div class="linha"><span>Pacotes válidos por</span><span>${c.validadePacoteMeses} meses</span></div>` : "");
       const msg = `Olá, ${NOME}! Gostaria de saber mais sobre ${PRO ? "as sessões" : p.comMassagem ? "a meditação e a massagem" : "a meditação presencial"}.`;
       $$("[data-wa]").forEach((a) => { a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; });
       const mail = $("[data-mail]");
@@ -472,14 +476,36 @@
       if (!sel.options.length) {
         Object.keys(st.cfg.locais || {}).filter((k) => st.cfg.locais[k]).forEach((k) => sel.append(new Option(k, k)));
         sel.append(new Option("Combinamos depois", "A combinar"));
-        const mostrarMorada = () => { const on = emCasa(sel.value); $("[data-morada-caixa]").hidden = !on; $("[data-morada-nota]").hidden = !on; notaPlano(); };
+        // Deslocações por zona (dez 2026): a pessoa diz onde fica a casa e vê logo o que isso muda.
+        const zsel = $("[data-zona]"), zonas = zonasAtivas(st.cfg);
+        zonas.forEach((z) => zsel.append(new Option(`${z.nome} (${z.onde}): ${textoZona(z)}`, z.id)));
+        zsel.addEventListener("change", notaPlano);
+        const mostrarMorada = () => {
+          const on = emCasa(sel.value);
+          $("[data-morada-caixa]").hidden = !on; $("[data-morada-nota]").hidden = !on;
+          $("[data-zona-caixa]").hidden = !on || !zonas.length;
+          notaPlano();
+        };
         sel.addEventListener("change", mostrarMorada); mostrarMorada();
       }
       notaPlano();
     }
     // Em casa do cliente há um suplemento por visita: o total do pedido leva o da primeira.
-    const suplemento = () => (emCasa($("[data-local]").value) ? st.cfg.suplementoCasa || 0 : 0);
+    const zonaEscolhida = () => (emCasa($("[data-local]").value) ? zonasAtivas(st.cfg).find((z) => z.id === $("[data-zona]").value) || null : null);
+    const suplemento = () => (emCasa($("[data-local]").value) ? (st.cfg.suplementoCasa || 0) + acrescimoZona(zonaEscolhida()) : 0);
+    /** O que a zona muda no pedido, dito à pessoa antes de pedir. */
+    function notaZona() {
+      const z = zonaEscolhida(), n = $("[data-zona-nota]");
+      if (!n) return;
+      n.hidden = !z || z.tipo === "fixo";
+      n.textContent = !z ? "" : z.tipo === "viagem"
+        ? `${z.nome}: você paga a viagem e, se for preciso, o alojamento. Depois do pedido, falo consigo para combinarmos datas e custos; o sinal só se envia depois disso. Esta visita ocupa-me o dia inteiro.`
+        : z.tipo === "combinar"
+        ? `${z.nome}: o valor da deslocação combina-se por mensagem antes de confirmar. O sinal só se envia depois disso.`
+        : "";
+    }
     function notaPlano() {
+      notaZona();
       const pl = st.p.planos.find((x) => x.id === st.plano), sup = suplemento(), total = pl.valor + sup;
       const casa = sup ? ` Inclui ${euro(sup)} de deslocação.` : "";
       const sinal = sinalDe(st.cfg, pl);
@@ -503,13 +529,20 @@
       const local = $("[data-local]").value;
       const morada = emCasa(local) ? $("[data-morada]").value.trim() : "";
       if (emCasa(local) && !morada) { erro.textContent = "Falta a sua morada, para eu conseguir chegar até você."; $("[data-morada]").focus(); return; }
+      const zona = zonaEscolhida();
+      if (emCasa(local) && zonasAtivas(st.cfg).length && !zona) { erro.textContent = "Diga-me onde fica a sua casa, para eu saber quanto tempo demoro a chegar."; $("[data-zona]").focus(); return; }
+      // A viagem também ocupa a agenda: estas horas ficam presas com o pedido e soltam-se com ele.
+      const slotsExtra = horasDaDeslocacao(zona, st.hora).map((h) => `${prefixoSlot(PRO)}${data}_${pad2(h)}`);
       const bRef = doc(collection(db, "bookings"));
       const lote = writeBatch(db);
-      lote.set(doc(db, "slots", slotId), PRO ? { uid: st.user.uid, bookingId: bRef.id, proId: PRO } : { uid: st.user.uid, bookingId: bRef.id });
+      const docSlot = PRO ? { uid: st.user.uid, bookingId: bRef.id, proId: PRO } : { uid: st.user.uid, bookingId: bRef.id };
+      lote.set(doc(db, "slots", slotId), docSlot);
+      slotsExtra.forEach((id) => lote.set(doc(db, "slots", id), docSlot));
       lote.set(bRef, {
         userId: st.user.uid, nome: st.user.displayName || "", email: st.user.email || "", telefone: tel,
         data, hora, slotId, plano: pl.n, ...(st.p.comMassagem ? { servico: nomePlano(pl) } : {}), valor: total, ...(sup ? { suplementoCasa: sup } : {}), sinal, local,
         estado: "pedida", criado: serverTimestamp(),
+        ...(zona ? { zona: zona.nome, deslocacao: zona.tipo } : {}), ...(slotsExtra.length ? { slotsExtra } : {}),
         ...(PRO ? { proId: PRO } : {}), ...(morada ? { moradaCliente: morada } : {})
       });
       const pr = $("[data-principal]"); pr.disabled = true; pr.textContent = "Enviando…";
@@ -517,14 +550,18 @@
         await lote.commit();
       } catch (e) {
         pr.disabled = false; pr.textContent = "Pedir esta sessão";
-        erro.textContent = "Este horário acabou de ser reservado por outra pessoa, ou houve um problema de ligação. Volte e escolha outro, por favor.";
+        erro.textContent = slotsExtra.length
+          ? `Para esta zona (${zona.nome}) preciso de mais tempo livre nesse dia, ${zona.bloco === "dia" ? "o dia inteiro" : "antes e depois da sessão"}, e já não o tenho. Volte e escolha outro dia, por favor.`
+          : "Este horário acabou de ser reservado por outra pessoa, ou houve um problema de ligação. Volte e escolha outro, por favor.";
         st.mesCarregado = null; st.hora = null;
         return;
       }
       const escolha = textoEscolha();
       st.feito = true;
       $("[data-feito-resumo]").textContent = `${escolha} · ${nomePlano(pl)} · ${euro(total)}`;
-      $("[data-feito-sinal]").textContent = `Para confirmar, envie o sinal de ${euro(sinal)} por MB Way para o ${st.cfg.mbway}. No dia, faltam ${euro(total - sinal)}.`;
+      $("[data-feito-sinal]").textContent = zona && zona.tipo !== "fixo"
+        ? `Vou falar consigo por WhatsApp para combinarmos a deslocação (${zona.nome}${zona.tipo === "viagem" ? ": viagem e alojamento" : ""}). Só depois disso envia o sinal de ${euro(sinal)} por MB Way.`
+        : `Para confirmar, envie o sinal de ${euro(sinal)} por MB Way para o ${st.cfg.mbway}. No dia, faltam ${euro(total - sinal)}.`;
       const a = $("[data-mbway-wa]");
       a.href = waLink(`Olá, ${NOME}! Pedi a sessão de ${escolha}${st.p.comMassagem ? ` (${nomePlano(pl)})` : ""} e enviei o sinal de ${euro(sinal)} por MB Way.`);
       a.target = "_blank"; a.rel = "noopener";
@@ -635,6 +672,7 @@
           try {
             await updateDoc(doc(db, "bookings", b.id), { estado: "cancelada", canceladoEm: serverTimestamp(), canceladoPor: "pessoa", motivo: motivo.value.trim(), reembolsoPedido: semCusto && b.estado === "confirmada" });
             await deleteDoc(doc(db, "slots", b.slotId)).catch(() => {});
+            for (const id of b.slotsExtra || []) await deleteDoc(doc(db, "slots", id)).catch(() => {});
             card.innerHTML = "";
             const p = document.createElement("p"); p.className = "nota";
             p.textContent = `Sessão de ${titulo} cancelada. Tudo bem, acontece.` + (semCusto && b.estado === "confirmada" ? " Faço a devolução do sinal assim que puder." : "");

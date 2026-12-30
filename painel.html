@@ -153,6 +153,13 @@
     .aj-sug label:has(input:checked) { border-color: var(--accent); background: var(--surface-strong); }
     .aj-sug label input { accent-color: var(--accent); }
     .ag-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .ag-confirmar { box-sizing: border-box; width: min(100% - 32px, 420px); padding: 1.6rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
+      background: linear-gradient(var(--surface-strong), var(--surface-strong)), var(--bg); color: var(--text); box-shadow: var(--shadow-soft);
+      transition: opacity var(--duration-calm) var(--easing-calm), transform var(--duration-calm) var(--easing-calm), display var(--duration-calm) allow-discrete, overlay var(--duration-calm) allow-discrete; }
+    .ag-confirmar:not([open]) { opacity: 0; transform: translateY(var(--rise-distance)); }
+    .ag-confirmar::backdrop { background: rgba(20, 20, 22, 0.4); }
+    @starting-style { .ag-confirmar[open] { opacity: 0; transform: translateY(var(--rise-distance)); } }
+    @media (prefers-reduced-motion: reduce) { .ag-confirmar { transition: none; } }
     @media (min-width: 720px) {
       .aj-grelha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .aj-largo { grid-column: 1 / -1; }
@@ -372,8 +379,19 @@
           </div>
           <p class="muted" style="margin-top: 16px;" data-ag-nota></p>
           <p class="muted ag-resumo" data-ag-resumo></p>
-          <div class="ag-acoes"><button type="button" class="btn btn--secondary" data-ag-preencher>Preencher com a semana padrão</button></div>
+          <div class="ag-acoes"><button type="button" class="btn btn--secondary" data-ag-preencher>Preencher com a semana padrão</button><button type="button" class="btn btn--secondary" data-ag-desfazer hidden>Desfazer</button></div>
           <p class="ag-estado" data-ag-estado aria-live="polite"></p>
+          <!-- Dez 2026: "Preencher com a semana padrão" substitui o mês inteiro, por isso pergunta antes (NN/g: confirmar ações difíceis de reverter) e deixa desfazer. -->
+          <dialog class="ag-confirmar" data-ag-confirmar aria-labelledby="ag-confirmar-t">
+            <form method="dialog">
+              <p class="aj-titulo" id="ag-confirmar-t">Tem certeza?</p>
+              <p class="muted" data-ag-confirmar-texto></p>
+              <div class="ag-acoes">
+                <button type="submit" class="btn btn--secondary" value="nao" autofocus>Cancelar</button>
+                <button type="submit" class="btn btn--primary" value="sim">Sim, substituir</button>
+              </div>
+            </form>
+          </dialog>
         </div>
       </div>
     </main>

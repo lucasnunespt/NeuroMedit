@@ -95,7 +95,7 @@ function desenharAcoes(caixa, lista) {
       el("p", "muted", tipo === "reembolso"
         ? `Devolver ${euro(b.sinal)} do sinal por MB Way · era ${quando(b)}`
         : `${quando(b)} · ${euro(b.valor)}${oQue(b)}`),
-      el("p", "muted pedido-contacto", [b.telefone, b.email, b.local, b.zona ? `${b.zona}${b.deslocacao === "viagem" ? ": viagem e alojamento pagos pela pessoa, a combinar" : b.deslocacao === "combinar" ? ": deslocação a combinar" : ""}` : ""].filter(Boolean).join(" · "))
+      el("p", "muted pedido-contacto", [b.telefone, b.email, b.local, b.zona ? `${b.zona}${b.deslocacao === "viagem" ? ": viagem, alojamento e alimentação pagos pela pessoa, orçamento a combinar" : b.deslocacao === "combinar" ? ": deslocação a combinar" : ""}` : ""].filter(Boolean).join(" · "))
     );
     if (tipo === "reembolso" && b.motivo) item.append(el("p", "muted pedido-motivo", `"${b.motivo}"`));
     const acoes = el("div", "pedido-acoes");

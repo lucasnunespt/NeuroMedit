@@ -23,6 +23,16 @@ export const PADRAO = {
   combo11: 130, // Soltar: 1 massagem + 1 meditação, na mesma visita
   combo23: 275, // Cuidar: 2 massagens + 3 meditações
   suplementoCasa: 20, // por visita, quando a sessão é em casa do cliente
+  // Deslocações por zona (dez 2026), quando a sessão é em casa do cliente. Em cima do suplemento:
+  // fixo = acréscimo conhecido; combinar = o Lucas responde com o valor; viagem = a pessoa paga viagem, alojamento e alimentação, e o orçamento combina-se (sem o suplemento de casa).
+  // bloco = o tempo que a deslocação tira da agenda: nada (só a folga normal), 1h antes e depois, meio dia, ou o dia inteiro.
+  zonas: [
+    { id: "lisboa", nome: "Lisboa", onde: "Lisboa, Amadora, Oeiras, Loures, Odivelas", tipo: "fixo", acrescimo: 0, bloco: "nada", ativa: true },
+    { id: "margem-sul", nome: "Margem Sul", onde: "Almada, Seixal, Barreiro, Moita, Montijo, Alcochete", tipo: "fixo", acrescimo: 20, bloco: "1h", ativa: true },
+    { id: "setubal", nome: "Setúbal", onde: "Setúbal, Palmela, Sesimbra", tipo: "combinar", acrescimo: 0, bloco: "meio", ativa: true },
+    { id: "porto", nome: "Porto", onde: "Porto e o Norte", tipo: "viagem", acrescimo: 0, bloco: "dia", ativa: true },
+    { id: "fora", nome: "Fora de Portugal", onde: "Madrid e outras cidades", tipo: "viagem", acrescimo: 0, bloco: "dia", ativa: true }
+  ],
   // Sinais redondos, para o resto no dia também o ser e ninguém precisar de troco.
   sinal: 5,
   sinalMassagem: 20, // massagem e pacotes com massagem
@@ -70,7 +80,7 @@ export const PADRAO_PRO = {
   ...PADRAO,
   receberPedidos: false,
   precoAvulsa: 0, pacote3: 0, pacote4: 0, descontoLancamento: 0, descontoAte: "",
-  precoMassagem: 0, combo11: 0, combo23: 0, suplementoCasa: 0,
+  precoMassagem: 0, combo11: 0, combo23: 0, suplementoCasa: 0, zonas: [],
   sinal: 0, sinalMassagem: 0, mbway: "",
   duracao: 60,
   semana: [{ k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }, { k: "none" }],
@@ -208,6 +218,42 @@ export function iniciarAjustes(raiz) {
     pintarLocais(); pintarSugestoes(); guardar();
   });
 
+  // ---------- deslocações por zona (dez 2026)
+  const zonasBox = raiz.querySelector("[data-aj-zonas]");
+  if (pro) raiz.querySelector("[data-aj-zonas-bloco]")?.remove(); // por agora, só o Lucas
+  const TIPOS = [["fixo", "Acréscimo fixo"], ["combinar", "A combinar"], ["viagem", "Viagem paga pela pessoa (orçamento)"]];
+  const BLOCOS = [["nada", "Só a folga normal"], ["1h", "1 hora antes e depois"], ["meio", "Meio dia"], ["dia", "O dia inteiro"]];
+  function pintarZonas() {
+    if (!zonasBox || pro) return;
+    zonasBox.textContent = "";
+    (cfg.zonas || []).forEach((z, i) => {
+      const caixa = document.createElement("div"); caixa.className = "aj-zona";
+      const lab = document.createElement("label"); lab.className = "aj-check";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = z.ativa !== false;
+      cb.addEventListener("change", () => { cfg.zonas[i].ativa = cb.checked; guardar(); });
+      const nome = document.createElement("strong"); nome.textContent = z.nome;
+      lab.append(cb, nome);
+      const onde = document.createElement("p"); onde.className = "muted"; onde.textContent = z.onde || "";
+      const campos = document.createElement("div"); campos.className = "aj-zona-campos";
+      const sel = (rot, opcoes, valor, ao) => {
+        const l = document.createElement("label"); l.className = "aj-campo-rot"; l.textContent = rot;
+        const s = document.createElement("select"); s.className = "aj-campo";
+        opcoes.forEach(([v, t]) => { const o = new Option(t, v); o.selected = v === valor; s.append(o); });
+        s.addEventListener("change", () => ao(s.value)); l.append(s); return l;
+      };
+      campos.append(sel("Como se cobra", TIPOS, z.tipo, (v) => { cfg.zonas[i].tipo = v; pintarZonas(); guardar(); }));
+      if (z.tipo === "fixo") {
+        const l = document.createElement("label"); l.className = "aj-campo-rot"; l.textContent = "Acréscimo (€)";
+        const n = document.createElement("input"); n.className = "aj-campo"; n.type = "number"; n.min = "0"; n.step = "1"; n.inputMode = "numeric"; n.value = z.acrescimo ?? 0;
+        n.addEventListener("input", () => { cfg.zonas[i].acrescimo = Number(n.value || 0); guardar(); });
+        l.append(n); campos.append(l);
+      }
+      campos.append(sel("Tempo que ocupa na agenda", BLOCOS, z.bloco, (v) => { cfg.zonas[i].bloco = v; guardar(); }));
+      caixa.append(lab, onde, campos);
+      zonasBox.append(caixa);
+    });
+  }
+
   // ---------- resumo dos preços com desconto
   const resumo = raiz.querySelector("[data-aj-resumo]");
   function resumoPrecos() {
@@ -224,7 +270,7 @@ export function iniciarAjustes(raiz) {
 
   function pintarTudo() {
     raiz.querySelectorAll("[data-aj]").forEach((inp) => { inp.value = cfg[inp.dataset.aj] ?? ""; });
-    pintarSwitch(); pintarDesl(); pintarSemana(); pintarLocais(); pintarSugestoes(); resumoPrecos();
+    pintarSwitch(); pintarDesl(); pintarSemana(); pintarLocais(); pintarSugestoes(); pintarZonas(); resumoPrecos();
   }
 
   (async () => {

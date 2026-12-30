@@ -51,7 +51,8 @@ function linkWhatsApp(b) {
   wa.href = `https://wa.me/${b.telefone.replace(/\D/g, "")}`;
   return wa;
 }
-const libertarHorario = (b) => (b.slotId ? deleteDoc(doc(db, "slots", b.slotId)).catch(() => {}) : Promise.resolve());
+// A deslocação por zona (dez 2026) também prende horas extra (slotsExtra): soltam-se juntas.
+const libertarHorario = (b) => Promise.all([b.slotId, ...(b.slotsExtra || [])].filter(Boolean).map((id) => deleteDoc(doc(db, "slots", id)).catch(() => {})));
 
 /** Cancelamento feito pelo Lucas: pergunta o motivo (opcional) e se o sinal é devolvido. */
 function blocoCancelar(b) {
@@ -94,7 +95,7 @@ function desenharAcoes(caixa, lista) {
       el("p", "muted", tipo === "reembolso"
         ? `Devolver ${euro(b.sinal)} do sinal por MB Way · era ${quando(b)}`
         : `${quando(b)} · ${euro(b.valor)}${oQue(b)}`),
-      el("p", "muted pedido-contacto", [b.telefone, b.email, b.local].filter(Boolean).join(" · "))
+      el("p", "muted pedido-contacto", [b.telefone, b.email, b.local, b.zona ? `${b.zona}${b.deslocacao === "viagem" ? ": viagem, alojamento e alimentação pagos pela pessoa, orçamento a combinar" : b.deslocacao === "combinar" ? ": deslocação a combinar" : ""}` : ""].filter(Boolean).join(" · "))
     );
     if (tipo === "reembolso" && b.motivo) item.append(el("p", "muted pedido-motivo", `"${b.motivo}"`));
     const acoes = el("div", "pedido-acoes");

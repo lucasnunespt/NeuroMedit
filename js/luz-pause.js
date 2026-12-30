@@ -13,7 +13,7 @@
   const PREP_MS = 11000;
   const FALLBACK_END_MS = 240000;
 
-  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : "pt"; };
+  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : (l === "fr" ? "en" : "pt"); };
   const TXT = {
     pt: { prep: "Prepare o corpo.", slow: "Respire devagar.", eyes: "feche os olhos", ready: "Quando estiver pronto.", begin: "Começar", back: "Voltar", pause: "Pausar", cont: "Continuar", exit: "Sair", rest: "Fique aqui o tempo que quiser.", restSub: "Quando estiver pronto, volte devagar.", headphones: "Melhor com fones de ouvido." },
     en: { prep: "Prepare your body.", slow: "Breathe slowly.", eyes: "close your eyes", ready: "Whenever you are ready.", begin: "Begin", back: "Back", pause: "Pause", cont: "Continue", exit: "Leave", rest: "Stay here as long as you like.", restSub: "When you are ready, come back slowly.", headphones: "Best with headphones." },

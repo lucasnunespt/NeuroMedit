@@ -19,7 +19,7 @@
   ].join(",");
   const KEEP = "#luz-welcome, #luz-welcome-dust, #luz-layer, #luz-clones, #luz-controls, .settings-overlay, #auth-modal-overlay, .header-mobile-panel";
 
-  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : "pt"; };
+  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : (l === "fr" ? "en" : "pt"); };
   const TXT = {
     pt: { kicker: "Versão de luz ativada", title: "Todo o universo está dentro de você.", sub: "A partir de agora, cada meditação começa assim: tudo se aquieta e fica só você, feito de luz.", go: "Vamos meditar?", later: "Agora não", note: "Pode voltar ao design de sempre em Configurações." },
     en: { kicker: "Light version on", title: "The whole universe is inside you.", sub: "From now on, every meditation begins like this: everything settles and only you remain, made of light.", go: "Shall we meditate?", later: "Not now", note: "You can switch back anytime in Settings." },

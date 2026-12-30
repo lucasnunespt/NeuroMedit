@@ -48,8 +48,14 @@ export function iniciarAgenda(raiz) {
     resumo: raiz.querySelector("[data-ag-resumo]"),
     ant: raiz.querySelector("[data-ag-ant]"),
     seg: raiz.querySelector("[data-ag-seg]"),
-    preencher: raiz.querySelector("[data-ag-preencher]")
+    preencher: raiz.querySelector("[data-ag-preencher]"),
+    desfazer: raiz.querySelector("[data-ag-desfazer]"),
+    confirmar: raiz.querySelector("[data-ag-confirmar]"),
+    confirmarTexto: raiz.querySelector("[data-ag-confirmar-texto]")
   };
+  /* Dez 2026: antes de substituir o mês pela semana padrão, guarda-se uma cópia dos dias,
+     para o botão "Desfazer" os repor tal como estavam (só neste mês e nesta visita). */
+  let antes = null;
 
   // ---------- roda de horas (scroll com encaixe; setas do teclado mudam uma hora)
   for (let h = H0; h <= H1; h++) {
@@ -164,8 +170,19 @@ export function iniciarAgenda(raiz) {
     const k = b.dataset.agTipo;
     definir(k === "from" ? { k: "from", h: (tipoDe(st.sel).h || rodaHora || 19) } : { k });
   }));
+  /** Pergunta "Tem certeza?" num diálogo; devolve true se a pessoa confirmar. */
+  function perguntar(texto) {
+    const d = el.confirmar;
+    if (!d || typeof d.showModal !== "function") return Promise.resolve(window.confirm(texto));
+    el.confirmarTexto.textContent = texto;
+    d.returnValue = "";
+    return new Promise((ok) => { d.addEventListener("close", () => ok(d.returnValue === "sim"), { once: true }); d.showModal(); });
+  }
   el.preencher.addEventListener("click", async () => {
     if (!st.carregado) return;
+    const mes = MESES[st.mes];
+    if (!await perguntar(`Todos os dias de ${mes} a partir de hoje passam a seguir a sua semana padrão. O que já tinha marcado nesses dias é substituído.`)) return;
+    antes = { ano: st.ano, mes: st.mes, dias: JSON.parse(JSON.stringify(st.dias)) };
     const semana = await lerSemanaPadrao();
     const nDias = new Date(st.ano, st.mes + 1, 0).getDate();
     for (let n = 1; n <= nDias; n++) {
@@ -175,10 +192,21 @@ export function iniciarAgenda(raiz) {
     }
     desenhar();
     guardar();
+    if (el.desfazer) el.desfazer.hidden = false;
+  });
+  el.desfazer?.addEventListener("click", () => {
+    if (!antes || antes.ano !== st.ano || antes.mes !== st.mes) return;
+    st.dias = antes.dias; antes = null;
+    el.desfazer.hidden = true;
+    desenhar();
+    guardar();
+    el.preencher.focus();
   });
   el.ant.addEventListener("click", () => mudarMes(-1));
   el.seg.addEventListener("click", () => mudarMes(1));
   function mudarMes(d) {
+    // Mudar de mês acaba o "Desfazer" (a cópia é só do mês que foi preenchido).
+    antes = null; if (el.desfazer) el.desfazer.hidden = true;
     clearTimeout(st.timer);
     const m = new Date(st.ano, st.mes + d, 1);
     st.ano = m.getFullYear(); st.mes = m.getMonth(); st.sel = 1;

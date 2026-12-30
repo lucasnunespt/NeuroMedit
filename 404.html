@@ -33,6 +33,23 @@
     <p>Pode ter mudado de endereço.</p>
     <a href="/home.html">Ir para o início</a>
   </main>
+  <script>
+    // 404 nas 5 línguas do site (dez 2026), conforme a escolha do cabeçalho ou a do navegador.
+    (function () {
+      var T = { pt: ["Esta página não existe", "Pode ter mudado de endereço.", "Ir para o início"],
+        en: ["This page doesn't exist", "It may have moved to a new address.", "Go to the home page"],
+        es: ["Esta página no existe", "Puede que haya cambiado de dirección.", "Ir al inicio"],
+        it: ["Questa pagina non esiste", "Potrebbe aver cambiato indirizzo.", "Vai alla home"],
+        fr: ["Cette page n’existe pas", "Elle a peut-être changé d’adresse.", "Aller à l’accueil"],
+        ru: ["Такой страницы нет", "Возможно, адрес изменился.", "На главную"] };
+      var l = ""; try { l = (localStorage.getItem("neuromedit-language") || "").slice(0, 2); } catch (e) {}
+      if (!T[l]) l = (navigator.language || "en").slice(0, 2).toLowerCase();
+      if (!T[l]) l = "en";
+      var t = T[l], m = document.querySelector("main");
+      m.querySelector("h1").textContent = t[0]; m.querySelector("p").textContent = t[1]; m.querySelector("a").textContent = t[2];
+      document.documentElement.lang = l;
+    })();
+  </script>
   <script src="/nav-global.js" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
   try { if (localStorage.getItem(KEY)) return; } catch (e) {}
   if (settings().altDesign || reduced()) return;
 
-  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : "pt"; };
+  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : (l === "fr" ? "en" : "pt"); };
   const TXT = {
     pt: { tag: "Novo · opcional", text: "Experimente meditar em luz, uma versão alternativa do NeuroMedit.", try: "Experimentar", no: "Agora não" },
     en: { tag: "New · optional", text: "Try meditating in light, an alternative version of NeuroMedit.", try: "Try it", no: "Not now" },

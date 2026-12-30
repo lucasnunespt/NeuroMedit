@@ -5,8 +5,12 @@
  * no NeuroMedit com um link direto para marcar. O Lucas preenche tudo por ela; ela só aprova.
  *
  * Dados: perfil.aulas = [{ id, titulo, dia (0 = domingo … 6 = sábado), inicio "HH:MM", fim "HH:MM", lugar, bairro,
- *   nivel, idiomas, preco, reserva: { tipo: "estudio" | "mensagem", link }, pausa, volta "AAAA-MM-DD",
- *   revisto "AAAA-MM-DD" }].
+ *   nivel, idiomas, preco, formato: "grupo" | "particular",
+ *   reserva: { tipo: "app" | "mensagem", link (aplicação ou site onde se marca), mensagem (WhatsApp ou link) },
+ *   pausa, volta "AAAA-MM-DD", revisto "AAAA-MM-DD" }].
+ * Como se marca (31 dez 2026): aula de grupo → "Marcar em {aplicação}", que leva direto à aplicação que a professora usa
+ *   para essa aula; se também houver WhatsApp, "ou marcar por mensagem" por baixo. Aula particular → só por mensagem.
+ *   Dados antigos: tipo "estudio" passa a "app"; em "mensagem", o número que estava em link passa a mensagem.
  * Vive no próprio perfil (/pros/{id}.perfil, /settings/perfil ou o perfil de um convite): lê-se e escreve-se com ele.
  *
  * Regras do ClassCard: sem vagas nem contagens; o botão diz sempre para onde leva; "Por confirmar" quando o horário
@@ -15,13 +19,53 @@
  * secundário (um só primário por ecrã), "Por confirmar" em tom destaque, "Como chegar", erros junto ao campo.
  */
 
+import { tradutor, nomeDia, locale } from "./lingua.js";
+
 export const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+// Textos do ClassCard na página pública (PT e EN; as outras línguas mostram o inglês). O editor do painel fica em português.
+const TA = tradutor({
+  pt: { pausa: "Em pausa", confirmar: "Por confirmar", lugar: "Lugar a confirmar", chegar: "Como chegar", aula: "Aula de grupo",
+    volta: "Volta a {data}.", semVolta: "Sem data de regresso, por agora.", cal: "Adicionar ao calendário", ics: "Outro calendário (.ics)",
+    notaConf: "Confirme o horário com o estúdio antes de ir.", msg: "Marcar por mensagem", noEstudio: "Marcar no {lugar}", estudio: "estúdio",
+    marcarEm: "Marcar em {app}", ouMsg: "ou marcar por mensagem", notaApp: "Abre o {app}. A marcação e o pagamento são feitos lá.", particular: "Aula particular",
+    notaEstudio: "Abre o site do estúdio. A marcação e o pagamento são feitos lá.", as: "às",
+    "Todos os níveis": "Todos os níveis", "Iniciantes": "Iniciantes", "Intermédio": "Intermédio", "Avançado": "Avançado",
+    detalhes: "Aula de grupo, vista no NeuroMedit. A marcação é feita no estúdio." },
+  en: { pausa: "On a break", confirmar: "To be confirmed", lugar: "Place to be confirmed", chegar: "Directions", aula: "Group class",
+    volta: "Back on {data}.", semVolta: "No return date yet.", cal: "Add to calendar", ics: "Other calendar (.ics)",
+    notaConf: "Check the time with the studio before you go.", msg: "Book by message", noEstudio: "Book at {lugar}", estudio: "the studio",
+    marcarEm: "Book on {app}", ouMsg: "or book by message", notaApp: "Opens {app}. Booking and payment happen there.", particular: "Private class",
+    notaEstudio: "Opens the studio's website. Booking and payment happen there.", as: "to",
+    "Todos os níveis": "All levels", "Iniciantes": "Beginners", "Intermédio": "Intermediate", "Avançado": "Advanced",
+    detalhes: "Group class, found on NeuroMedit. Booking happens at the studio." },
+  fr: { pausa: "En pause", confirmar: "À confirmer", lugar: "Lieu à confirmer", chegar: "Itinéraire", aula: "Cours collectif",
+    volta: "Reprise le {data}.", semVolta: "Pas encore de date de reprise.", cal: "Ajouter au calendrier", ics: "Autre calendrier (.ics)",
+    notaConf: "Confirmez l'horaire avec le studio avant d'y aller.", msg: "Réserver par message", noEstudio: "Réserver chez {lugar}", estudio: "le studio",
+    marcarEm: "Réserver sur {app}", ouMsg: "ou réserver par message", notaApp: "Ouvre {app}. La réservation et le paiement se font là-bas.", particular: "Cours particulier",
+    notaEstudio: "Ouvre le site du studio. La réservation et le paiement se font là-bas.", as: "à",
+    "Todos os níveis": "Tous niveaux", "Iniciantes": "Débutants", "Intermédio": "Intermédiaire", "Avançado": "Avancé",
+    detalhes: "Cours collectif, trouvé sur NeuroMedit. La réservation se fait au studio." }
+});
+/** O dia da semana na língua da página (para títulos e cartões públicos). */
+export const diaPublico = (i) => nomeDia(i);
 const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0]; // segunda a domingo
 export const NIVEIS = ["Todos os níveis", "Iniciantes", "Intermédio", "Avançado"];
+export const FORMATOS = { grupo: "Aula de grupo", particular: "Aula particular" };
 export const RESERVAS = {
-  estudio: "No site do estúdio",
-  mensagem: "Por mensagem (WhatsApp)"
+  app: "Na aplicação ou site que uso para esta aula",
+  mensagem: "Só por mensagem (WhatsApp)"
 };
+/** O nome da aplicação a partir do link (as mais usadas por estúdios e professores); sem nome conhecido, nada. */
+const APPS = [
+  [/momence\.com$/, "Momence"], [/mindbodyonline\.com$|mindbody\.io$/, "Mindbody"], [/eversports\./, "Eversports"],
+  [/bsport\.io$/, "bsport"], [/classpass\.com$/, "ClassPass"], [/glofox\.com$/, "Glofox"], [/wellnessliving\.com$/, "WellnessLiving"],
+  [/arketa\.co$/, "Arketa"], [/teamup\.com$|goteamup\.com$/, "TeamUp"], [/fitogram\./, "Fitogram"], [/calendly\.com$/, "Calendly"],
+  [/setmore\.com$/, "Setmore"], [/acuityscheduling\.com$/, "Acuity"], [/zoom\.us$/, "Zoom"], [/instagram\.com$/, "Instagram"],
+  [/(^|\.)wa\.me$|whatsapp\.com$/, "WhatsApp"], [/meet\.google\.com$/, "Google Meet"], [/forms\.gle$|docs\.google\.com$/, "Google Forms"]
+];
+export function nomeApp(link) {
+  try { const h = new URL(link).hostname.replace(/^www\./, ""); return (APPS.find(([re]) => re.test(h)) || [])[1] || ""; } catch (e) { return ""; }
+}
 // "No NeuroMedit" fica para quando houver marcação de aulas de grupo: reservar.html marca sessões individuais.
 const DIAS_POR_CONFIRMAR = 30;
 
@@ -42,7 +86,12 @@ function linkMensagem(valor) {
 }
 
 export function normalizar(a = {}) {
-  const tipo = RESERVAS[a.reserva?.tipo] ? a.reserva.tipo : "estudio";
+  // Dados antigos: "estudio" é a aplicação/site; em "mensagem", o número vivia em link.
+  const antigo = a.reserva?.tipo;
+  const tipo = antigo === "mensagem" ? "mensagem" : "app";
+  const mensagem = String(a.reserva?.mensagem || (antigo === "mensagem" ? a.reserva?.link : "") || "").trim().slice(0, 300);
+  const link = antigo === "mensagem" && !a.reserva?.mensagem ? "" : String(a.reserva?.link || "").trim().slice(0, 300);
+  const formato = FORMATOS[a.formato] ? a.formato : "grupo";
   return {
     id: a.id || Math.random().toString(36).slice(2, 10),
     titulo: String(a.titulo || "").slice(0, 60),
@@ -54,7 +103,8 @@ export function normalizar(a = {}) {
     nivel: NIVEIS.includes(a.nivel) ? a.nivel : "",
     idiomas: String(a.idiomas || "").slice(0, 20),
     preco: String(a.preco || "").slice(0, 30),
-    reserva: { tipo, link: String(a.reserva?.link || "").trim().slice(0, 300) },
+    formato,
+    reserva: { tipo: formato === "particular" ? "mensagem" : tipo, link, mensagem },
     pausa: !!a.pausa,
     volta: /^\d{4}-\d{2}-\d{2}$/.test(a.volta || "") ? a.volta : "",
     revisto: /^\d{4}-\d{2}-\d{2}$/.test(a.revisto || "") ? a.revisto : hojeISO()
@@ -84,15 +134,19 @@ export function proximaData(a, hoje = new Date()) {
   return d;
 }
 
-/** Para onde leva o botão, e o que diz. */
-export function reservaDe(a) {
-  const t = a.reserva?.tipo;
-  if (t === "mensagem") {
-    const href = linkMensagem(a.reserva?.link);
-    return href ? { href, texto: "Marcar por mensagem", externo: true, nota: "" } : null;
-  }
-  const href = linkSeguro(a.reserva?.link);
-  return href ? { href, texto: `Marcar no ${a.lugar || "estúdio"}`, externo: true, nota: "Abre o site do estúdio. A marcação e o pagamento são feitos lá." } : null;
+/** Para onde leva o botão, e o que diz. Devolve também a alternativa por mensagem, quando há.
+ *  Aula particular: só mensagem. Aula de grupo: a aplicação da professora; a mensagem fica como segunda opção. */
+export function reservaDe(aBruta) {
+  const a = normalizar(aBruta);
+  const msg = linkMensagem(a.reserva.mensagem);
+  const porMensagem = msg ? { href: msg, texto: TA("msg"), icone: "message", nota: "" } : null;
+  if (a.formato === "particular" || a.reserva.tipo === "mensagem") return porMensagem;
+  const href = linkSeguro(a.reserva.link);
+  if (!href) return porMensagem;
+  const app = nomeApp(href);
+  return app
+    ? { href, texto: TA("marcarEm", { app }), icone: "external", nota: TA("notaApp", { app }), alternativa: porMensagem }
+    : { href, texto: TA("noEstudio", { lugar: a.lugar || TA("estudio") }), icone: "external", nota: TA("notaEstudio"), alternativa: porMensagem };
 }
 
 // ---------- Adicionar ao calendário (sem servidor)
@@ -117,7 +171,7 @@ export function linkGoogle(a, nomePro = "") {
     dates: `${carimbo(ini)}/${carimbo(fim)}`,
     ctz: "Europe/Lisbon",
     location: ondeTexto(a),
-    details: "Aula de grupo, vista no NeuroMedit. A marcação é feita no estúdio.",
+    details: TA("detalhes"),
     recur: "RRULE:FREQ=WEEKLY"
   });
   return "https://calendar.google.com/calendar/render?" + q.toString();
@@ -153,7 +207,7 @@ const ICO = {
   check: SVG('<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>')
 };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const dataCurta = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+const dataCurta = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "long" });
 
 export function cartaoAula(aBruta, { nomePro = "" } = {}) {
   const a = normalizar(aBruta);
@@ -164,29 +218,29 @@ export function cartaoAula(aBruta, { nomePro = "" } = {}) {
   quando.innerHTML = ICO.clock;
   // O dia já está no título do grupo (pintarAulas); o aria-label repete-o para quem ouve só o cartão.
   quando.append(`${a.inicio}${a.fim ? "–" + a.fim : ""}`);
-  quando.setAttribute("aria-label", `${DIAS[a.dia]}, ${a.inicio}${a.fim ? " às " + a.fim : ""}`);
+  quando.setAttribute("aria-label", `${diaPublico(a.dia)}, ${a.inicio}${a.fim ? ` ${TA("as")} ` + a.fim : ""}`);
   const confirmar = !pausa && porConfirmar(a);
-  if (pausa) quando.append(el("span", "cc-badge cc-badge--neutro", "Em pausa"));
-  else if (confirmar) quando.append(el("span", "cc-badge cc-badge--destaque", "Por confirmar"));
+  if (pausa) quando.append(el("span", "cc-badge cc-badge--neutro", TA("pausa")));
+  else if (confirmar) quando.append(el("span", "cc-badge cc-badge--destaque", TA("confirmar")));
 
   const onde = el("p", "cc-onde");
   onde.innerHTML = ICO.pin;
-  onde.append([a.lugar, a.bairro].filter(Boolean).join(" · ") || "Lugar a confirmar");
+  onde.append([a.lugar, a.bairro].filter(Boolean).join(" · ") || TA("lugar"));
   if (a.lugar && !pausa) {
-    const mapa = el("a", "cc-mapa", "Como chegar");
+    const mapa = el("a", "cc-mapa", TA("chegar"));
     mapa.href = linkMapa(a);
     onde.append(" ", mapa);
   }
 
-  card.append(quando, el("h4", "cc-titulo", a.titulo || "Aula de grupo"), onde);
+  card.append(quando, el("h4", "cc-titulo", a.titulo || TA("aula")), onde);
 
   if (pausa) {
-    card.append(el("p", "cc-nota", a.volta ? `Volta a ${dataCurta(a.volta)}.` : "Sem data de regresso, por agora."));
+    card.append(el("p", "cc-nota", a.volta ? TA("volta", { data: dataCurta(a.volta) }) : TA("semVolta")));
     return card;
   }
 
   const chips = el("div", "cc-chips");
-  [a.nivel, a.idiomas, a.preco].filter(Boolean).forEach((t) => chips.append(el("span", "cc-chip", t)));
+  [a.formato === "particular" ? TA("particular") : "", a.nivel ? TA(a.nivel) : "", a.idiomas, a.preco].filter(Boolean).forEach((t) => chips.append(el("span", "cc-chip", t)));
   if (chips.children.length) card.append(chips);
 
   const acoes = el("div", "cc-acoes");
@@ -197,22 +251,28 @@ export function cartaoAula(aBruta, { nomePro = "" } = {}) {
     b.href = r.href;
     b.rel = "noopener";
     b.append(r.texto);
-    b.insertAdjacentHTML("beforeend", a.reserva.tipo === "mensagem" ? ICO.message : ICO.external);
+    b.insertAdjacentHTML("beforeend", ICO[r.icone]);
     acoes.append(b);
+    // Segunda opção, mais discreta: a mesma aula, por mensagem.
+    if (r.alternativa) {
+      const m = el("a", "cc-msg", TA("ouMsg"));
+      m.href = r.alternativa.href; m.rel = "noopener";
+      acoes.append(m);
+    }
   }
   // Adicionar ao calendário: dois caminhos, sem conta nem servidor.
   const cal = el("details", "cc-cal");
-  const sum = el("summary", "", "Adicionar ao calendário");
+  const sum = el("summary", "", TA("cal"));
   const lista = el("div", "cc-cal-lista");
   const g = el("a", "", "Google Calendar"); g.href = linkGoogle(a, nomePro); g.rel = "noopener";
-  const i = el("a", "", "Outro calendário (.ics)"); i.download = `${(a.titulo || "aula").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+  const i = el("a", "", TA("ics")); i.download = `${(a.titulo || "aula").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
   i.addEventListener("click", () => { i.href = ficheiroIcs(a, nomePro); });
   i.href = "#";
   lista.append(g, i);
   cal.append(sum, lista);
   acoes.append(cal);
   card.append(acoes);
-  if (confirmar) card.append(el("p", "cc-nota", "Confirme o horário com o estúdio antes de ir."));
+  if (confirmar) card.append(el("p", "cc-nota", TA("notaConf")));
   else if (r?.nota) card.append(el("p", "cc-nota", r.nota));
   return card;
 }
@@ -224,7 +284,7 @@ export function pintarAulas(caixa, aulas, opcoes) {
   const lista = ordenar((aulas || []).map(normalizar).filter((a) => a.titulo && a.inicio));
   let dia = -1;
   lista.forEach((a) => {
-    if (a.dia !== dia) { dia = a.dia; caixa.append(el("h3", "aulas-dia", DIAS[dia])); }
+    if (a.dia !== dia) { dia = a.dia; caixa.append(el("h3", "aulas-dia", diaPublico(dia))); }
     caixa.append(cartaoAula(a, opcoes));
   });
   return lista.length;
@@ -275,20 +335,31 @@ export function montarEditorAulas(caixa, { ler, guardar }) {
     nivel: sel([["", "—"], ...NIVEIS.map((n) => [n, n])]),
     idiomas: inp("text", { maxLength: 20, placeholder: "PT · EN" }),
     preco: inp("text", { maxLength: 30, placeholder: "12 € a aula" }),
+    formato: sel(Object.entries(FORMATOS)),
     tipo: sel(Object.entries(RESERVAS)),
-    link: inp("text", { maxLength: 300, placeholder: "https://…" }),
+    link: inp("text", { maxLength: 300, placeholder: "https://momence.com/…" }),
+    mensagem: inp("text", { maxLength: 300, placeholder: "912 345 678" }),
     pausa: inp("checkbox"),
     volta: inp("date")
   };
-  const rotLink = el("span", "", "Link de marcação do estúdio");
+  const rotLink = el("span", "", "Link da aplicação onde se marca esta aula");
   const lLink = el("label", "aj-campo-rot aj-largo"); lLink.append(rotLink, f.link);
+  const ajudaLink = el("span", "muted", "Momence, Mindbody, Eversports, o site do estúdio… O botão leva direto para lá.");
+  lLink.append(ajudaLink);
+  const rotMsg = el("span", "", "WhatsApp para marcar por mensagem (opcional)");
+  const lMsg = el("label", "aj-campo-rot aj-largo"); lMsg.append(rotMsg, f.mensagem);
+  const lTipo = campo("Como se marca", f.tipo);
   const lPausa = el("label", "aj-check"); lPausa.append(f.pausa, "Em pausa (férias, época baixa)");
   const lVolta = campo("Volta a (opcional)", f.volta);
+  // Particular: só mensagem. Grupo: aplicação (com mensagem opcional) ou só mensagem.
   const ajustarTipo = () => {
-    const t = f.tipo.value;
-    rotLink.textContent = t === "mensagem" ? "Número de WhatsApp ou link" : "Link de marcação do estúdio";
-    f.link.placeholder = t === "mensagem" ? "912 345 678" : "https://…";
+    const particular = f.formato.value === "particular";
+    const soMsg = particular || f.tipo.value === "mensagem";
+    lTipo.hidden = particular;
+    lLink.hidden = soMsg;
+    rotMsg.textContent = soMsg ? "WhatsApp para marcar (número ou link)" : "WhatsApp para marcar por mensagem (opcional)";
   };
+  f.formato.addEventListener("change", ajustarTipo);
   const ajustarPausa = () => { lVolta.hidden = !f.pausa.checked; };
   f.tipo.addEventListener("change", ajustarTipo);
   f.pausa.addEventListener("change", ajustarPausa);
@@ -300,7 +371,7 @@ export function montarEditorAulas(caixa, { ler, guardar }) {
   form.append(
     campo("Nome da aula", f.titulo, true), campo("Dia", f.dia), campo("Início", f.inicio), campo("Fim", f.fim),
     campo("Onde (estúdio ou parque)", f.lugar), campo("Bairro (opcional)", f.bairro), campo("Nível (opcional)", f.nivel), campo("Idiomas (opcional)", f.idiomas),
-    campo("Preço (opcional)", f.preco), campo("Como se marca", f.tipo), lLink, lPausa, lVolta, botoes
+    campo("Preço (opcional)", f.preco), campo("Tipo de aula", f.formato), lTipo, lLink, lMsg, lPausa, lVolta, botoes
   );
 
   // Validação: ao sair do campo e ao guardar. Cada regra devolve a frase de erro, ou "".
@@ -309,8 +380,12 @@ export function montarEditorAulas(caixa, { ler, guardar }) {
     inicio: () => (HORA.test(f.inicio.value) ? "" : "Escolha a hora de início."),
     fim: () => (!HORA.test(f.fim.value) ? "Escolha a hora de fim." : f.inicio.value && f.fim.value <= f.inicio.value ? "A aula acaba depois de começar." : ""),
     lugar: () => (f.lugar.value.trim() ? "" : "Escreva onde a aula acontece."),
-    link: () => (reservaDe({ lugar: "x", reserva: { tipo: f.tipo.value, link: f.link.value } }) ? ""
-      : f.tipo.value === "mensagem" ? "Escreva um número de WhatsApp ou um link que comece por https://." : "O link de marcação tem de começar por https://.")
+    link: () => (f.formato.value === "particular" || f.tipo.value === "mensagem" || linkSeguro(f.link.value) ? "" : "O link da aplicação tem de começar por https://."),
+    mensagem: () => {
+      const precisa = f.formato.value === "particular" || f.tipo.value === "mensagem";
+      if (!f.mensagem.value.trim()) return precisa ? "Escreva o número de WhatsApp para marcar." : "";
+      return linkMensagem(f.mensagem.value) ? "" : "Escreva um número de WhatsApp ou um link que comece por https://.";
+    }
   };
   const validar = (k) => mostrarErro(f[k], regras[k]());
   Object.keys(regras).forEach((k) => f[k].addEventListener("blur", () => { if (f[k].value || erros.get(f[k])?.hidden === false) validar(k); }));
@@ -327,7 +402,8 @@ export function montarEditorAulas(caixa, { ler, guardar }) {
   const preencher = (a) => {
     editando = a.id;
     ["titulo", "inicio", "fim", "lugar", "bairro", "nivel", "idiomas", "preco", "volta"].forEach((k) => { f[k].value = a[k] || ""; });
-    f.dia.value = String(a.dia); f.tipo.value = a.reserva.tipo; f.link.value = a.reserva.link || ""; f.pausa.checked = a.pausa;
+    f.dia.value = String(a.dia); f.formato.value = a.formato; f.tipo.value = a.reserva.tipo; f.link.value = a.reserva.link || "";
+    f.mensagem.value = a.reserva.mensagem || ""; f.pausa.checked = a.pausa;
     guardarBtn.textContent = "Guardar alterações";
     ajustarTipo(); ajustarPausa();
     f.titulo.focus();
@@ -376,7 +452,7 @@ export function montarEditorAulas(caixa, { ler, guardar }) {
       ...base, id: editando || undefined,
       titulo: f.titulo.value.trim(), dia: +f.dia.value, inicio: f.inicio.value, fim: f.fim.value,
       lugar: f.lugar.value.trim(), bairro: f.bairro.value.trim(), nivel: f.nivel.value, idiomas: f.idiomas.value.trim(), preco: f.preco.value.trim(),
-      reserva: { tipo: f.tipo.value, link: f.link.value.trim() }, pausa: f.pausa.checked, volta: f.volta.value, revisto: hojeISO()
+      formato: f.formato.value, reserva: { tipo: f.tipo.value, link: f.link.value.trim(), mensagem: f.mensagem.value.trim() }, pausa: f.pausa.checked, volta: f.volta.value, revisto: hojeISO()
     });
     const invalidos = Object.keys(regras).filter((k) => !validar(k));
     if (invalidos.length) { estado.textContent = ""; f[invalidos[0]].focus(); return; }

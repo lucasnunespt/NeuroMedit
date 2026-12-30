@@ -153,6 +153,11 @@
     .aj-sug label:has(input:checked) { border-color: var(--accent); background: var(--surface-strong); }
     .aj-sug label input { accent-color: var(--accent); }
     .ag-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .cv-foto { display: flex; align-items: center; gap: 16px; }
+    .cv-foto-pre { width: 72px; height: 72px; flex: none; border-radius: var(--radius-pill); object-fit: cover; background: var(--luz-glow-core); }
+    .cv-foto-pre[data-simbolo] { padding: 12px; box-sizing: border-box; object-fit: contain; }
+    .cv-foto .btn { display: inline-flex; margin: 6px 8px 0 0; }
+    .cv-mini { width: 40px; height: 40px; border-radius: var(--radius-pill); object-fit: cover; float: left; margin-right: 12px; }
     .aj-zonas { display: grid; gap: 16px; margin-top: 16px; }
     .aj-zona { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
     .aj-zona:first-child { padding-top: 0; border-top: 0; }
@@ -317,9 +322,21 @@
             <label class="aj-campo-rot">Cidade<input class="aj-campo" type="text" autocomplete="off" data-cv="cidade"></label>
             <label class="aj-campo-rot">Área<select class="aj-campo" data-cv="area" data-cv-areas></select></label>
             <label class="aj-campo-rot">O que faz (uma linha)<input class="aj-campo" type="text" maxlength="80" autocomplete="off" data-cv="profissao"></label>
+            <label class="aj-campo-rot aj-largo">Sobre a pessoa (duas ou três frases)<textarea class="aj-campo" rows="3" maxlength="600" data-cv="sobre"></textarea></label>
+            <div class="aj-largo cv-foto">
+              <img class="cv-foto-pre" data-cv-foto-pre src="assets/neuromedit-symbol-vector.svg" alt="" width="72" height="72">
+              <div>
+                <p class="aj-campo-rot" style="margin:0">Foto</p>
+                <input type="file" accept="image/*" data-cv-foto-ficheiro hidden>
+                <button type="button" class="btn btn--secondary" data-cv-foto-escolher>Escolher foto</button>
+                <button type="button" class="btn btn--secondary" data-cv-foto-tirar hidden>Tirar</button>
+                <p class="muted" data-cv-foto-nota>Só com autorização escrita da pessoa. A foto é cortada ao centro.</p>
+              </div>
+            </div>
           </div>
           <div class="conta-links">
             <button type="button" class="btn btn--primary" data-cv-criar>Reservar a página</button>
+            <button type="button" class="btn btn--secondary" data-cv-limpar hidden>Limpar</button>
           </div>
           <p class="ag-estado" data-cv-aviso aria-live="polite"></p>
           <div data-cv-lista></div>
@@ -642,7 +659,7 @@
       if (chave === diaMostrado) return;
       diaMostrado = chave;
       document.querySelector("[data-hoje]").textContent =
-        agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
+        agora.toLocaleDateString(((localStorage.getItem("neuromedit-language") || "pt").startsWith("pt") ? "pt-PT" : "en-GB"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
       document.querySelector("[data-visao]").textContent = mensagemDoDia(agora);
       if (lista) desenharTudo();
     }
@@ -798,25 +815,68 @@
       const caixa = $("[data-cv-lista]");
       let lista = [];
       try { lista = await listarConvites(); } catch (e) { return; }
+      cvLista = lista;
       caixa.textContent = "";
       if (!lista.length) return;
       caixa.append(novo("p", "label", "À espera de entrarem"));
       lista.forEach((c) => {
         const item = novo("div", "pedido");
+        if (c.perfil?.foto) { const im = novo("img", "cv-mini"); im.src = c.perfil.foto; im.alt = ""; item.append(im); }
         item.append(novo("p", "pedido-nome", c.perfil?.nome || c.email), novo("p", "muted", c.email));
         const acoes = novo("div", "pedido-acoes");
         const tirar = novo("button", "btn btn--secondary", "Remover o convite"); tirar.type = "button";
         tirar.onclick = () => confirmarCom(item, `Remover o convite para ${c.email}? A página reservada deixa de existir.`, "Remover", async () => { await apagarConvite(c.email); pintarConvites(); });
         const aulas = novo("button", "btn btn--secondary", "Aulas de grupo"); aulas.type = "button";
         aulas.onclick = () => abrirAulas(item, async () => ({ ...(c.perfil || {}) }), (pf2) => criarConvite(c.email, pf2));
-        acoes.append(aulas, tirar); item.append(acoes); caixa.append(item);
+        const editar = novo("button", "btn btn--secondary", "Editar foto e textos"); editar.type = "button";
+        editar.onclick = () => window.__editarConvite(c);
+        acoes.append(editar, aulas, tirar); item.append(acoes); caixa.append(item);
       });
     }
 
+    // Foto e "sobre" no convite (dez 2026): o Lucas monta a página completa antes de a pessoa entrar.
+    let cvFoto = "", cvLista = [];
+    function pintarCvFoto() {
+      const pre = $("[data-cv-foto-pre]");
+      pre.src = cvFoto || "assets/neuromedit-symbol-vector.svg";
+      if (cvFoto) pre.removeAttribute("data-simbolo"); else pre.setAttribute("data-simbolo", "");
+      $("[data-cv-foto-tirar]").hidden = !cvFoto;
+    }
     function iniciarConvidar() {
       const bloco = $("[data-convidar]");
       bloco.hidden = false;
       const campo = (k) => bloco.querySelector(`[data-cv="${k}"]`);
+      pintarCvFoto();
+      $("[data-cv-foto-escolher]").onclick = () => $("[data-cv-foto-ficheiro]").click();
+      $("[data-cv-foto-tirar]").onclick = () => { cvFoto = ""; pintarCvFoto(); };
+      $("[data-cv-foto-ficheiro]").onchange = async (ev) => {
+        const f = ev.target.files?.[0]; ev.target.value = "";
+        if (!f) return;
+        const nota = $("[data-cv-foto-nota]");
+        nota.textContent = "Preparando a foto…";
+        try {
+          const { encolherFoto, FOTO_MAXIMO } = await import("./foto.js");
+          const dados = await encolherFoto(f);
+          if (dados.length > FOTO_MAXIMO) { nota.textContent = "Essa imagem é grande demais. Tente outra."; return; }
+          cvFoto = dados; pintarCvFoto(); nota.textContent = "Foto pronta. Fica guardada ao reservar a página.";
+        } catch (e) { nota.textContent = "Não consegui abrir essa imagem. Tente outra."; }
+      };
+      const limpar = () => {
+        ["email", "nome", "cidade", "profissao", "sobre"].forEach((k) => { campo(k).value = ""; });
+        campo("email").disabled = false; cvFoto = ""; pintarCvFoto(); $("[data-cv-foto-nota]").textContent = "Só com autorização escrita da pessoa. A foto é cortada ao centro.";
+        $("[data-cv-criar]").textContent = "Reservar a página"; $("[data-cv-limpar]").hidden = true;
+      };
+      $("[data-cv-limpar]").onclick = limpar;
+      // "Editar" num convite à espera: o formulário recebe os dados dele; ao guardar, as aulas ficam.
+      window.__editarConvite = (c) => {
+        const pf = c.perfil || {};
+        campo("email").value = c.email; campo("email").disabled = true;
+        campo("nome").value = pf.nome || ""; campo("cidade").value = pf.cidade || ""; campo("profissao").value = pf.profissao || "";
+        campo("sobre").value = pf.sobre || ""; if (pf.area) campo("area").value = pf.area;
+        cvFoto = pf.foto || ""; pintarCvFoto();
+        $("[data-cv-criar]").textContent = "Guardar alterações"; $("[data-cv-limpar]").hidden = false;
+        bloco.scrollIntoView({ behavior: "smooth", block: "start" }); campo("nome").focus();
+      };
       const sel = campo("area");
       if (!sel.options.length) AREAS.forEach(([nome]) => { const o = document.createElement("option"); o.value = nome; o.textContent = nome; sel.append(o); });
       pintarConvites();
@@ -828,12 +888,16 @@
         if (!campo("nome").value.trim()) { aviso.textContent = "Falta o nome."; campo("nome").focus(); return; }
         btn.disabled = true; aviso.textContent = "";
         try {
+          // Se o convite já existe, guarda por cima sem perder o resto (as aulas de grupo, por exemplo).
+          const antes = (cvLista.find((x) => x.email === email.toLowerCase()) || {}).perfil || {};
+          const editar = !!Object.keys(antes).length;
           await criarConvite(email, {
+            desde: String(new Date().getFullYear()), moradas: {}, depoimentos: [], ...antes,
             nome: campo("nome").value.trim(), profissao: campo("profissao").value.trim(), area: sel.value, cidade: campo("cidade").value.trim(),
-            desde: String(new Date().getFullYear()), sobre: "", foto: "", moradas: {}, depoimentos: []
+            sobre: campo("sobre").value.trim(), foto: cvFoto
           });
-          ["email", "nome", "cidade", "profissao"].forEach((k) => { campo(k).value = ""; });
-          aviso.textContent = "Página reservada. Diga à pessoa para entrar em neuromedit.com/profissional.html com esse e-mail.";
+          limpar();
+          aviso.textContent = editar ? "Convite atualizado." : "Página reservada. Diga à pessoa para entrar em neuromedit.com/profissional com esse e-mail Google.";
           pintarConvites();
         } catch (e) { aviso.textContent = "Não consegui reservar. Tente de novo."; }
         btn.disabled = false;
@@ -881,6 +945,7 @@
       setTimeout(ir, 300);
     }
   </script>
+  <script type="module" src="painel-en.js"></script>
   <script src="nav-global.js" defer></script>
 </body>
 </html>

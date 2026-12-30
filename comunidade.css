@@ -1217,3 +1217,7 @@ a.com-vit-linha:focus-visible { outline: 2px solid var(--accent-dark); outline-o
 .com-prof-m svg { flex: none; width: 20px; height: 20px; color: var(--accent-dark); }
 .com-prof-m span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 941px) { .com-prof-m { display: none; } }
+
+/* Países por continente (dez 2026): título simples entre grupos; seletor de "outros países" na entrada. */
+.com-cont { list-style: none; margin: 1rem 0 0.25rem; }
+.com-porta-sel { margin-top: 0.75rem; max-width: 22rem; }

@@ -1,7 +1,7 @@
 const STORAGE_KEY = "neuromedit-language";
 const LEGACY_STORAGE_KEY = "preferredLanguage";
 const DEFAULT_LANGUAGE = "en";
-const SUPPORTED_LANGUAGES = ["pt", "en", "es", "it", "ru"];
+const SUPPORTED_LANGUAGES = ["pt", "en", "es", "it", "fr", "ru"];
 
 window.NeuroMeditTranslations = window.NeuroMeditTranslations || {};
 
@@ -36,6 +36,7 @@ const LANGUAGE_OPTIONS = [
   { code: "en", name: "English" },
   { code: "es", name: "Español" },
   { code: "it", name: "Italiano" },
+  { code: "fr", name: "Français" },
   { code: "ru", name: "Русский" }
 ];
 

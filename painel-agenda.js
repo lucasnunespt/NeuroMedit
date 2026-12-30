@@ -11,8 +11,10 @@ import { lerSemanaPadrao } from "./painel-ajustes.js";
 import { proPainel } from "./conta-pro.js";
 
 const H0 = 6, H1 = 21;              // roda de horas: 06:00 a 21:00
-const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const LOC = ((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt").startsWith("pt") ? "pt-PT" : "en-GB"; // painel em PT ou EN (dez 2026)
+const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(LOC, { month: "long" }).toLowerCase());
+const SEMANA = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(2024, 0, 7 + i).toLocaleDateString(LOC, { weekday: "long" }).toLowerCase());
+const DE = LOC === "pt-PT" ? " de " : " ";
 
 // Novembro de 2026, como combinado na sessão de 7 nov: usado só se o mês ainda não existir no Firebase.
 const NOVEMBRO_2026 = (() => {
@@ -231,7 +233,7 @@ export function iniciarAgenda(raiz) {
       b.className = `dia dia--${t.k}` + (n === st.sel ? " is-sel" : "") + (passado(n) ? " is-passado" : "");
       b.setAttribute("aria-pressed", n === st.sel ? "true" : "false");
       const rotulo = t.k === "free" ? "livre" : t.k === "from" ? `livre a partir das ${t.h} horas` : "indisponível";
-      b.setAttribute("aria-label", `${n} de ${MESES[st.mes]}, ${rotulo}`);
+      b.setAttribute("aria-label", `${n}${DE}${MESES[st.mes]}, ${rotulo}`);
       b.innerHTML = `<span>${n}</span><small>${t.k === "from" ? t.h + "h" : ""}</small>`;
       b.addEventListener("click", () => { st.sel = n; desenhar(); });
       el.grelha.append(b);
@@ -240,7 +242,7 @@ export function iniciarAgenda(raiz) {
 
     const t = tipoDe(st.sel);
     const wd = SEMANA[new Date(st.ano, st.mes, st.sel).getDay()];
-    el.dia.textContent = `${wd.replace(/^./, (c) => c.toUpperCase())}, ${st.sel} de ${MESES[st.mes]}`;
+    el.dia.textContent = `${wd.replace(/^./, (c) => c.toUpperCase())}, ${st.sel}${DE}${MESES[st.mes]}`;
     const fechado = passado(st.sel);
     el.tipos.forEach((b) => {
       const on = b.dataset.agTipo === t.k;

@@ -285,7 +285,8 @@ function passosPorta() {
   if (passo === 1) {
     corpo = `<h2 class="com-porta-q">${t("q_pais_t")}</h2><p class="com-suave com-porta-d">${t("q_pais_d")}</p>
       <div class="com-porta-chips">${PAISES.map((cc) => `<button type="button" class="com-porta-chip" data-a="porta-pais" data-v="${cc}">${bandeira(cc, "com-porta-cod")}${esc(nomePais(cc))}</button>`).join("")}
-      <button type="button" class="com-porta-chip com-porta-chip--sec" data-a="porta-pais" data-v="outro">${t("pais_outro")}</button></div>`;
+      <button type="button" class="com-porta-chip com-porta-chip--sec" data-a="porta-pais" data-v="outro">${t("pais_outro")}</button></div>
+      <div class="com-sel com-porta-sel"><label class="com-peq com-suave" for="com-porta-mais">${t("pais_mais")}</label><select id="com-porta-mais" class="com-campo" data-a="porta-pais-sel"><option value="">${t("pais_escolher")}</option>${Object.entries(CONTINENTES).map(([k, rot]) => `<optgroup label="${esc(t(rot))}">${outrosPaises().filter((p) => p.continente === k).sort((a, b) => a.nome.localeCompare(b.nome, lingua())).map((p) => `<option value="${p.id}">${esc(p.nome)}</option>`).join("")}</optgroup>`).join("")}</select></div>`;
   } else if (passo === 2) {
     const l = dados.CIDADES_INICIAIS.filter((x) => x.pais === p).sort((a, b) => cidadeAberta(b.id) - cidadeAberta(a.id));
     corpo = `<h2 class="com-porta-q">${t("q_cid_t")}</h2><p class="com-suave com-porta-d">${t("q_cid_d")}</p>
@@ -600,7 +601,10 @@ function telaCirculo() {
    Os círculos são globais (online). A cidade é a camada presencial: mural da cidade,
    encontros no sítio e subcomunidades dos professores. Uma cidade só abre com anfitrião;
    as outras aparecem "em breve", com o pedido "quero o NeuroMedit na minha cidade". */
-const PAISES = ["PT", "ES", "FR", "IT", "BR"];
+// Os países com botão próprio na entrada; os outros (Europa, África e Américas, dez 2026) vêm numa lista, por continente.
+const PAISES = ["PT", "ES", "FR", "IT", "BR", "GB", "DE", "US"];
+const CONTINENTES = { EU: "cont_eu", AF: "cont_af", AM: "cont_am" };
+const outrosPaises = () => dados.PAISES_GLOBO.filter((p) => !PAISES.includes(p.id)).map((p) => ({ ...p, nome: nomePais(p.id) }));
 const nomePais = (cc) => { try { return new Intl.DisplayNames([lingua()], { type: "region" }).of(cc) || cc; } catch { return cc; } };
 const cidadeDe = (id) => S.cidades.find((c) => c.id === id);
 /** A cidade com latitude e país (da lista inicial), para "Dias na Terra" saber o hemisfério. */
@@ -609,7 +613,10 @@ const souAnfitriao = (c) => Boolean(c && S.eu && (c.anfitrioes || []).includes(S
 const hashDoMural = (id) => (cidadeDe(id) ? `#cidade=${id}` : `#c=${id}`);
 const slug = (txt) => String(txt || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
 const porPais = () => {
-  const paises = [...PAISES, ...new Set(S.cidades.map((c) => c.pais).filter((p) => !PAISES.includes(p)))];
+  const cont = Object.fromEntries(dados.PAISES_GLOBO.map((p) => [p.id, p.continente || ""]));
+  const resto = [...new Set(S.cidades.map((c) => c.pais).filter((p) => !PAISES.includes(p)))]
+    .sort((a, b) => (cont[a] || "Z").localeCompare(cont[b] || "Z") || nomePais(a).localeCompare(nomePais(b), lingua()));
+  const paises = [...PAISES, ...resto];
   return paises.map((p) => [p, S.cidades.filter((c) => c.pais === p)]).filter(([, l]) => l.length);
 };
 /** Opções do seletor de cidade, por país; as em breve dizem-no. */
@@ -646,7 +653,17 @@ function telaCidades() {
   };
   return topo + (faltam ? `<div class="com-cartao com-cartao--p com-linha"><span class="com-suave com-peq com-esp">${t("cid_acrescentar_d")}</span><button class="com-opt" type="button" data-a="acrescentar-cidades">${esc(t("cid_acrescentar", { n: faltam }))}</button></div>` : "")
     + `<section class="com-mapa" aria-label="${t("cid_globo_aria")}"><div data-terra></div>${legendaGlobo()}</section>`
-    + diaDoYoga() + `<ul class="com-paises">${porPais().map(pais).join("")}</ul>`
+    + diaDoYoga() + `<ul class="com-paises">${(() => {
+      // Depois dos países principais, os outros por continente, cada grupo com o seu título.
+      const cont = Object.fromEntries(dados.PAISES_GLOBO.map((p) => [p.id, p.continente || ""]));
+      let ultimo = null;
+      return porPais().map((x) => {
+        const c = PAISES.includes(x[0]) ? "" : cont[x[0]] || "";
+        const tit = c && c !== ultimo ? `<li class="com-cont"><p class="com-cap">${esc(t(CONTINENTES[c] || "pais_outro"))}</p></li>` : "";
+        ultimo = c || ultimo;
+        return tit + pais(x);
+      }).join("");
+    })()}</ul>`
     + `<section class="com-cartao com-cartao--p" aria-labelledby="com-outra-t"><h3 id="com-outra-t" class="com-dir-t">${t("cid_outra_t")}</h3><p class="com-suave com-peq">${t("cid_outra_d")}</p>
       <form class="com-linha" data-f="pedir-outra"><label class="com-so-leitor" for="com-oc">${t("cid_outra_ph")}</label><input id="com-oc" class="com-campo com-campo--cresce" name="nome" type="text" maxlength="60" placeholder="${t("cid_outra_ph")}" required><button class="com-opt" type="submit">${t("cid_quero_btn")}</button></form>
       ${formAnfitriao(null)}
@@ -1465,6 +1482,7 @@ const ACOES = {
   "vit-lugar": () => { if (S.intro !== null) ACOES["intro-saltar"](); app.querySelector(".com-porta")?.scrollIntoView({ block: "start" }); },
   "intro-ver": () => { S.intro = 0; desenhar(); app.querySelector("#com-porta-t")?.focus({ preventScroll: true }); },
   "fora-trocar-cidade": () => { S.trocarCid = true; desenhar(); app.querySelector("#com-cid")?.focus(); },
+  "porta-pais-sel": (_, el) => { if (el.value) ACOES["porta-pais"](el.value); },
   "porta-pais": (v) => {
     S.paisEscolhido = v; S.cidadeEscolhida = ""; S.semCidade = false; guardarEscolha();
     if (v && v !== "outro") globo().escolherPais(v); else globo().limpar();

@@ -55,7 +55,7 @@ export function iniciarPerfil(raiz, user) {
   // ---------- Foto ----------
   // A foto fica no próprio documento do perfil, como imagem pequena. O plano Spark não tem
   // armazenamento de ficheiros, e um quadrado de 256 px comprimido cabe de sobra num documento.
-  const LADO = 256;          // a página mostra 96 px; 256 chega para ecrãs densos
+  const LADO = 480;          // o perfil mostra até 160 px e o cartão da página Professores até ~370 px (dez 2026)
   const MAXIMO = 180 * 1024; // acima disto não guarda: o documento tem um limite de 1 MB
 
   const preFoto = raiz.querySelector("[data-pf-foto-pre]");

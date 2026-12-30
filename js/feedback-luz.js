@@ -21,7 +21,7 @@
   const card = document.querySelector(".complete-card");
   if (!card) { reveal(); return; }
 
-  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : "pt"; };
+  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : (l === "fr" ? "en" : "pt"); };
   const TXT = {
     pt: { hello: "Todo o universo está dentro de você.", thanks: "Obrigado pela sua presença, aqui e agora.", stay: "Fique com o universo dentro de você." },
     en: { hello: "The whole universe is inside you.", thanks: "Thank you for your presence, here and now.", stay: "Keep the universe inside you." },

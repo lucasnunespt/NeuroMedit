@@ -32,7 +32,7 @@
     && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isStill = () => false;
 
-  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : "pt"; };
+  const LANG = () => { const l = localStorage.getItem("neuromedit-language"); return ["pt", "en", "es", "it", "ru"].includes(l) ? l : (l === "fr" ? "en" : "pt"); };
   const TXT = {
     pt: { pause: "Pausar", cont: "Continuar", exit: "Sair", rest: "Fique aqui o tempo que quiser.", restSub: "Quando estiver pronto, volte devagar." },
     en: { pause: "Pause", cont: "Continue", exit: "Leave", rest: "Stay here as long as you like.", restSub: "When you are ready, come back slowly." },

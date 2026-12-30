@@ -18,6 +18,8 @@
 .cc-titulo { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; color: var(--text); }
 .cc-onde { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--text-soft); line-height: 1.6; }
 .cc-mapa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--link-text); }
+/* Segunda opção de marcar (aula de grupo com WhatsApp): link discreto ao lado do botão. */
+.cc-msg { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--link-text); }
 .cc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cc-chip { display: inline-flex; padding: 0.3rem 0.65rem; border-radius: var(--radius-chip); background: var(--surface); border: 1px solid var(--line); color: var(--text-soft); font-size: 0.85rem; }
 .cc-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }

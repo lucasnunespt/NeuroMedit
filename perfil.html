@@ -42,6 +42,9 @@
     .foto { width: 96px; height: 96px; border-radius: var(--radius-pill); object-fit: cover; flex: none;
       background: var(--luz-glow-core); box-shadow: 0 0 0 3px var(--luz-glow-core); }
     .foto--simbolo { padding: 16px; box-sizing: border-box; object-fit: contain; }
+    /* Com foto verdadeira, o rosto ganha tamanho (dez 2026, NN/g: fotos de pessoas só criam confiança se se vê a pessoa). */
+    .foto:not(.foto--simbolo) { width: 128px; height: 128px; }
+    @media (min-width: 720px) { .foto:not(.foto--simbolo) { width: 160px; height: 160px; } }
     .ph-texto { flex: 1; min-width: 220px; display: grid; gap: 6px; }
     h1 { margin: 0; font-size: 2.6rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
     .profissao { margin: 0; color: var(--text-soft); }

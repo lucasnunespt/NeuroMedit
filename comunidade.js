@@ -392,6 +392,10 @@ function lateral(tela) {
   // Como a SideNav do design system: destinos em cima, gestão colada ao fundo.
   // O perfil não aparece aqui: vive só no avatar do topo ("Meu perfil na comunidade"), como no Facebook.
   const minha = cidadeDe(eu.cidade);
+  // Encontrar professores (dez 2026): sempre à vista em todas as telas da Comunidade, com o nome escrito
+  // (NN/g: o caminho para o que a pessoa veio procurar não pode depender de abrir um menu).
+  const linkProfessores = `colaboradores.html${minha ? `?cidade=${encodeURIComponent(minha.nome)}` : ""}`;
+  const textoProfessores = minha ? t("prof_em", { cidade: minha.nome }) : t("prof_todos");
   // Telemóvel (nov 2026): em vez de dez botões no topo, uma linha só — onde estou ▾, calma, mensagens, perfil.
   // "Onde estou" abre esta mesma coluna como painel, com tudo o resto (cidades, círculos, grupos, novo círculo, gestão).
   const barra = `<div class="com-barra-m">
@@ -399,7 +403,8 @@ function lateral(tela) {
       <a class="com-barra-ic com-barra-ic--calma" href="index.html" aria-label="${t("calma")}" title="${t("calma")}">${IC.sol}</a>
       <a class="com-barra-ic ${tela === "mensagens" || tela === "conversa" ? "is-on" : ""}" href="#mensagens" aria-label="${t("msgs_t")}" title="${t("msgs_t")}">${IC.conversa}${novasN() ? `<span class="com-dm-num" aria-hidden="true">${novasN()}</span>` : ""}</a>
       <a class="com-barra-ic ${tela === "perfil" ? "is-on" : ""}" href="#perfil" aria-label="${t("ajustes_t")}" title="${t("ajustes_t")}">${eu.foto ? `<img src="${esc(eu.foto)}" alt="" referrerpolicy="no-referrer">` : IC.pessoa}</a>
-    </div>`;
+    </div>
+    <a class="com-prof-m" href="${linkProfessores}">${IC.pessoa}<span>${esc(textoProfessores)}</span></a>`;
   return `${barra}<aside class="com-esq ${S.esqAberta ? "is-aberta" : ""}" id="com-esq" aria-label="${t("lat_aria")}">
     <div class="com-esq-topo"><p class="com-sobre">${t("lugares_t")}</p><button type="button" class="com-acao com-acao--mini" data-a="fechar-lugares" aria-label="${t("fechar")}">${IC.fechar}</button></div>
     ${S.cidades.length ? `<p class="com-cap">${t("cid_cap")}</p>
@@ -408,6 +413,10 @@ function lateral(tela) {
         : `<a class="com-circ com-circ--conta" href="#cidades">${IC.pin}<span>${t("cid_escolher")}<small>${t("cid_escolher_s")}</small></span></a>`}
       <a class="com-circ com-circ--conta ${tela === "cidades" || (tela === "cidade" && S.cidadeId !== eu.cidade) ? "is-on" : ""}" href="#cidades">${IC.globo}<span>${t("cid_todas")}<small>${t("cid_todas_s")}</small></span></a>
     </nav>` : ""}
+    <p class="com-cap">${t("prof_cap")}</p>
+    <nav class="com-lista" aria-label="${t("prof_cap")}">
+      <a class="com-circ com-circ--conta" href="${linkProfessores}">${IC.pessoa}<span>${esc(textoProfessores)}<small>${t("prof_s")}</small></span></a>
+    </nav>
     <p class="com-cap">${t("circulos")}</p>
     <nav class="com-lista">
       ${S.circulos.map(circ).map((c) => `<a class="com-circ ${(tela === "circulo" || tela === "partilha") && c.id === S.circuloId ? "is-on" : ""}" href="#c=${c.id}"${(tela === "circulo" || tela === "partilha") && c.id === S.circuloId ? ' aria-current="page"' : ""}><span>${esc(c.nome)}</span><small>${esc(c.sub || "")}</small></a>`).join("")}

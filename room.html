@@ -100,6 +100,9 @@
     .perguntas p { margin: 10px 0 0; color: var(--text-soft); }
 
     .final { text-align: center; }
+    .contacto-rot { margin: 28px 0 0; color: var(--text-soft); }
+    .acoes--contacto { margin-top: 12px; }
+    .btn svg { width: 20px; height: 20px; flex: none; }
     @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
   </style>
 </head>
@@ -209,7 +212,11 @@
       <p class="lead lead-centro" data-r="fin_lead">Create your page today, or talk to Lucas first. He'll help you set it up.</p>
       <div class="acoes">
         <a class="btn btn--primary" href="profissional.html" data-r="cta">Create my page</a>
-        <a class="btn btn--secondary" href="comunidade.html#escrever=lucas" data-r="falar">Talk to Lucas</a>
+      </div>
+      <p class="contacto-rot" data-r="falar_rot">Prefer to talk first? Choose how:</p>
+      <div class="acoes acoes--contacto">
+        <a class="btn btn--secondary" href="https://wa.me/351933594881?text=Hi%20Lucas%21%20I%20saw%20the%20NeuroMedit%20page%20for%20teachers%20and%20I%27d%20like%20to%20know%20more." target="_blank" rel="noopener" data-r="wa_href" data-r-attr="href"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-r="wa">WhatsApp</span></a>
+        <a class="btn btn--secondary" href="mailto:lucasnunesneuro@gmail.com?subject=NeuroMedit%20for%20teachers" data-r="mail_href" data-r-attr="href"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg><span data-r="mail">Email</span></a>
       </div>
     </section>
   </main>
@@ -262,7 +269,8 @@
         q3: "Dou aulas em inglês. Funciona?", a3: "Sim. Cada aula mostra as línguas em que é dada. As páginas para os alunos estão a ser traduzidas para inglês.",
         q4: "Posso continuar a dar aulas noutros sítios?", a4: "Claro. Cada aula tem o seu lugar e o seu link de marcação, onde quer que dê aulas.",
         fin_t: "Pronto para a sua nova", fin_lead: "Crie a sua página hoje, ou fale primeiro com o Lucas. Ele ajuda a montar tudo.",
-        falar: "Falar com o Lucas"
+        falar_rot: "Prefere falar primeiro? Escolha como:", wa: "WhatsApp", mail: "E-mail",
+        wa_href: "https://wa.me/351933594881?text=Ol%C3%A1%2C%20Lucas%21%20Vi%20a%20p%C3%A1gina%20do%20NeuroMedit%20para%20professores%20e%20queria%20saber%20mais.", mail_href: "mailto:lucasnunesneuro@gmail.com?subject=NeuroMedit%20para%20professores"
       };
       const EN = {};
       document.querySelectorAll("[data-r]").forEach((el) => {

@@ -30,7 +30,7 @@ No artifact, os ficheiros que contam são:
 
 ### Token de campanha
 
-- `--room-mint` (#79bbae, igual em todos os temas). Proposto e aprovado pelo Lucas a 30 dez 2026 para a campanha "your new room" (`room.html`), dirigida a professores que ficam sem estúdio. Só pinta a palavra "room", sempre em `color-mix` com `--text`, para ter contraste de texto grande em temas claros e escuros. Não usar noutros componentes nem como acento. Se a campanha acabar, sai daqui.
+- `--room-mint` (#79bbae, igual em todos os temas). Proposto e aprovado pelo Lucas a 30 dez 2026 para a campanha "your new room" (`room.html`), dirigida a professores que dão aulas em vários sítios. Só pinta a palavra "room", sempre em `color-mix` com `--text`, para ter contraste de texto grande em temas claros e escuros. Não usar noutros componentes nem como acento. Se a campanha acabar, sai daqui.
 
 ## Temas
 

@@ -115,7 +115,7 @@
     import { lerPerfil } from "./perfil-dados.js";
     import { lerAjustes, comPro } from "./reservas-dados.js";
     import { prosAprovados } from "./conta-pro.js";
-    import { cartaoAula, normalizar, proximaData, emPausa, DIAS } from "./aulas.js";
+    import { cartaoAula, normalizar, proximaData, emPausa, diaPublico } from "./aulas.js";
 
     const tr = (k, reserva) => {
       if (typeof getTranslation !== "function") return reserva;
@@ -148,7 +148,7 @@
     const quandoCurto = (d) => {
       const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
       const dias = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - hoje) / 86400000);
-      const dia = dias === 0 ? tr("col_today", "Hoje") : dias === 1 ? tr("col_tomorrow", "Amanhã") : DIAS[d.getDay()];
+      const dia = dias === 0 ? tr("col_today", "Hoje") : dias === 1 ? tr("col_tomorrow", "Amanhã") : diaPublico(d.getDay());
       return `${dia}, ${hora(d)}`;
     };
     const cidadeDe = (p) => (p.perfil.cidade || "").trim();

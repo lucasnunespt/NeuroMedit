@@ -15,7 +15,26 @@
  * secundário (um só primário por ecrã), "Por confirmar" em tom destaque, "Como chegar", erros junto ao campo.
  */
 
+import { tradutor, nomeDia, locale } from "./lingua.js";
+
 export const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+// Textos do ClassCard na página pública (PT e EN; as outras línguas mostram o inglês). O editor do painel fica em português.
+const TA = tradutor({
+  pt: { pausa: "Em pausa", confirmar: "Por confirmar", lugar: "Lugar a confirmar", chegar: "Como chegar", aula: "Aula de grupo",
+    volta: "Volta a {data}.", semVolta: "Sem data de regresso, por agora.", cal: "Adicionar ao calendário", ics: "Outro calendário (.ics)",
+    notaConf: "Confirme o horário com o estúdio antes de ir.", msg: "Marcar por mensagem", noEstudio: "Marcar no {lugar}", estudio: "estúdio",
+    notaEstudio: "Abre o site do estúdio. A marcação e o pagamento são feitos lá.", as: "às",
+    "Todos os níveis": "Todos os níveis", "Iniciantes": "Iniciantes", "Intermédio": "Intermédio", "Avançado": "Avançado",
+    detalhes: "Aula de grupo, vista no NeuroMedit. A marcação é feita no estúdio." },
+  en: { pausa: "On a break", confirmar: "To be confirmed", lugar: "Place to be confirmed", chegar: "Directions", aula: "Group class",
+    volta: "Back on {data}.", semVolta: "No return date yet.", cal: "Add to calendar", ics: "Other calendar (.ics)",
+    notaConf: "Check the time with the studio before you go.", msg: "Book by message", noEstudio: "Book at {lugar}", estudio: "the studio",
+    notaEstudio: "Opens the studio's website. Booking and payment happen there.", as: "to",
+    "Todos os níveis": "All levels", "Iniciantes": "Beginners", "Intermédio": "Intermediate", "Avançado": "Advanced",
+    detalhes: "Group class, found on NeuroMedit. Booking happens at the studio." }
+});
+/** O dia da semana na língua da página (para títulos e cartões públicos). */
+export const diaPublico = (i) => nomeDia(i);
 const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0]; // segunda a domingo
 export const NIVEIS = ["Todos os níveis", "Iniciantes", "Intermédio", "Avançado"];
 export const RESERVAS = {
@@ -89,10 +108,10 @@ export function reservaDe(a) {
   const t = a.reserva?.tipo;
   if (t === "mensagem") {
     const href = linkMensagem(a.reserva?.link);
-    return href ? { href, texto: "Marcar por mensagem", externo: true, nota: "" } : null;
+    return href ? { href, texto: TA("msg"), externo: true, nota: "" } : null;
   }
   const href = linkSeguro(a.reserva?.link);
-  return href ? { href, texto: `Marcar no ${a.lugar || "estúdio"}`, externo: true, nota: "Abre o site do estúdio. A marcação e o pagamento são feitos lá." } : null;
+  return href ? { href, texto: TA("noEstudio", { lugar: a.lugar || TA("estudio") }), externo: true, nota: TA("notaEstudio") } : null;
 }
 
 // ---------- Adicionar ao calendário (sem servidor)
@@ -117,7 +136,7 @@ export function linkGoogle(a, nomePro = "") {
     dates: `${carimbo(ini)}/${carimbo(fim)}`,
     ctz: "Europe/Lisbon",
     location: ondeTexto(a),
-    details: "Aula de grupo, vista no NeuroMedit. A marcação é feita no estúdio.",
+    details: TA("detalhes"),
     recur: "RRULE:FREQ=WEEKLY"
   });
   return "https://calendar.google.com/calendar/render?" + q.toString();
@@ -153,7 +172,7 @@ const ICO = {
   check: SVG('<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>')
 };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const dataCurta = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+const dataCurta = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "long" });
 
 export function cartaoAula(aBruta, { nomePro = "" } = {}) {
   const a = normalizar(aBruta);
@@ -164,29 +183,29 @@ export function cartaoAula(aBruta, { nomePro = "" } = {}) {
   quando.innerHTML = ICO.clock;
   // O dia já está no título do grupo (pintarAulas); o aria-label repete-o para quem ouve só o cartão.
   quando.append(`${a.inicio}${a.fim ? "–" + a.fim : ""}`);
-  quando.setAttribute("aria-label", `${DIAS[a.dia]}, ${a.inicio}${a.fim ? " às " + a.fim : ""}`);
+  quando.setAttribute("aria-label", `${diaPublico(a.dia)}, ${a.inicio}${a.fim ? ` ${TA("as")} ` + a.fim : ""}`);
   const confirmar = !pausa && porConfirmar(a);
-  if (pausa) quando.append(el("span", "cc-badge cc-badge--neutro", "Em pausa"));
-  else if (confirmar) quando.append(el("span", "cc-badge cc-badge--destaque", "Por confirmar"));
+  if (pausa) quando.append(el("span", "cc-badge cc-badge--neutro", TA("pausa")));
+  else if (confirmar) quando.append(el("span", "cc-badge cc-badge--destaque", TA("confirmar")));
 
   const onde = el("p", "cc-onde");
   onde.innerHTML = ICO.pin;
-  onde.append([a.lugar, a.bairro].filter(Boolean).join(" · ") || "Lugar a confirmar");
+  onde.append([a.lugar, a.bairro].filter(Boolean).join(" · ") || TA("lugar"));
   if (a.lugar && !pausa) {
-    const mapa = el("a", "cc-mapa", "Como chegar");
+    const mapa = el("a", "cc-mapa", TA("chegar"));
     mapa.href = linkMapa(a);
     onde.append(" ", mapa);
   }
 
-  card.append(quando, el("h4", "cc-titulo", a.titulo || "Aula de grupo"), onde);
+  card.append(quando, el("h4", "cc-titulo", a.titulo || TA("aula")), onde);
 
   if (pausa) {
-    card.append(el("p", "cc-nota", a.volta ? `Volta a ${dataCurta(a.volta)}.` : "Sem data de regresso, por agora."));
+    card.append(el("p", "cc-nota", a.volta ? TA("volta", { data: dataCurta(a.volta) }) : TA("semVolta")));
     return card;
   }
 
   const chips = el("div", "cc-chips");
-  [a.nivel, a.idiomas, a.preco].filter(Boolean).forEach((t) => chips.append(el("span", "cc-chip", t)));
+  [a.nivel ? TA(a.nivel) : "", a.idiomas, a.preco].filter(Boolean).forEach((t) => chips.append(el("span", "cc-chip", t)));
   if (chips.children.length) card.append(chips);
 
   const acoes = el("div", "cc-acoes");
@@ -202,17 +221,17 @@ export function cartaoAula(aBruta, { nomePro = "" } = {}) {
   }
   // Adicionar ao calendário: dois caminhos, sem conta nem servidor.
   const cal = el("details", "cc-cal");
-  const sum = el("summary", "", "Adicionar ao calendário");
+  const sum = el("summary", "", TA("cal"));
   const lista = el("div", "cc-cal-lista");
   const g = el("a", "", "Google Calendar"); g.href = linkGoogle(a, nomePro); g.rel = "noopener";
-  const i = el("a", "", "Outro calendário (.ics)"); i.download = `${(a.titulo || "aula").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+  const i = el("a", "", TA("ics")); i.download = `${(a.titulo || "aula").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
   i.addEventListener("click", () => { i.href = ficheiroIcs(a, nomePro); });
   i.href = "#";
   lista.append(g, i);
   cal.append(sum, lista);
   acoes.append(cal);
   card.append(acoes);
-  if (confirmar) card.append(el("p", "cc-nota", "Confirme o horário com o estúdio antes de ir."));
+  if (confirmar) card.append(el("p", "cc-nota", TA("notaConf")));
   else if (r?.nota) card.append(el("p", "cc-nota", r.nota));
   return card;
 }
@@ -224,7 +243,7 @@ export function pintarAulas(caixa, aulas, opcoes) {
   const lista = ordenar((aulas || []).map(normalizar).filter((a) => a.titulo && a.inicio));
   let dia = -1;
   lista.forEach((a) => {
-    if (a.dia !== dia) { dia = a.dia; caixa.append(el("h3", "aulas-dia", DIAS[dia])); }
+    if (a.dia !== dia) { dia = a.dia; caixa.append(el("h3", "aulas-dia", diaPublico(dia))); }
     caixa.append(cartaoAula(a, opcoes));
   });
   return lista.length;

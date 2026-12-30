@@ -169,7 +169,7 @@
 <body>
   <header class="topo">
     <span></span>
-    <button type="button" class="redondo" data-partilhar aria-label="Compartilhar perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/><path d="M8 11l8-4.4M8 13l8 4.4"/></svg></button>
+    <button type="button" class="redondo" data-partilhar aria-label="Compartilhar perfil" data-r="partilhar" data-r-attr="aria-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/><path d="M8 11l8-4.4M8 13l8 4.4"/></svg></button>
   </header>
 
   <main class="pagina">
@@ -183,50 +183,50 @@
           <div class="factos">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-6.5-5.6-6.5-10.7a6.5 6.5 0 0 1 13 0c0 5.1-6.5 10.7-6.5 10.7z"/><circle cx="12" cy="9.8" r="2.4"/></svg><span data-p="cidade"></span></span>
             <span data-desde></span>
-            <span class="verificado" data-verificado hidden title="Identidade confirmada pelo NeuroMedit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6.3z"/><path d="M8.8 12.2l2.3 2.3 4.2-4.4"/></svg>Verificado</span>
+            <span class="verificado" data-verificado hidden title="Identidade confirmada pelo NeuroMedit" data-r="verif_t" data-r-attr="title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.8v5.2c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6.3z"/><path d="M8.8 12.2l2.3 2.3 4.2-4.4"/></svg><span data-r="verificado">Verificado</span></span>
           </div>
         </div>
       </section>
 
       <section class="bloco" aria-labelledby="t-sobre">
-        <h2 id="t-sobre">Sobre</h2>
+        <h2 id="t-sobre" data-r="sobre">Sobre</h2>
         <p class="texto" data-p="sobre"></p>
       </section>
 
       <section class="bloco" aria-labelledby="t-aulas" data-aulas-bloco hidden>
-        <h2 id="t-aulas">Aulas de grupo</h2>
+        <h2 id="t-aulas" data-r="aulas">Aulas de grupo</h2>
         <div class="aulas" data-aulas></div>
       </section>
 
       <section class="bloco" aria-labelledby="t-sessoes">
-        <h2 id="t-sessoes">Sessões</h2>
+        <h2 id="t-sessoes" data-r="sessoes">Sessões</h2>
         <div class="chips" data-sessoes></div>
       </section>
 
       <section class="bloco" aria-labelledby="t-onde">
-        <h2 id="t-onde">Onde</h2>
+        <h2 id="t-onde" data-r="onde">Onde</h2>
         <div class="locais" data-locais></div>
       </section>
 
       <section class="bloco" aria-labelledby="t-dep">
-        <h2 id="t-dep">Depoimentos</h2>
+        <h2 id="t-dep" data-r="dep">Depoimentos</h2>
         <div class="locais" data-depoimentos></div>
       </section>
 
       <section class="bloco" aria-labelledby="t-perg">
-        <h2 id="t-perg">Perguntas e respostas</h2>
+        <h2 id="t-perg" data-r="perg">Perguntas e respostas</h2>
         <div class="lista-com" data-perguntas></div>
         <form class="cartao perg-form" data-perg-form>
           <label for="perg-texto" data-perg-rotulo>Tem uma pergunta? Escreva aqui.</label>
           <textarea id="perg-texto" rows="3" maxlength="300" minlength="5" required></textarea>
-          <button class="btn btn--secondary button" type="submit">Enviar pergunta</button>
-          <p class="nota" data-perg-estado aria-live="polite">A pergunta aparece aqui, com a resposta, quando for respondida.</p>
+          <button class="btn btn--secondary button" type="submit" data-r="perg_env">Enviar pergunta</button>
+          <p class="nota" data-perg-estado aria-live="polite" data-r="perg_nota">A pergunta aparece aqui, com a resposta, quando for respondida.</p>
         </form>
       </section>
 
       <!-- Só para quem é membro da comunidade: o que as regras deixam ler. -->
       <section class="bloco" aria-labelledby="t-com" data-comunidade hidden>
-        <h2 id="t-com">Na comunidade</h2>
+        <h2 id="t-com" data-r="com">Na comunidade</h2>
         <div class="chips" data-interesses></div>
         <div data-encontros></div>
         <div data-fotos></div>
@@ -236,20 +236,20 @@
 
     <aside class="lado">
       <section class="cartao horarios" aria-labelledby="t-hor">
-        <div class="cab"><h2 id="t-hor">Próximos horários</h2><span data-mes></span></div>
-        <div class="semana" role="group" aria-label="Próximos 7 dias" data-semana></div>
+        <div class="cab"><h2 id="t-hor" data-r="hor">Próximos horários</h2><span data-mes></span></div>
+        <div class="semana" role="group" aria-label="Próximos 7 dias" data-r="sete" data-r-attr="aria-label" data-semana></div>
         <div class="horas" data-horas aria-live="polite"></div>
         <div class="acoes-lado">
-          <a class="btn btn--primary button" href="reservar.html">Agendar uma sessão</a>
-          <a class="btn btn--secondary button" href="comunidade.html" data-mensagem><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/></svg>Enviar mensagem</a>
-          <a class="btn btn--secondary button" href="painel.html#ajustes" data-editar hidden>Editar a minha página</a>
+          <a class="btn btn--primary button" href="reservar.html" data-r="agendar">Agendar uma sessão</a>
+          <a class="btn btn--secondary button" href="comunidade.html" data-mensagem><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/></svg><span data-r="msg">Enviar mensagem</span></a>
+          <a class="btn btn--secondary button" href="painel.html#ajustes" data-editar hidden data-r="editar">Editar a minha página</a>
         </div>
         <p class="nota" data-preco></p>
       </section>
     </aside>
   </main>
 
-  <div class="toast" role="status" data-toast><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Link copiado</span></div>
+  <div class="toast" role="status" data-toast><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-r="copiado">Link copiado</span></div>
 
   <script type="module">
     import { lerPerfil, linkRota } from "./perfil-dados.js";
@@ -258,6 +258,12 @@
     import { auth, db, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "./firebase-init.js";
     import { collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { prosAprovados } from "./conta-pro.js";
+    import { tradutor, locale, nomeDia, recarregarAoMudar, lingua } from "./lingua.js";
+    // Página pública do professor em PT e EN (dez 2026); as outras línguas mostram o inglês.
+    const T = tradutor({ pt: {"partilhar": "Compartilhar perfil", "copiado": "Link copiado", "verificado": "Verificado", "verif_t": "Identidade confirmada pelo NeuroMedit", "sobre": "Sobre", "aulas": "Aulas de grupo", "sessoes": "Sessões", "onde": "Onde", "dep": "Depoimentos", "perg": "Perguntas e respostas", "perg_env": "Enviar pergunta", "perg_nota": "A pergunta aparece aqui, com a resposta, quando for respondida.", "com": "Na comunidade", "hor": "Próximos horários", "sete": "Próximos 7 dias", "agendar": "Agendar uma sessão", "msg": "Enviar mensagem", "editar": "Editar a minha página", "desde": "No NeuroMedit desde {ano}", "foto_de": "Foto de {nome}", "dep_vazio": "Os primeiros depoimentos aparecem aqui depois das sessões, com o nome ou as iniciais de quem os escreveu.", "chip_ind": "Sessão individual · {min} min · {valor}", "preco": "Sessão individual de {min} min · {valor}", "lanc": " (preço de lançamento até {ate}; depois {antes})", "sinal": ". Um sinal de {sinal}{mass} por MB Way confirma o horário; o resto é pago no dia.", "mass": " ({v} com massagem)", "chegar": "Como chegar", "combinar": "A combinar", "lugar_comb": "O lugar fica combinado na reserva: num parque, no meu espaço, na sua casa ou num lugar à sua escolha.", "em": "Em {cidade}", "encontramos": "Onde nos encontramos", "tambem": "Também", "ponto": "O ponto de encontro fica combinado na reserva.", "sem_pedidos": "Neste momento não estou recebendo pedidos. Volte em breve.", "hoje": ", hoje", "livre1": "horário livre", "livres": "horários livres", "sem_hor": ", sem horários", "sem7": "Sem horários livres nos próximos 7 dias. Os próximos aparecem quando a agenda for publicada.", "sem_dia": "Sem horários livres neste dia.", "perg_vazio": "Ainda sem perguntas respondidas.", "perg_rot": "Tem uma pergunta para {nome}? Escreva aqui.", "o_prof": "o profissional", "entrar": "Entre com o Google para enviar.", "alguem": "Alguém", "enviada": "Pergunta enviada. Aparece aqui com a resposta quando {nome} responder.", "erro": "Não consegui enviar agora. Tente de novo.", "prox": "Próximos encontros", "passados": "Encontros que já aconteceram", "fotos": "Fotos publicadas", "cidade": "Cidade", "g_aberto": "Grupo aberto", "g_privado": "Grupo privado", "comunidades": "Comunidades", "indisp": "Este perfil não está disponível", "indisp_d": "Pode ainda não ter sido aprovado, ou o endereço mudou.", "inicio": "Ir para o início", "r_meditacao": "Meditação", "r_yoga": "Yoga", "r_respiracao": "Respiração", "r_ciencia": "Ciência", "r_espiritualidade": "Espiritualidade", "r_movimento": "Movimento", "r_terapias": "Terapias"}, en: {"partilhar": "Share profile", "copiado": "Link copied", "verificado": "Verified", "verif_t": "Identity confirmed by NeuroMedit", "sobre": "About", "aulas": "Group classes", "sessoes": "Sessions", "onde": "Where", "dep": "Testimonials", "perg": "Questions and answers", "perg_env": "Send question", "perg_nota": "Your question appears here, with the answer, once it has been answered.", "com": "In the community", "hor": "Next available times", "sete": "Next 7 days", "agendar": "Book a session", "msg": "Send a message", "editar": "Edit my page", "desde": "On NeuroMedit since {ano}", "foto_de": "Photo of {nome}", "dep_vazio": "The first testimonials appear here after sessions, with the name or initials of whoever wrote them.", "chip_ind": "Private session · {min} min · {valor}", "preco": "Private session of {min} min · {valor}", "lanc": " (launch price until {ate}; then {antes})", "sinal": ". A {sinal}{mass} deposit by MB Way confirms the time; the rest is paid on the day.", "mass": " ({v} with massage)", "chegar": "Directions", "combinar": "To be arranged", "lugar_comb": "The place is arranged when you book: a park, my space, your home or a place of your choice.", "em": "In {cidade}", "encontramos": "Where we meet", "tambem": "Also", "ponto": "The meeting point is arranged when you book.", "sem_pedidos": "Not taking bookings right now. Please come back soon.", "hoje": ", today", "livre1": "free time", "livres": "free times", "sem_hor": ", no free times", "sem7": "No free times in the next 7 days. New ones appear when the calendar is published.", "sem_dia": "No free times on this day.", "perg_vazio": "No answered questions yet.", "perg_rot": "Have a question for {nome}? Write it here.", "o_prof": "this teacher", "entrar": "Sign in with Google to send.", "alguem": "Someone", "enviada": "Question sent. It will appear here with the answer when {nome} replies.", "erro": "I couldn't send it right now. Please try again.", "prox": "Upcoming gatherings", "passados": "Past gatherings", "fotos": "Shared photos", "cidade": "City", "g_aberto": "Open group", "g_privado": "Private group", "comunidades": "Communities", "indisp": "This profile is not available", "indisp_d": "It may not have been approved yet, or the address has changed.", "inicio": "Go to the home page", "r_meditacao": "Meditation", "r_yoga": "Yoga", "r_respiracao": "Breathing", "r_ciencia": "Science", "r_espiritualidade": "Spirituality", "r_movimento": "Movement", "r_terapias": "Therapies"} });
+    document.querySelectorAll("[data-r]").forEach((n) => { if (n.dataset.rAttr) n.setAttribute(n.dataset.rAttr, T(n.dataset.r)); else n.textContent = T(n.dataset.r); });
+    document.documentElement.lang = lingua() === "pt" ? "pt" : lingua();
+    recarregarAoMudar();
     // Perfil único (nov 2026): ?p=<id>, ou ?u=<@> (também neuromedit.com/@nome, pelo 404.html). Vazio = o Lucas.
     const ARROBA = (new URLSearchParams(location.search).get("u") || "").replace(/^@/, "").toLowerCase();
     let PRO = proDaPagina();
@@ -278,8 +284,8 @@
     }
 
     const $ = (s) => document.querySelector(s);
-    const SEM = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-    const SEM_LONGO = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+    const SEM = [0, 1, 2, 3, 4, 5, 6].map((i) => nomeDia(i, "short").replace(/\.$/, ""));
+    const SEM_LONGO = [0, 1, 2, 3, 4, 5, 6].map((i) => nomeDia(i).toLowerCase());
     const ICO = {
       pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-6.5-5.6-6.5-10.7a6.5 6.5 0 0 1 13 0c0 5.1-6.5 10.7-6.5 10.7z"/><circle cx="12" cy="9.8" r="2.4"/></svg>',
       rota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16"/></svg>',
@@ -289,11 +295,11 @@
 
     function pintarPerfil(p) {
       document.querySelectorAll("[data-p]").forEach((n) => { n.textContent = p[n.dataset.p] || ""; });
-      $("[data-desde]").textContent = p.desde ? `No NeuroMedit desde ${p.desde}` : "";
+      $("[data-desde]").textContent = p.desde ? T("desde", { ano: p.desde }) : "";
       $("[data-verificado]").hidden = !p.verificado;
       if (p.foto) {
         const f = $("[data-foto]");
-        f.src = p.foto; f.alt = `Foto de ${p.nome}`; f.classList.remove("foto--simbolo");
+        f.src = p.foto; f.alt = T("foto_de", { nome: p.nome }); f.classList.remove("foto--simbolo");
         f.referrerPolicy = "no-referrer";
       }
       document.title = `${p.nome} · ${p.cidade} · NeuroMedit`;
@@ -304,7 +310,7 @@
       if (!lista.length) {
         const fig = el("figure", "cartao depoimento");
         fig.innerHTML = ICO.aspas;
-        fig.append(el("blockquote", "", "Os primeiros depoimentos aparecem aqui depois das sessões, com o nome ou as iniciais de quem os escreveu."));
+        fig.append(el("blockquote", "", T("dep_vazio")));
         fig.querySelector("blockquote").style.color = "var(--text-soft)";
         dep.append(fig);
       }
@@ -320,13 +326,13 @@
       const pr = precos(cfg);
       const box = $("[data-sessoes]");
       box.textContent = "";
-      box.append(el("span", "chip", `Sessão individual · ${cfg.duracao} min · ${euro(pr.planos[0].valor)}`));
+      box.append(el("span", "chip", T("chip_ind", { min: cfg.duracao, valor: euro(pr.planos[0].valor) })));
       pr.planos.slice(1).forEach((pl) => box.append(el("span", "chip", `${nomePlano(pl)} · ${pl.tempo ? `${pl.tempo} · ` : ""}${euro(pl.valor)}`)));
-      const ate = pr.ate ? pr.ate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) : "";
+      const ate = pr.ate ? pr.ate.toLocaleDateString(locale(), { day: "numeric", month: "long" }) : "";
       $("[data-preco]").textContent =
-        `Sessão individual de ${cfg.duracao} min · ${euro(pr.planos[0].valor)}` +
-        (pr.desconto ? ` (preço de lançamento até ${ate}; depois ${euro(pr.planos[0].antes)})` : "") +
-        `. Um sinal de ${euro(cfg.sinal)}${pr.comMassagem ? ` (${euro(cfg.sinalMassagem)} com massagem)` : ""} por MB Way confirma o horário; o resto é pago no dia.`;
+        T("preco", { min: cfg.duracao, valor: euro(pr.planos[0].valor) }) +
+        (pr.desconto ? T("lanc", { ate, antes: euro(pr.planos[0].antes) }) : "") +
+        T("sinal", { sinal: euro(cfg.sinal), mass: pr.comMassagem ? T("mass", { v: euro(cfg.sinalMassagem) }) : "" });
     }
 
     function pintarLocais(cfg, p) {
@@ -339,24 +345,24 @@
         const c = el("div", "cartao local");
         const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(nome);
         const a = el("a", "btn btn--secondary button"); a.href = linkRota(moradas[nome]); a.target = "_blank"; a.rel = "noopener";
-        a.innerHTML = ICO.rota; a.append("Como chegar");
+        a.innerHTML = ICO.rota; a.append(T("chegar"));
         c.append(t, el("p", "texto", moradas[nome]), a);
         box.append(c);
       });
       if (!nomes.length) {
         const c = el("div", "cartao local");
-        const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(p.cidade || "A combinar");
-        c.append(t, el("p", "texto", "O lugar fica combinado na reserva: num parque, no meu espaço, na sua casa ou num lugar à sua escolha."));
+        const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(p.cidade || T("combinar"));
+        c.append(t, el("p", "texto", T("lugar_comb")));
         box.append(c);
         return;
       }
       const outros = nomes.filter((n) => !moradas[n]);
       if (outros.length) {
         const c = el("div", "cartao local");
-        const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(outros.length === nomes.length ? (p.cidade ? `Em ${p.cidade}` : "Onde nos encontramos") : "Também");
+        const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(outros.length === nomes.length ? (p.cidade ? T("em", { cidade: p.cidade }) : T("encontramos")) : T("tambem"));
         const chips = el("div", "chips");
         outros.forEach((n) => chips.append(el("span", "chip", n)));
-        c.append(t, chips, el("p", "texto", "O ponto de encontro fica combinado na reserva."));
+        c.append(t, chips, el("p", "texto", T("ponto")));
         box.append(c);
       }
     }
@@ -366,7 +372,7 @@
       if (cfg.receberPedidos === false) {
         semana.hidden = true;
         horasBox.textContent = "";
-        horasBox.append(el("p", "nota", "Neste momento não estou recebendo pedidos. Volte em breve."));
+        horasBox.append(el("p", "nota", T("sem_pedidos")));
         return;
       }
       const hoje = new Date();
@@ -381,7 +387,7 @@
         const { agenda, ocupados } = dados[`${d.getFullYear()}-${d.getMonth()}`];
         return horasLivres({ ano: d.getFullYear(), mes: d.getMonth(), dia: d.getDate(), agenda, ocupados, cfg });
       });
-      $("[data-mes]").textContent = hoje.toLocaleDateString("pt-BR", { month: "long" }).replace(/^./, (c) => c.toUpperCase());
+      $("[data-mes]").textContent = hoje.toLocaleDateString(locale(), { month: "long" }).replace(/^./, (c) => c.toUpperCase());
 
       let escolhido = livres.findIndex((h) => h.length);
       semana.textContent = "";
@@ -389,8 +395,8 @@
         const b = el("button", "dia" + (livres[i].length ? "" : " sem"));
         b.type = "button";
         b.append(el("small", "", SEM[d.getDay()]), el("b", "", String(d.getDate())));
-        b.setAttribute("aria-label", `${SEM_LONGO[d.getDay()]} ${d.getDate()}` + (i === 0 ? ", hoje" : "") +
-          (livres[i].length ? `, ${livres[i].length} ${livres[i].length === 1 ? "horário livre" : "horários livres"}` : ", sem horários"));
+        b.setAttribute("aria-label", `${SEM_LONGO[d.getDay()]} ${d.getDate()}` + (i === 0 ? T("hoje") : "") +
+          (livres[i].length ? `, ${livres[i].length} ${livres[i].length === 1 ? T("livre1") : T("livres")}` : T("sem_hor")));
         b.addEventListener("click", () => { escolhido = i; marcar(); });
         semana.append(b);
         return b;
@@ -398,9 +404,9 @@
       function marcar() {
         botoes.forEach((b, i) => b.setAttribute("aria-pressed", i === escolhido ? "true" : "false"));
         horasBox.textContent = "";
-        if (escolhido < 0) { horasBox.append(el("p", "nota", "Sem horários livres nos próximos 7 dias. Os próximos aparecem quando a agenda for publicada.")); return; }
+        if (escolhido < 0) { horasBox.append(el("p", "nota", T("sem7"))); return; }
         const h = livres[escolhido];
-        if (!h.length) { horasBox.append(el("p", "nota", "Sem horários livres neste dia.")); return; }
+        if (!h.length) { horasBox.append(el("p", "nota", T("sem_dia"))); return; }
         h.slice(0, 4).forEach((x) => horasBox.append(el("span", "hora", `${pad2(x)}:00`)));
       }
       marcar();
@@ -424,8 +430,8 @@
       // Perfil que não existe ou ainda não foi aprovado: as regras do Firestore não o deixam ler.
       document.querySelector(".pagina").innerHTML = "";
       const vazio = el("section", "cartao ph");
-      vazio.append(el("h1", "", "Este perfil não está disponível"), el("p", "profissao", "Pode ainda não ter sido aprovado, ou o endereço mudou."));
-      const a = el("a", "btn btn--primary button", "Ir para o início"); a.href = "home.html";
+      vazio.append(el("h1", "", T("indisp")), el("p", "profissao", T("indisp_d")));
+      const a = el("a", "btn btn--primary button", T("inicio")); a.href = "home.html";
       vazio.append(a);
       document.querySelector(".pagina").append(vazio);
       throw new Error("perfil indisponível");
@@ -460,8 +466,8 @@
     });
 
     // ---------- Perguntas e respostas ----------
-    const nomeCurto = (perfil.nome || "").split(" ")[0] || "o profissional";
-    $("[data-perg-rotulo]").textContent = `Tem uma pergunta para ${nomeCurto}? Escreva aqui.`;
+    const nomeCurto = (perfil.nome || "").split(" ")[0] || T("o_prof");
+    $("[data-perg-rotulo]").textContent = T("perg_rot", { nome: nomeCurto });
     async function pintarPerguntas() {
       const box = $("[data-perguntas]");
       let lista = [];
@@ -469,7 +475,7 @@
       catch (e) { lista = []; }
       lista.sort((a, b) => (b.respondidaEm?.toMillis?.() || 0) - (a.respondidaEm?.toMillis?.() || 0));
       box.textContent = "";
-      if (!lista.length) { box.append(el("p", "nota", "Ainda sem perguntas respondidas.")); return; }
+      if (!lista.length) { box.append(el("p", "nota", T("perg_vazio"))); return; }
       lista.slice(0, 12).forEach((q) => {
         const item = el("div", "perg");
         const r = el("p", "perg-a"); const b = el("b", "", `${nomeCurto}: `); r.append(b, document.createTextNode(q.resposta));
@@ -485,20 +491,20 @@
       if (texto.length < 5) { campo.focus(); return; }
       botao.disabled = true;
       try {
-        if (!auth.currentUser) { estado.textContent = "Entre com o Google para enviar."; await signInWithPopup(auth, new GoogleAuthProvider()); }
+        if (!auth.currentUser) { estado.textContent = T("entrar"); await signInWithPopup(auth, new GoogleAuthProvider()); }
         const u = auth.currentUser;
         const partes = (u.displayName || "").trim().split(/\s+/);
-        const nome = partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0]}.` : (partes[0] || "Alguém");
+        const nome = partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0]}.` : (partes[0] || T("alguem"));
         await addDoc(collection(db, "perguntas"), { proId: PRO, uid: u.uid, nome, texto, criadoEm: serverTimestamp(), respondida: false });
         campo.value = "";
-        estado.textContent = `Pergunta enviada. Aparece aqui com a resposta quando ${nomeCurto} responder.`;
+        estado.textContent = T("enviada", { nome: nomeCurto });
       } catch (e) {
-        estado.textContent = "Não consegui enviar agora. Tente de novo.";
+        estado.textContent = T("erro");
       }
       botao.disabled = false;
     });
 
-    const ROT = { meditacao: "Meditação", yoga: "Yoga", respiracao: "Respiração", ciencia: "Ciência", espiritualidade: "Espiritualidade", movimento: "Movimento", terapias: "Terapias" };
+    const ROT = Object.fromEntries(["meditacao", "yoga", "respiracao", "ciencia", "espiritualidade", "movimento", "terapias"].map((k) => [k, T("r_" + k)]));
     function lista(titulo, itens, passado) {
       if (!itens.length) return null;
       const box = el("div", "bloco");
@@ -515,14 +521,14 @@
       return box;
     }
     function pintarComunidade(m, v, meu, d) {
-      const quando = (q) => { const t = q?.toDate ? q.toDate() : new Date(q?.toMillis ? q.toMillis() : q || 0); return t.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "long" }) + " · " + t.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+      const quando = (q) => { const t = q?.toDate ? q.toDate() : new Date(q?.toMillis ? q.toMillis() : q || 0); return t.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long" }) + " · " + t.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }); };
       const enc = (e) => ({ titulo: e.titulo, linha: quando(e.quando) + (e.lugar ? " · " + e.lugar : (e.link ? " · online" : "")), href: e.cidade ? `comunidade.html#cidade=${encodeURIComponent(e.cidade)}` : "" });
       const inter = $("[data-interesses]");
       (m.interesses || []).forEach((i) => inter.append(el("span", "chip", ROT[i] || i)));
       const bE = $("[data-encontros]");
-      [lista("Próximos encontros", (v.proximos || []).map(enc)), lista("Encontros que já aconteceram", (v.passados || []).map(enc), true)].forEach((x) => x && bE.append(x));
+      [lista(T("prox"), (v.proximos || []).map(enc)), lista(T("passados"), (v.passados || []).map(enc), true)].forEach((x) => x && bE.append(x));
       if ((v.fotos || []).length) {
-        const b = el("div", "bloco"); b.append(el("p", "sub", "Fotos publicadas"));
+        const b = el("div", "bloco"); b.append(el("p", "sub", T("fotos")));
         const g = el("div", "fotos");
         v.fotos.forEach((f) => { const a = el("a"); a.href = `comunidade.html#p=${f.id}`; const img = el("img"); img.src = f.imagem; img.alt = (f.texto || "").slice(0, 80); img.loading = "lazy"; a.append(img); g.append(a); });
         b.append(g); $("[data-fotos]").append(b);
@@ -531,10 +537,10 @@
       if (mostra) {
         const cid = m.cidade ? (d.CIDADES_INICIAIS || []).find((c) => c.id === m.cidade) : null;
         const itens = [
-          ...(cid ? [{ titulo: cid.nome, linha: "Cidade", href: `comunidade.html#cidade=${cid.id}` }] : []),
-          ...(v.grupos || []).map((g) => ({ titulo: g.nome, linha: g.tipo === "aberto" ? "Grupo aberto" : "Grupo privado", href: `comunidade.html#g=${g.id}` }))
+          ...(cid ? [{ titulo: cid.nome, linha: T("cidade"), href: `comunidade.html#cidade=${cid.id}` }] : []),
+          ...(v.grupos || []).map((g) => ({ titulo: g.nome, linha: g.tipo === "aberto" ? T("g_aberto") : T("g_privado"), href: `comunidade.html#g=${g.id}` }))
         ];
-        const x = lista("Comunidades", itens); if (x) $("[data-comunidades]").append(x);
+        const x = lista(T("comunidades"), itens); if (x) $("[data-comunidades]").append(x);
       }
       const sec = $("[data-comunidade]");
       sec.hidden = !(inter.children.length || bE.children.length || $("[data-fotos]").children.length || $("[data-comunidades]").children.length);

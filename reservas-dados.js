@@ -76,6 +76,30 @@ export function precos(cfg, hoje = new Date()) {
   };
 }
 
+/* ---------- Deslocações por zona (dez 2026) ----------
+   Só contam quando a sessão é em casa da pessoa. A zona escolhe-se na reserva (não se adivinha pela morada).
+   O tempo da viagem fica preso na agenda com horários extra ("slotsExtra" no pedido), apagados com o pedido. */
+export const zonasAtivas = (cfg) => (cfg.zonas || []).filter((z) => z && z.ativa !== false && z.nome);
+/** O acréscimo de uma zona em euros: só nas de valor fixo. */
+export const acrescimoZona = (z) => (z && z.tipo === "fixo" ? Math.max(0, Number(z.acrescimo) || 0) : 0);
+/** As horas (além da da sessão) que a deslocação ocupa nesse dia, de 6 a 22. */
+export function horasDaDeslocacao(z, h) {
+  if (!z) return [];
+  const antesDepois = { nada: [0, 0], "1h": [1, 1], meio: [2, 3] }[z.bloco];
+  const [a, d] = z.bloco === "dia" ? [h - 6, 22 - h] : antesDepois || [0, 0];
+  const r = [];
+  for (let x = h - a; x <= h + d; x++) if (x !== h && x >= 6 && x <= 22) r.push(x);
+  return r;
+}
+/** Como a pessoa lê o custo da deslocação de uma zona. */
+export function textoZona(z, euroFn = euro) {
+  if (!z) return "";
+  if (z.tipo === "viagem") return "você paga a viagem (e o alojamento, se for preciso)";
+  if (z.tipo === "combinar") return "deslocação a combinar";
+  const a = acrescimoZona(z);
+  return a ? `+${euroFn(a)} de deslocação` : "sem acréscimo";
+}
+
 /** O sinal de um plano: o da massagem para tudo o que a inclui, o normal para o resto. */
 export const sinalDe = (cfg, pl) => (pl.massagem ? cfg.sinalMassagem || cfg.sinal : cfg.sinal);
 

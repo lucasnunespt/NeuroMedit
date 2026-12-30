@@ -22,8 +22,9 @@ function linkRotaSessao(b) {
   return a;
 }
 
-const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const LOC = ((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt").startsWith("pt") ? "pt-PT" : "en-GB"; // painel em PT ou EN (dez 2026)
+const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(LOC, { month: "short" }).replace(".", "").toLowerCase());
+const SEMANA = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(2024, 0, 7 + i).toLocaleDateString(LOC, { weekday: "short" }).replace(".", "").toLowerCase());
 const quando = (b) => { const d = new Date(`${b.data}T${b.hora}`); return `${SEMANA[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]} · ${b.hora}`; };
 // O que foi pedido: o nome do serviço (desde dez 2026) ou, nos pedidos antigos, o tamanho do pacote.
 const oQue = (b) => (b.servico ? ` · ${b.servico}` : b.plano > 1 ? ` · pacote de ${b.plano}` : "");

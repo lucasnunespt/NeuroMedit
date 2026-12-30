@@ -124,111 +124,111 @@
     <img class="orbe" src="assets/neuromedit-symbol-vector.svg" alt="" width="40" height="40">
     <strong data-nome-pro>Lucas</strong>
     <div class="topo-acoes" data-topo-conta hidden>
-      <a href="#minhas" class="topo-link">As minhas sessões</a>
+      <a href="#minhas" class="topo-link" data-r="topo_minhas">As minhas sessões</a>
     </div>
     <button type="button" class="share-button share-button--page" data-share-button data-share-keep="query" aria-label="Compartilhar esta página" title="Compartilhar esta página" data-i18n="share_page_aria" data-i18n-attr="aria-label,title"></button>
   </header>
   <p class="progresso" data-progresso aria-live="polite"></p>
 
   <main id="conteudo" aria-live="polite" style="display: contents;">
-    <section tabindex="-1" class="passo" data-passo="carregar"><div class="bolha">Um momento…</div></section>
+    <section tabindex="-1" class="passo" data-passo="carregar"><div class="bolha" data-r="carregar">Um momento…</div></section>
 
     <section tabindex="-1" class="passo" data-passo="pausa" hidden>
-      <div class="bolha">Neste momento não estou recebendo novos pedidos de sessão presencial.</div>
-      <div class="bolha">Se quiser falar comigo, é só escrever. Respondo assim que puder.</div>
-      <div class="empilhar"><a class="btn btn--secondary" data-wa href="#">Falar no WhatsApp</a></div>
+      <div class="bolha" data-r="pausa1">Neste momento não estou recebendo novos pedidos de sessão presencial.</div>
+      <div class="bolha" data-r="pausa2">Se quiser falar comigo, é só escrever. Respondo assim que puder.</div>
+      <div class="empilhar"><a class="btn btn--secondary" data-wa href="#" data-r="falar_wa">Falar no WhatsApp</a></div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="convite" hidden>
-      <div class="bolha"><span data-ola>Que bom ter você aqui.</span> <span data-oferta>Ofereço sessões individuais de meditação, de <span data-duracao>30</span> minutos, aqui em Lisboa.</span></div>
-      <div class="bolha">Podemos nos encontrar num destes lugares: <span data-locais></span>. Escolhemos juntos.</div>
+      <div class="bolha"><span data-ola>Que bom ter você aqui.</span> <span data-oferta></span></div>
+      <div class="bolha"><span data-r="locais_pre">Podemos nos encontrar num destes lugares:</span> <span data-locais></span><span data-r="locais_pos">. Escolhemos juntos.</span></div>
       <div class="bolha" data-desconto hidden></div>
       <div class="card" data-precos></div>
-      <div class="bolha">Para confirmar o horário, peço um sinal de <span data-sinal>€5</span>, que entra no valor. Você paga por MB Way, e o restante na hora.</div>
-      <div class="bolha">Cancelar e remarcar é simples. <a href="#politica">Veja como funciona</a>.</div>
-      <div class="bolha" data-aviso-pratica>É uma prática de meditação e bem-estar. Não é terapia nem tratamento, e não substitui psicólogo ou médico.</div>
-      <div class="bolha" data-aviso-conta hidden>Para reservar, você vai precisar de uma conta no NeuroMedit. É rápido: ela é criada com a sua conta Google.</div>
-      <div class="bolha">Quer ver quando estou livre?</div>
+      <div class="bolha"><span data-r="sinal_pre">Para confirmar o horário, peço um sinal de</span> <span data-sinal>€5</span><span data-r="sinal_pos">, que entra no valor. Você paga por MB Way, e o restante na hora.</span></div>
+      <div class="bolha"><span data-r="canc_pre">Cancelar e remarcar é simples.</span> <a href="#politica" data-r="canc_link">Veja como funciona</a>.</div>
+      <div class="bolha" data-aviso-pratica data-r="aviso_pratica">É uma prática de meditação e bem-estar. Não é terapia nem tratamento, e não substitui psicólogo ou médico.</div>
+      <div class="bolha" data-aviso-conta hidden data-r="aviso_conta">Para reservar, você vai precisar de uma conta no NeuroMedit. É rápido: ela é criada com a sua conta Google.</div>
+      <div class="bolha" data-r="quer_ver">Quer ver quando estou livre?</div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="entrar" hidden>
-      <div class="bolha">Obrigado pelo interesse. Para reservar um horário, você precisa de uma conta no NeuroMedit.</div>
-      <div class="bolha">Se ainda não tem, ela é criada agora, com a sua conta Google, sem senha nova. Se já tem, é só entrar.</div>
-      <div class="bolha">Assim as suas sessões ficam guardadas, e você não precisa preencher nada de novo da próxima vez.</div>
-      <div class="bolha" data-app-aviso hidden>Parece que você abriu este link dentro de outro aplicativo, como o WhatsApp ou o Instagram. O Google não deixa entrar por aqui. Abra a página no navegador do celular (Safari ou Chrome) e tente de novo.</div>
+      <div class="bolha" data-r="en1">Obrigado pelo interesse. Para reservar um horário, você precisa de uma conta no NeuroMedit.</div>
+      <div class="bolha" data-r="en2">Se ainda não tem, ela é criada agora, com a sua conta Google, sem senha nova. Se já tem, é só entrar.</div>
+      <div class="bolha" data-r="en3">Assim as suas sessões ficam guardadas, e você não precisa preencher nada de novo da próxima vez.</div>
+      <div class="bolha" data-app-aviso hidden data-r="app_aviso">Parece que você abriu este link dentro de outro aplicativo, como o WhatsApp ou o Instagram. O Google não deixa entrar por aqui. Abra a página no navegador do celular (Safari ou Chrome) e tente de novo.</div>
       <p class="nota erro" data-erro-entrar></p>
       <div class="empilhar">
-        <button type="button" class="btn btn--secondary" data-copiar-link hidden>Copiar o link da página</button>
-        <a class="btn btn--link" href="#contato">Prefiro conversar antes</a>
+        <button type="button" class="btn btn--secondary" data-copiar-link hidden data-r="copiar">Copiar o link da página</button>
+        <a class="btn btn--link" href="#contato" data-r="conversar">Prefiro conversar antes</a>
       </div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="dias" hidden>
       <div class="dias-col">
-        <div class="bolha">Estes são os dias em que posso receber você. Escolha o que for melhor.</div>
+        <div class="bolha" data-r="dias_bolha">Estes são os dias em que posso receber você. Escolha o que for melhor.</div>
         <div class="card">
           <div class="topo-cal">
-            <button type="button" class="seta" data-ant aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="seta" data-ant aria-label="Mês anterior" data-r="mes_ant" data-r-attr="aria-label"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <p data-mes></p>
-            <button type="button" class="seta" data-seg aria-label="Mês seguinte"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 5.5L16 12L9.5 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="seta" data-seg aria-label="Mês seguinte" data-r="mes_seg" data-r-attr="aria-label"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 5.5L16 12L9.5 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
-          <div class="semana" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
+          <div class="semana" aria-hidden="true" data-semana-curta><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
           <div class="grelha" data-grelha></div>
         </div>
-        <div class="bolha" data-sem-dias hidden>Ainda não há dias livres neste mês. Veja o mês seguinte, ou <a href="#contato">fale comigo</a>.</div>
+        <div class="bolha" data-sem-dias hidden><span data-r="sem_dias_pre">Ainda não há dias livres neste mês. Veja o mês seguinte, ou</span> <a href="#contato" data-r="fale">fale comigo</a>.</div>
       </div>
       <div class="dias-col">
-        <div class="bolha" data-dia-frase>Toque num dia para ver as horas.</div>
+        <div class="bolha" data-dia-frase data-r="toque">Toque num dia para ver as horas.</div>
         <div class="opcoes" data-horas-lista></div>
         <div class="bolha minha" data-escolha-curta hidden></div>
-        <div class="empilhar"><a class="btn btn--link" href="#contato">Prefiro conversar antes</a></div>
+        <div class="empilhar"><a class="btn btn--link" href="#contato" data-r="conversar">Prefiro conversar antes</a></div>
       </div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="detalhes" hidden>
       <div class="bolha minha" data-escolha></div>
-      <div class="bolha">Combinado. <span data-pergunta-plano>Quantas sessões você quer reservar?</span></div>
+      <div class="bolha"><span data-r="combinado">Combinado.</span> <span data-pergunta-plano data-r="quantas">Quantas sessões você quer reservar?</span></div>
       <div class="opcoes" data-planos></div>
       <div class="bolha" data-plano-nota></div>
-      <div class="bolha">Onde prefere?</div>
-      <label class="rotulo">Lugar<select class="campo" data-local></select></label>
-      <label class="rotulo" data-morada-caixa hidden>A sua morada<input class="campo" type="text" autocomplete="street-address" maxlength="200" data-morada placeholder="Rua, número, andar, código postal"></label>
-      <p class="nota" data-morada-nota hidden>A morada só serve para chegar até você. É apagada sozinha dois dias depois da sessão.</p>
-      <label class="rotulo" data-zona-caixa hidden>Onde fica a sua casa?<select class="campo" data-zona></select></label>
+      <div class="bolha" data-r="onde">Onde prefere?</div>
+      <label class="rotulo"><span data-r="lugar">Lugar</span><select class="campo" data-local></select></label>
+      <label class="rotulo" data-morada-caixa hidden><span data-r="morada">A sua morada</span><input class="campo" type="text" autocomplete="street-address" maxlength="200" data-morada placeholder="Rua, número, andar, código postal" data-r="morada_ph" data-r-attr="placeholder"></label>
+      <p class="nota" data-morada-nota hidden data-r="morada_nota">A morada só serve para chegar até você. É apagada sozinha dois dias depois da sessão.</p>
+      <label class="rotulo" data-zona-caixa hidden><span data-r="zona_rot">Onde fica a sua casa?</span><select class="campo" data-zona></select></label>
       <p class="nota" data-zona-nota hidden></p>
-      <div class="bolha">E o seu WhatsApp? É por ele que posso falar com você se precisar.</div>
-      <label class="rotulo">Telefone (WhatsApp)<input class="campo" type="tel" autocomplete="tel" inputmode="tel" data-tel placeholder="+351 …"></label>
-      <p class="nota">Ao pedir, você concorda com a <a href="#politica">política de cancelamento</a>. Uso estes dados só para cuidar das suas sessões.</p>
+      <div class="bolha" data-r="wa_bolha">E o seu WhatsApp? É por ele que posso falar com você se precisar.</div>
+      <label class="rotulo"><span data-r="tel">Telefone (WhatsApp)</span><input class="campo" type="tel" autocomplete="tel" inputmode="tel" data-tel placeholder="+351 …"></label>
+      <p class="nota"><span data-r="politica_pre">Ao pedir, você concorda com a</span> <a href="#politica" data-r="politica_link">política de cancelamento</a><span data-r="politica_pos">. Uso estes dados só para cuidar das suas sessões.</span></p>
       <p class="nota erro" data-erro></p>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="feito" hidden>
       <div class="bolha minha" data-feito-resumo></div>
-      <div class="bolha">Recebi o seu pedido. Obrigado.</div>
+      <div class="bolha" data-r="recebi">Recebi o seu pedido. Obrigado.</div>
       <div class="bolha" data-feito-sinal></div>
-      <div class="bolha">Quando o sinal chegar, confirmo o horário. Se não chegar em 24 horas, o horário volta a ficar livre para outra pessoa.</div>
-      <div class="empilhar"><a class="btn btn--secondary" data-mbway-wa href="#">Avisar pelo WhatsApp que enviei</a></div>
+      <div class="bolha" data-r="quando_sinal">Quando o sinal chegar, confirmo o horário. Se não chegar em 24 horas, o horário volta a ficar livre para outra pessoa.</div>
+      <div class="empilhar"><a class="btn btn--secondary" data-mbway-wa href="#" data-r="avisar_wa">Avisar pelo WhatsApp que enviei</a></div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="minhas" hidden>
-      <h1 class="titulo-passo" data-minhas-ola>As suas sessões</h1>
-      <div class="bolha" data-minhas-intro>Um momento…</div>
+      <h1 class="titulo-passo" data-minhas-ola data-r="suas">As suas sessões</h1>
+      <div class="bolha" data-minhas-intro data-r="carregar">Um momento…</div>
       <div class="empilhar" data-minhas-lista></div>
       <div data-minhas-antes hidden style="display: contents;">
-        <p class="progresso" style="padding: 16px 0 0;">Antes</p>
+        <p class="progresso" style="padding: 16px 0 0;" data-r="antes">Antes</p>
         <div class="card" data-minhas-antes-lista></div>
       </div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="politica" hidden>
-      <div class="bolha">Deixo tudo claro para nós dois.</div>
+      <div class="bolha" data-r="claro">Deixo tudo claro para nós dois.</div>
       <div class="card"><ul class="lista-regras" data-regras></ul></div>
-      <div class="bolha">E se não estiver bem no dia da sessão, é só me dizer. Cuidar de você vem primeiro.</div>
+      <div class="bolha" data-r="bem">E se não estiver bem no dia da sessão, é só me dizer. Cuidar de você vem primeiro.</div>
     </section>
 
     <section tabindex="-1" class="passo" data-passo="contato" hidden>
-      <div class="bolha">Prefere conversar antes? Sem problema.</div>
-      <div class="bolha">Escolha o canal que for mais fácil para você. Já deixei uma mensagem escrita; pode mudar o texto antes de enviar.</div>
+      <div class="bolha" data-r="cont1">Prefere conversar antes? Sem problema.</div>
+      <div class="bolha" data-r="cont2">Escolha o canal que for mais fácil para você. Já deixei uma mensagem escrita; pode mudar o texto antes de enviar.</div>
       <div class="empilhar">
         <a class="btn btn--secondary" data-wa href="#">WhatsApp</a>
         <a class="btn btn--secondary" data-mail href="#">E-mail</a>
@@ -236,9 +236,9 @@
     </section>
   </main>
 
-  <nav class="barra" aria-label="Navegação da reserva">
-    <button type="button" class="voltar" data-voltar><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-voltar-texto>Voltar</span></button>
-    <button type="button" class="btn btn--primary" data-principal hidden>Continuar</button>
+  <nav class="barra" aria-label="Navegação da reserva" data-r="nav_aria" data-r-attr="aria-label">
+    <button type="button" class="voltar" data-voltar><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-voltar-texto data-r="voltar">Voltar</span></button>
+    <button type="button" class="btn btn--primary" data-principal hidden data-r="continuar">Continuar</button>
   </nav>
 
   <script type="module">
@@ -246,16 +246,25 @@
     import { collection, query, where, getDocs, getDoc, setDoc, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { lerAjustes, precos, lerAgenda, lerOcupados, horasLivres, nomePlano, sinalDe, chaveDia, pad2, euro, proDaPagina, prefixoSlot, comPro, zonasAtivas, acrescimoZona, horasDaDeslocacao, textoZona } from "./reservas-dados.js";
     import { lerPerfil } from "./perfil-dados.js";
+    import { AVISO_BEM_ESTAR } from "./termos.js";
     // Contas por profissional: ?p=<id> abre a reserva de outro profissional; sem ?p é o Lucas, como sempre.
     const PRO = proDaPagina();
     let NOME = "Lucas";
     const emCasa = (local) => /casa d[oa] cliente|em sua casa|ao domic/i.test(local || "");
     import { PADRAO } from "./painel-ajustes.js";
+    import { tradutor, locale, nomeDia, recarregarAoMudar, lingua } from "./lingua.js";
+    import { planoVisivel, zonaVisivel, localVisivel } from "./reservas-dados.js";
+    // Reserva em PT e EN (dez 2026); as outras línguas mostram o inglês. O que se guarda no pedido fica em português.
+    const T = tradutor({"pt": {"topo_minhas": "As minhas sessões", "carregar": "Um momento…", "pausa1": "Neste momento não estou recebendo novos pedidos de sessão presencial.", "pausa2": "Se quiser falar comigo, é só escrever. Respondo assim que puder.", "falar_wa": "Falar no WhatsApp", "ola": "Que bom ter você aqui.", "ola_n": "Que bom ter você aqui, {n}.", "oferta_lucas": "Ofereço sessões individuais de meditação, de {d} minutos, aqui em Lisboa.", "locais_pre": "Podemos nos encontrar num destes lugares:", "locais_pos": ". Escolhemos juntos.", "locais_vazio": "um lugar a combinar", "sinal_pre": "Para confirmar o horário, peço um sinal de", "sinal_pos": ", que entra no valor. Você paga por MB Way, e o restante na hora.", "canc_pre": "Cancelar e remarcar é simples.", "canc_link": "Veja como funciona", "aviso_pratica": "É uma prática de meditação e bem-estar. Não é terapia nem tratamento, e não substitui psicólogo ou médico.", "aviso_conta": "Para reservar, você vai precisar de uma conta no NeuroMedit. É rápido: ela é criada com a sua conta Google.", "quer_ver": "Quer ver quando estou livre?", "en1": "Obrigado pelo interesse. Para reservar um horário, você precisa de uma conta no NeuroMedit.", "en2": "Se ainda não tem, ela é criada agora, com a sua conta Google, sem senha nova. Se já tem, é só entrar.", "en3": "Assim as suas sessões ficam guardadas, e você não precisa preencher nada de novo da próxima vez.", "app_aviso": "Parece que você abriu este link dentro de outro aplicativo, como o WhatsApp ou o Instagram. O Google não deixa entrar por aqui. Abra a página no navegador do celular (Safari ou Chrome) e tente de novo.", "copiar": "Copiar o link da página", "conversar": "Prefiro conversar antes", "dias_bolha": "Estes são os dias em que posso receber você. Escolha o que for melhor.", "mes_ant": "Mês anterior", "mes_seg": "Mês seguinte", "sem_dias_pre": "Ainda não há dias livres neste mês. Veja o mês seguinte, ou", "fale": "fale comigo", "toque": "Toque num dia para ver as horas.", "combinado": "Combinado.", "quantas": "Quantas sessões você quer reservar?", "o_que": "O que você quer reservar?", "onde": "Onde prefere?", "lugar": "Lugar", "morada": "A sua morada", "morada_ph": "Rua, número, andar, código postal", "morada_nota": "A morada só serve para chegar até você. É apagada sozinha dois dias depois da sessão.", "zona_rot": "Onde fica a sua casa?", "wa_bolha": "E o seu WhatsApp? É por ele que posso falar com você se precisar.", "tel": "Telefone (WhatsApp)", "politica_pre": "Ao pedir, você concorda com a", "politica_link": "política de cancelamento", "politica_pos": ". Uso estes dados só para cuidar das suas sessões.", "recebi": "Recebi o seu pedido. Obrigado.", "quando_sinal": "Quando o sinal chegar, confirmo o horário. Se não chegar em 24 horas, o horário volta a ficar livre para outra pessoa.", "avisar_wa": "Avisar pelo WhatsApp que enviei", "suas": "As suas sessões", "antes": "Antes", "claro": "Deixo tudo claro para nós dois.", "bem": "E se não estiver bem no dia da sessão, é só me dizer. Cuidar de você vem primeiro.", "cont1": "Prefere conversar antes? Sem problema.", "cont2": "Escolha o canal que for mais fácil para você. Já deixei uma mensagem escrita; pode mudar o texto antes de enviar.", "nav_aria": "Navegação da reserva", "voltar": "Voltar", "voltar_ant": "Voltar ao passo anterior", "continuar": "Continuar", "sinais_m": "{s} para as meditações, ou de {m} se incluir massagem", "oferta_m": "Ofereço meditação individual, de {d} minutos, e massagem, de {m} minutos, aqui em Lisboa.", "desconto": "Até {ate} tenho um preço de lançamento: {p}% de desconto {nas}para quem reservar.", "nas_med": "nas meditações ", "de_min": "{nome} de {min} min", "casa_zona": "Em sua casa · {z}", "sem_acr": "sem acréscimo", "orc": "orçamento à parte", "a_comb": "a combinar", "casa_visita": "Em sua casa, por visita", "validos": "Pacotes válidos por", "meses": "{n} meses", "msg": "Olá, {n}! Gostaria de saber mais sobre {o}.", "o_sess": "as sessões", "o_mm": "a meditação e a massagem", "o_mp": "a meditação presencial", "ass_mm": "Meditação e massagem", "ass_mp": "Meditação presencial", "r1": "Para confirmar a sessão, peço um sinal de {s}, que entra no valor. Você paga por MB Way para o {mb}, e o restante na hora.", "r2": "Até {h} horas antes, você pode cancelar sem custo, e eu devolvo o sinal.", "r3": "Com menos de {h} horas, remarco uma vez, sem custo, se eu tiver outro horário livre. Se preferir cancelar, o sinal não é devolvido.", "r4": "Se você não puder vir e não avisar, o sinal não é devolvido e a sessão conta como realizada.", "r5": "Se chegar mais tarde, a sessão termina no horário previsto.", "r6": "Se eu precisar cancelar, aviso assim que souber e remarcamos sem custo. Se não for possível, devolvo o valor.", "r7": "Nos pacotes, cada sessão segue estas mesmas regras. Cada pacote vale por {m} meses, a partir da primeira sessão.", "r8": "Você cancela direto em \"As minhas sessões\", nesta página.", "perfil": "Perfil", "voltar_perfil": "Voltar ao perfil", "p_conhecer": "Passo 1 de 4 · Conhecer", "ver_dias": "Ver dias e horários", "p_conta": "Passo 2 de 4 · Sua conta", "google": "Continuar com o Google", "p_dia": "Passo 2 de 4 · Dia e hora", "p_det": "Passo 3 de 4 · Detalhes", "pedir": "Pedir esta sessão", "p_feito": "Passo 4 de 4 · Pedido enviado", "ver_minhas": "Ver as minhas sessões", "outra": "Marcar outra sessão", "entendi": "Entendi", "copiado": "Link copiado. Cole no navegador.", "e_fechou": "Tudo bem. Quando quiser, é só tentar de novo.", "e_bloq": "O navegador bloqueou a janela do Google. Permita janelas deste site e tente de novo.", "e_rede": "Parece que a ligação à internet falhou. Tente de novo daqui a pouco.", "e_app": "Não deu para entrar por aqui. Abra a página no navegador do celular e tente de novo.", "e_login": "Não consegui abrir o login. Tente de novo, ou fale comigo se continuar.", "dia_aria": "{n} de {mes}, {livres}", "n_livres": "{n} horários livres", "sem_hor": "sem horários", "dia_frase": "Na {wd}, dia {n}, {disp} Que horas ficam melhor?", "livre_todo": "estou livre o dia todo.", "a_partir": "consigo a partir das {h}:00.", "escolha": "{wd}, {n} de {mes}, às {h}:00", "z_viagem": "{z}: a viagem, o alojamento e a alimentação ficam por sua conta, além das sessões. Depois do pedido, falamos por chamada ou mensagem e fazemos o orçamento juntos; o sinal só se envia depois disso. Esta visita ocupa-me o dia inteiro.", "z_comb": "{z}: o valor da deslocação combina-se por mensagem antes de confirmar. O sinal só se envia depois disso.", "casa_inc": " Inclui {v} de deslocação.", "resto": " Agora paga só o sinal de {s}; no dia, os {r} que faltam.", "resto1": " Agora paga só o sinal de {s}; no dia da primeira, os {r} que faltam.", "um": "Uma {o} de {min} minutos: {t}.", "o_mass": "massagem", "o_ind": "sessão individual", "combo": "{f} {ma} minutos de massagem e, logo a seguir, {me} de meditação. São {tot} minutos na mesma visita: {t}.", "pacote": "O pacote de {nome} custa {v}.", "n_sess": "{n} sessões", "cada_med": " Cada meditação dura {me} minutos{mass}.", "cada_mass": " e cada massagem, {ma}", "primeira": " Este é o horário da primeira; as outras combinamos por mensagem.", "casa_mais": " Em sua casa são mais {v} por visita: com a primeira, o total fica em {t}.", "e_tel": "Escreva o seu número de WhatsApp, por favor.", "e_morada": "Falta a sua morada, para eu conseguir chegar até você.", "e_zona": "Diga-me onde fica a sua casa, para eu saber quanto tempo demoro a chegar.", "enviando": "Enviando…", "e_zona_tempo": "Para esta zona ({z}) preciso de mais tempo livre nesse dia, {q}, e já não o tenho. Volte e escolha outro dia, por favor.", "dia_inteiro": "o dia inteiro", "antes_depois": "antes e depois da sessão", "e_ocupado": "Este horário acabou de ser reservado por outra pessoa, ou houve um problema de ligação. Volte e escolha outro, por favor.", "f_desloc": "Vou falar consigo por WhatsApp para combinarmos a deslocação ({z}{v}). Só depois disso envia o sinal de {s} por MB Way.", "f_viagem": ": viagem, alojamento e alimentação", "f_sinal": "Para confirmar, envie o sinal de {s} por MB Way para o {mb}. No dia, faltam {r}.", "wa_enviei": "Olá, {n}! Pedi a sessão de {e}{pl} e enviei o sinal de {s} por MB Way.", "st_feita": "feita", "st_falta": "não compareceu", "st_cancelada": "cancelada", "st_reemb": "cancelada, sinal devolvido", "st_lib": "não confirmada (sem sinal)", "dia_mes": "{n} de {mes}", "dep_abrir": "Deixar um depoimento", "dep_como": "Como foi a sessão de {q}?", "dep_assinar": "Como quer assinar", "dep_nota": "Aparece na página depois de aprovado. Só com as suas palavras, e pode apagá-lo quando quiser.", "dep_enviar": "Enviar depoimento", "dep_ok": "Depoimento enviado. Obrigado!", "dep_mais": "Escreva um pouco mais, por favor.", "e_enviar": "Não consegui enviar agora. Tente de novo.", "e_ler": "Não consegui ler as suas sessões agora. Tente de novo daqui a pouco.", "nenhuma": "Ainda não tem nenhuma sessão marcada comigo. Quando quiser, é só escolher um dia.", "esta": "Esta é a sua sessão comigo:", "estas": "Estas são as suas sessões comigo:", "espera": "à espera do sinal", "confirmada": "confirmada", "servico": "Serviço", "cancelar": "Preciso cancelar", "remarcar": "Prefiro remarcar", "wa_remarcar": "Olá, {n}! Gostaria de remarcar a sessão de {t}.", "devolvo": "Faltam mais de {h} horas: devolvo o sinal de {s}.", "sem_sinal": "Ainda não enviou o sinal, por isso não há nada a devolver.", "nao_devolve": "Faltam menos de {h} horas, por isso o sinal não é devolvido. Se preferir, posso remarcar uma vez.", "motivo": "Quer contar o que aconteceu? (opcional)", "sim": "Sim, cancelar", "manter": "Não, manter a sessão", "cancelada": "Sessão de {t} cancelada. Tudo bem, acontece.", "devolucao": " Faço a devolução do sinal assim que puder.", "e_cancelar": "Não consegui cancelar agora. Tente de novo, ou fale comigo no WhatsApp.", "indisp": "Esta página de reserva não está disponível. Pode ainda não ter sido aprovada, ou o endereço mudou.", "inicio": "Ir para o início", "titulo_pro": "Reservar com {n} · NeuroMedit", "oferta_pro": "Ofereço sessões individuais de {d} minutos{c}.", "em_cid": ", em {c}", "ola_minhas": "Olá, {n}.", "combinamos": "Combinamos depois"}, "en": {"topo_minhas": "My sessions", "carregar": "One moment…", "pausa1": "I'm not taking new in-person session requests right now.", "pausa2": "If you'd like to talk, just write to me. I'll reply as soon as I can.", "falar_wa": "Talk on WhatsApp", "ola": "So good to have you here.", "ola_n": "So good to have you here, {n}.", "oferta_lucas": "I offer private meditation sessions of {d} minutes, here in Lisbon.", "locais_pre": "We can meet in one of these places:", "locais_pos": ". We choose together.", "locais_vazio": "a place to be arranged", "sinal_pre": "To confirm the time, I ask for a deposit of", "sinal_pos": ", which counts towards the price. You pay by MB Way, and the rest on the day.", "canc_pre": "Cancelling and rescheduling is simple.", "canc_link": "See how it works", "aviso_pratica": "This is a meditation and wellbeing practice. It isn't therapy or treatment, and it doesn't replace a psychologist or doctor.", "aviso_conta": "To book, you'll need a NeuroMedit account. It's quick: it's created with your Google account.", "quer_ver": "Want to see when I'm free?", "en1": "Thank you for your interest. To book a time, you need a NeuroMedit account.", "en2": "If you don't have one yet, it's created now with your Google account, with no new password. If you already have one, just sign in.", "en3": "That way your sessions are saved, and you don't have to fill anything in again next time.", "app_aviso": "It looks like you opened this link inside another app, like WhatsApp or Instagram. Google doesn't allow signing in here. Open the page in your phone's browser (Safari or Chrome) and try again.", "copiar": "Copy the page link", "conversar": "I'd rather talk first", "dias_bolha": "These are the days I can see you. Choose whichever suits you best.", "mes_ant": "Previous month", "mes_seg": "Next month", "sem_dias_pre": "No free days this month yet. Check next month, or", "fale": "talk to me", "toque": "Tap a day to see the times.", "combinado": "Great.", "quantas": "How many sessions would you like to book?", "o_que": "What would you like to book?", "onde": "Where would you prefer?", "lugar": "Place", "morada": "Your address", "morada_ph": "Street, number, floor, postcode", "morada_nota": "Your address is only used to get to you. It's deleted automatically two days after the session.", "zona_rot": "Where is your home?", "wa_bolha": "And your WhatsApp? That's how I can reach you if needed.", "tel": "Phone (WhatsApp)", "politica_pre": "By booking, you agree to the", "politica_link": "cancellation policy", "politica_pos": ". I only use this data to take care of your sessions.", "recebi": "I've received your request. Thank you.", "quando_sinal": "When the deposit arrives, I'll confirm the time. If it doesn't arrive within 24 hours, the time becomes free again for someone else.", "avisar_wa": "Tell me on WhatsApp that you've sent it", "suas": "Your sessions", "antes": "Past", "claro": "Everything clear, for both of us.", "bem": "And if you're not feeling well on the day, just tell me. Taking care of you comes first.", "cont1": "Would you rather talk first? No problem.", "cont2": "Choose whichever channel is easiest for you. I've already written a message; you can change it before sending.", "nav_aria": "Booking navigation", "voltar": "Back", "voltar_ant": "Back to the previous step", "continuar": "Continue", "sinais_m": "{s} for meditations, or {m} if it includes massage", "oferta_m": "I offer private meditation sessions of {d} minutes, and massage of {m} minutes, here in Lisbon.", "desconto": "Until {ate} I have a launch price: {p}% off {nas}for anyone who books.", "nas_med": "meditations ", "de_min": "{nome} of {min} min", "casa_zona": "At your home · {z}", "sem_acr": "no extra cost", "orc": "quoted separately", "a_comb": "to be arranged", "casa_visita": "At your home, per visit", "validos": "Packages valid for", "meses": "{n} months", "msg": "Hi {n}! I'd like to know more about {o}.", "o_sess": "your sessions", "o_mm": "the meditation and massage", "o_mp": "the in-person meditation", "ass_mm": "Meditation and massage", "ass_mp": "In-person meditation", "r1": "To confirm the session, I ask for a deposit of {s}, which counts towards the price. You pay by MB Way to {mb}, and the rest on the day.", "r2": "Up to {h} hours before, you can cancel at no cost, and I'll refund the deposit.", "r3": "With less than {h} hours' notice, I'll reschedule once at no cost if I have another free time. If you'd rather cancel, the deposit isn't refunded.", "r4": "If you can't come and don't let me know, the deposit isn't refunded and the session counts as done.", "r5": "If you arrive late, the session ends at the planned time.", "r6": "If I need to cancel, I'll let you know as soon as I can and we'll reschedule at no cost. If that isn't possible, I'll refund the full amount.", "r7": "In packages, each session follows these same rules. Each package is valid for {m} months from the first session.", "r8": "You can cancel directly in \"My sessions\", on this page.", "perfil": "Profile", "voltar_perfil": "Back to the profile", "p_conhecer": "Step 1 of 4 · Get to know", "ver_dias": "See days and times", "p_conta": "Step 2 of 4 · Your account", "google": "Continue with Google", "p_dia": "Step 2 of 4 · Day and time", "p_det": "Step 3 of 4 · Details", "pedir": "Request this session", "p_feito": "Step 4 of 4 · Request sent", "ver_minhas": "See my sessions", "outra": "Book another session", "entendi": "Got it", "copiado": "Link copied. Paste it in your browser.", "e_fechou": "That's fine. Whenever you're ready, just try again.", "e_bloq": "Your browser blocked the Google window. Allow pop-ups for this site and try again.", "e_rede": "It looks like the internet connection failed. Try again in a moment.", "e_app": "Signing in didn't work here. Open the page in your phone's browser and try again.", "e_login": "I couldn't open the sign-in. Try again, or talk to me if it keeps happening.", "dia_aria": "{mes} {n}, {livres}", "n_livres": "{n} free times", "sem_hor": "no free times", "dia_frase": "On {wd} {n}, {disp} What time works best?", "livre_todo": "I'm free all day.", "a_partir": "I'm available from {h}:00.", "escolha": "{wd}, {n} {mes}, at {h}:00", "z_viagem": "{z}: travel, accommodation and meals are on you, on top of the sessions. After your request, we'll talk by call or message and put the quote together; the deposit is only sent after that. This visit takes my whole day.", "z_comb": "{z}: the travel cost is agreed by message before confirming. The deposit is only sent after that.", "casa_inc": " Includes {v} for travel.", "resto": " You only pay the {s} deposit now; the remaining {r} on the day.", "resto1": " You only pay the {s} deposit now; the remaining {r} on the day of the first one.", "um": "One {o} of {min} minutes: {t}.", "o_mass": "massage", "o_ind": "private session", "combo": "{f} {ma} minutes of massage, followed by {me} of meditation. That's {tot} minutes in the same visit: {t}.", "pacote": "The package of {nome} costs {v}.", "n_sess": "{n} sessions", "cada_med": " Each meditation lasts {me} minutes{mass}.", "cada_mass": " and each massage {ma}", "primeira": " This is the time for the first one; we'll arrange the others by message.", "casa_mais": " At your home it's {v} more per visit: with the first one, the total comes to {t}.", "e_tel": "Please write your WhatsApp number.", "e_morada": "Your address is missing, so I can get to you.", "e_zona": "Tell me where your home is, so I know how long it takes me to get there.", "enviando": "Sending…", "e_zona_tempo": "For this area ({z}) I need more free time that day, {q}, and I no longer have it. Please go back and choose another day.", "dia_inteiro": "the whole day", "antes_depois": "before and after the session", "e_ocupado": "This time was just booked by someone else, or there was a connection problem. Please go back and choose another.", "f_desloc": "I'll message you on WhatsApp so we can arrange the travel ({z}{v}). Only after that do you send the {s} deposit by MB Way.", "f_viagem": ": travel, accommodation and meals", "f_sinal": "To confirm, send the {s} deposit by MB Way to {mb}. On the day, {r} remains.", "wa_enviei": "Hi {n}! I booked the session on {e}{pl} and sent the {s} deposit by MB Way.", "st_feita": "done", "st_falta": "didn't attend", "st_cancelada": "cancelled", "st_reemb": "cancelled, deposit refunded", "st_lib": "not confirmed (no deposit)", "dia_mes": "{n} {mes}", "dep_abrir": "Leave a testimonial", "dep_como": "How was the session on {q}?", "dep_assinar": "How would you like to sign", "dep_nota": "It appears on the page after it's approved. Only in your own words, and you can delete it whenever you like.", "dep_enviar": "Send testimonial", "dep_ok": "Testimonial sent. Thank you!", "dep_mais": "Please write a little more.", "e_enviar": "I couldn't send it right now. Please try again.", "e_ler": "I couldn't load your sessions right now. Try again in a moment.", "nenhuma": "You don't have any sessions booked with me yet. Whenever you like, just choose a day.", "esta": "This is your session with me:", "estas": "These are your sessions with me:", "espera": "waiting for deposit", "confirmada": "confirmed", "servico": "Service", "cancelar": "I need to cancel", "remarcar": "I'd rather reschedule", "wa_remarcar": "Hi {n}! I'd like to reschedule the session on {t}.", "devolvo": "More than {h} hours to go: I'll refund the {s} deposit.", "sem_sinal": "You haven't sent the deposit yet, so there's nothing to refund.", "nao_devolve": "Less than {h} hours to go, so the deposit isn't refunded. If you prefer, I can reschedule once.", "motivo": "Would you like to tell me what happened? (optional)", "sim": "Yes, cancel", "manter": "No, keep the session", "cancelada": "Session on {t} cancelled. That's fine, it happens.", "devolucao": " I'll refund the deposit as soon as I can.", "e_cancelar": "I couldn't cancel right now. Try again, or talk to me on WhatsApp.", "indisp": "This booking page isn't available. It may not have been approved yet, or the address has changed.", "inicio": "Go to the home page", "titulo_pro": "Book with {n} · NeuroMedit", "oferta_pro": "I offer private sessions of {d} minutes{c}.", "em_cid": ", in {c}", "ola_minhas": "Hi, {n}.", "combinamos": "We'll arrange it later"}});
+    document.querySelectorAll("[data-r]").forEach((n) => { if (n.dataset.rAttr) n.setAttribute(n.dataset.rAttr, T(n.dataset.r)); else n.textContent = T(n.dataset.r); });
+    document.documentElement.lang = lingua() === "pt" ? "pt" : lingua();
+    document.querySelectorAll("[data-semana-curta] span").forEach((s, i) => { s.textContent = nomeDia((i + 1) % 7, "short").replace(/\.$/, "").toLowerCase(); });
+    recarregarAoMudar();
 
     const $ = (s) => document.querySelector(s);
     const $$ = (s) => document.querySelectorAll(s);
-    const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-    const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+    const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(locale(), { month: "long" }).toLowerCase());
+    const SEMANA = [0, 1, 2, 3, 4, 5, 6].map((i) => nomeDia(i).toLowerCase());
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
     const hoje = new Date();
     const st = { cfg: null, p: null, user: undefined, ano: hoje.getFullYear(), mes: hoje.getMonth(), agenda: {}, ocupados: new Set(),
@@ -268,50 +277,44 @@
     }
     function preencherTextos() {
       const c = st.cfg, p = st.p;
-      const du = $("[data-duracao]"); if (du) du.textContent = c.duracao;
-      const locais = Object.keys(c.locais || {}).filter((k) => c.locais[k]).map((k) => (k === "Casa do Ser" ? k : k.charAt(0).toLowerCase() + k.slice(1)));
-      $("[data-locais]").textContent = locais.length ? locais.join(", ") : "um lugar a combinar";
-      const sinais = p.comMassagem ? `${euro(c.sinal)} para as meditações, ou de ${euro(c.sinalMassagem)} se incluir massagem` : euro(c.sinal);
+      if (!PRO) $("[data-oferta]").textContent = T("oferta_lucas", { d: c.duracao });
+      const locais = Object.keys(c.locais || {}).filter((k) => c.locais[k]).map(localVisivel).map((k) => (k === "Casa do Ser" ? k : k.charAt(0).toLowerCase() + k.slice(1)));
+      $("[data-locais]").textContent = locais.length ? locais.join(", ") : T("locais_vazio");
+      const sinais = p.comMassagem ? T("sinais_m", { s: euro(c.sinal), m: euro(c.sinalMassagem) }) : euro(c.sinal);
       $("[data-sinal]").textContent = sinais;
-      if (p.comMassagem && !PRO) $("[data-oferta]").textContent = `Ofereço meditação individual, de ${c.duracao} minutos, e massagem, de ${c.duracaoMassagem} minutos, aqui em Lisboa.`;
+      if (p.comMassagem && !PRO) $("[data-oferta]").textContent = T("oferta_m", { d: c.duracao, m: c.duracaoMassagem });
       if (p.desconto) {
-        const ate = p.ate.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
-        $("[data-desconto]").textContent = `Até ${ate} tenho um preço de lançamento: ${p.desconto}% de desconto ${p.comMassagem ? "nas meditações " : ""}para quem reservar.`;
+        const ate = p.ate.toLocaleDateString(locale(), { day: "numeric", month: "long" });
+        $("[data-desconto]").textContent = T("desconto", { ate, p: p.desconto, nas: p.comMassagem ? T("nas_med") : "" });
         $("[data-desconto]").hidden = false;
       }
-      $("[data-precos]").innerHTML = p.planos.map((pl) =>
-        `<div class="linha"><span>${pl.tempo ? `${pl.titulo ? `<strong>${pl.titulo}</strong><br>` : ""}${pl.nome}<br><small class="tempo">${pl.tempo}</small>` : `${pl.nome} de ${pl.min} min`}</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
+      $("[data-precos]").innerHTML = p.planos.map(planoVisivel).map((pl) =>
+        `<div class="linha"><span>${pl.tempo ? `${pl.titulo ? `<strong>${pl.titulo}</strong><br>` : ""}${pl.nome}<br><small class="tempo">${pl.tempo}</small>` : T("de_min", { nome: pl.nome, min: pl.min })}</span><span>${pl.antes ? `<span class="antes">${euro(pl.antes)}</span>` : ""}${euro(pl.valor)}</span></div>`
       ).join("") + (zonasAtivas(c).length
-        ? zonasAtivas(c).map((z) => `<div class="linha"><span>Em sua casa · ${z.nome}<br><small class="tempo">${z.onde}</small></span><span>${z.tipo === "fixo" ? (c.suplementoCasa + acrescimoZona(z) > 0 ? `+${euro(c.suplementoCasa + acrescimoZona(z))}` : "sem acréscimo") : z.tipo === "viagem" ? "orçamento à parte" : "a combinar"}</span></div>`).join("")
-        : (c.suplementoCasa > 0 ? `<div class="linha"><span>Em sua casa, por visita</span><span>+${euro(c.suplementoCasa)}</span></div>` : "")) + (p.planos.length > 1 ? `<div class="linha"><span>Pacotes válidos por</span><span>${c.validadePacoteMeses} meses</span></div>` : "");
-      const msg = `Olá, ${NOME}! Gostaria de saber mais sobre ${PRO ? "as sessões" : p.comMassagem ? "a meditação e a massagem" : "a meditação presencial"}.`;
+        ? zonasAtivas(c).map((z) => `<div class="linha"><span>${T("casa_zona", { z: zonaVisivel(z).nome })}<br><small class="tempo">${zonaVisivel(z).onde}</small></span><span>${z.tipo === "fixo" ? (c.suplementoCasa + acrescimoZona(z) > 0 ? `+${euro(c.suplementoCasa + acrescimoZona(z))}` : T("sem_acr")) : z.tipo === "viagem" ? T("orc") : T("a_comb")}</span></div>`).join("")
+        : (c.suplementoCasa > 0 ? `<div class="linha"><span>${T("casa_visita")}</span><span>+${euro(c.suplementoCasa)}</span></div>` : "")) + (p.planos.length > 1 ? `<div class="linha"><span>${T("validos")}</span><span>${T("meses", { n: c.validadePacoteMeses })}</span></div>` : "");
+      const msg = T("msg", { n: NOME, o: PRO ? T("o_sess") : p.comMassagem ? T("o_mm") : T("o_mp") });
       $$("[data-wa]").forEach((a) => { a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; });
       const mail = $("[data-mail]");
-      mail.href = `mailto:${c.emailAvisos}?subject=${encodeURIComponent(p.comMassagem ? "Meditação e massagem" : "Meditação presencial")}&body=${encodeURIComponent(msg)}`;
+      mail.href = `mailto:${c.emailAvisos}?subject=${encodeURIComponent(p.comMassagem ? T("ass_mm") : T("ass_mp"))}&body=${encodeURIComponent(msg)}`;
       mail.textContent = `E-mail · ${c.emailAvisos}`;
       $("[data-regras]").innerHTML = [
-        `Para confirmar a sessão, peço um sinal de ${sinais}, que entra no valor. Você paga por MB Way para o ${c.mbway}, e o restante na hora.`,
-        `Até ${c.cancelarAteHoras} horas antes, você pode cancelar sem custo, e eu devolvo o sinal.`,
-        `Com menos de ${c.cancelarAteHoras} horas, remarco uma vez, sem custo, se eu tiver outro horário livre. Se preferir cancelar, o sinal não é devolvido.`,
-        `Se você não puder vir e não avisar, o sinal não é devolvido e a sessão conta como realizada.`,
-        `Se chegar mais tarde, a sessão termina no horário previsto.`,
-        `Se eu precisar cancelar, aviso assim que souber e remarcamos sem custo. Se não for possível, devolvo o valor.`,
-        `Nos pacotes, cada sessão segue estas mesmas regras. Cada pacote vale por ${c.validadePacoteMeses} meses, a partir da primeira sessão.`,
-        `Você cancela direto em "As minhas sessões", nesta página.`
-      ].map((t) => `<li>${t}</li>`).join("");
+        T("r1", { s: sinais, mb: c.mbway }), T("r2", { h: c.cancelarAteHoras }), T("r3", { h: c.cancelarAteHoras }), T("r4"), T("r5"), T("r6"),
+        T("r7", { m: c.validadePacoteMeses }), T("r8")
+      ].map((t) => `<li>${t.replace(/</g, "&lt;")}</li>`).join("");
     }
 
     // ---------- navegação por passos (o botão voltar do navegador também funciona)
     const PASSOS = {
-      convite:  { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: "Perfil", rotuloVoltar: "Voltar ao perfil", progresso: "Passo 1 de 4 · Conhecer", principal: "Ver dias e horários", acao: () => ir(st.user ? "dias" : "entrar") },
-      entrar:   { voltar: "convite", progresso: "Passo 2 de 4 · Sua conta", textoVoltar: "", principal: "Continuar com o Google", google: true, acao: entrar },
-      dias:     { voltar: "convite", progresso: "Passo 2 de 4 · Dia e hora", principal: "Continuar", acao: () => ir("detalhes"), ativo: () => st.hora != null },
-      detalhes: { voltar: "dias", progresso: "Passo 3 de 4 · Detalhes", principal: "Pedir esta sessão", acao: pedir },
-      feito:    { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: "Perfil", rotuloVoltar: "Voltar ao perfil", progresso: "Passo 4 de 4 · Pedido enviado", principal: "Ver as minhas sessões", acao: () => ir("minhas") },
-      minhas:   { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: "Perfil", rotuloVoltar: "Voltar ao perfil", principal: "Marcar outra sessão", acao: () => ir("dias") },
-      politica: { voltar: "anterior", principal: "Entendi", acao: () => voltarAnterior() },
+      convite:  { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: T("perfil"), rotuloVoltar: T("voltar_perfil"), progresso: T("p_conhecer"), principal: T("ver_dias"), acao: () => ir(st.user ? "dias" : "entrar") },
+      entrar:   { voltar: "convite", progresso: T("p_conta"), textoVoltar: "", principal: T("google"), google: true, acao: entrar },
+      dias:     { voltar: "convite", progresso: T("p_dia"), principal: T("continuar"), acao: () => ir("detalhes"), ativo: () => st.hora != null },
+      detalhes: { voltar: "dias", progresso: T("p_det"), principal: T("pedir"), acao: pedir },
+      feito:    { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: T("perfil"), rotuloVoltar: T("voltar_perfil"), progresso: T("p_feito"), principal: T("ver_minhas"), acao: () => ir("minhas") },
+      minhas:   { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: T("perfil"), rotuloVoltar: T("voltar_perfil"), principal: T("outra"), acao: () => ir("dias") },
+      politica: { voltar: "anterior", principal: T("entendi"), acao: () => voltarAnterior() },
       contato:  { voltar: "anterior", principal: null },
-      pausa:    { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: "Perfil", rotuloVoltar: "Voltar ao perfil", principal: null }
+      pausa:    { voltar: () => { location.href = comPro("perfil.html", PRO); }, textoVoltar: T("perfil"), rotuloVoltar: T("voltar_perfil"), principal: null }
     };
     function ir(passo) { if (location.hash !== "#" + passo) location.hash = passo; else mostrar(); }
     function voltarAnterior() { ir(st.ultimo && st.ultimo !== location.hash.slice(1) ? st.ultimo : "convite"); }
@@ -337,8 +340,8 @@
         else pr.textContent = cfg.principal;
         pr.disabled = cfg.ativo ? !cfg.ativo() : false;
       }
-      $("[data-voltar]").setAttribute("aria-label", cfg.rotuloVoltar || "Voltar ao passo anterior");
-      $("[data-voltar-texto]").textContent = cfg.textoVoltar ?? "Voltar";
+      $("[data-voltar]").setAttribute("aria-label", cfg.rotuloVoltar || T("voltar_ant"));
+      $("[data-voltar-texto]").textContent = cfg.textoVoltar ?? T("voltar");
       $("[data-progresso]").textContent = cfg.progresso || "";
       window.scrollTo(0, 0);
       const sec = document.querySelector(`[data-passo="${passo}"]`);
@@ -378,7 +381,7 @@
     $("[data-copiar-link]").hidden = !emApp;
     $("[data-copiar-link]").addEventListener("click", async (ev) => {
       const bt = ev.currentTarget, url = location.origin + location.pathname;
-      try { await navigator.clipboard.writeText(url); bt.textContent = "Link copiado. Cole no navegador."; }
+      try { await navigator.clipboard.writeText(url); bt.textContent = T("copiado"); }
       catch (e) { bt.textContent = url; }
     });
     async function entrar() {
@@ -387,12 +390,12 @@
       try { await signInWithPopup(auth, p); }
       catch (e) {
         const c = e?.code || "";
-        if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") erro.textContent = "Tudo bem. Quando quiser, é só tentar de novo.";
-        else if (c === "auth/popup-blocked") erro.textContent = "O navegador bloqueou a janela do Google. Permita janelas deste site e tente de novo.";
-        else if (c === "auth/network-request-failed") erro.textContent = "Parece que a ligação à internet falhou. Tente de novo daqui a pouco.";
+        if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") erro.textContent = T("e_fechou");
+        else if (c === "auth/popup-blocked") erro.textContent = T("e_bloq");
+        else if (c === "auth/network-request-failed") erro.textContent = T("e_rede");
         else erro.textContent = emApp
-          ? "Não deu para entrar por aqui. Abra a página no navegador do celular e tente de novo."
-          : "Não consegui abrir o login. Tente de novo, ou fale comigo se continuar.";
+          ? T("e_app")
+          : T("e_login");
       }
     }
 
@@ -422,7 +425,7 @@
         b.className = "dia" + (livres.length ? " tem" : "") + (n === st.dia ? " sel" : "");
         b.disabled = !livres.length;
         b.setAttribute("aria-pressed", n === st.dia ? "true" : "false");
-        b.setAttribute("aria-label", `${n} de ${MESES[st.mes]}, ${livres.length ? livres.length + " horários livres" : "sem horários"}`);
+        b.setAttribute("aria-label", T("dia_aria", { n, mes: MESES[st.mes], livres: livres.length ? T("n_livres", { n: livres.length }) : T("sem_hor") }));
         if (livres.length) { algum = true; b.addEventListener("click", () => { st.dia = n; st.hora = null; desenharMes(); desenharHoras(); }); }
         g.append(b);
       }
@@ -434,10 +437,10 @@
     function desenharHoras() {
       const lista = $("[data-horas-lista]"); lista.textContent = "";
       $("[data-escolha-curta]").hidden = st.hora == null;
-      if (st.dia == null) { $("[data-dia-frase]").textContent = "Toque num dia para ver as horas."; atualizarPrincipal(); return; }
+      if (st.dia == null) { $("[data-dia-frase]").textContent = T("toque"); atualizarPrincipal(); return; }
       const wd = SEMANA[new Date(st.ano, st.mes, st.dia).getDay()];
       const d = st.agenda[st.dia];
-      $("[data-dia-frase]").textContent = `Na ${wd}, dia ${st.dia}, ` + (d.k === "free" ? "estou livre o dia todo." : `consigo a partir das ${pad2(d.h)}:00.`) + " Que horas ficam melhor?";
+      $("[data-dia-frase]").textContent = T("dia_frase", { wd, n: st.dia, disp: d.k === "free" ? T("livre_todo") : T("a_partir", { h: pad2(d.h) }) });
       livresDe(st.dia).forEach((h) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "pill"; b.textContent = `${pad2(h)}:00`;
@@ -450,7 +453,7 @@
       if (window.innerWidth < 720 && st.hora == null) $("[data-dia-frase]").scrollIntoView({ behavior: "smooth", block: "center" });
     }
     function atualizarPrincipal() { if (st.atual === "dias") $("[data-principal]").disabled = st.hora == null; }
-    const textoEscolha = () => `${cap(SEMANA[new Date(st.ano, st.mes, st.dia).getDay()])}, ${st.dia} de ${MESES[st.mes]}, às ${pad2(st.hora)}:00`;
+    const textoEscolha = () => T("escolha", { wd: cap(SEMANA[new Date(st.ano, st.mes, st.dia).getDay()]), n: st.dia, mes: MESES[st.mes], h: pad2(st.hora) });
     function mudarMes(d) {
       const m = new Date(st.ano, st.mes + d, 1);
       st.ano = m.getFullYear(); st.mes = m.getMonth(); st.dia = null; st.hora = null;
@@ -464,8 +467,8 @@
       $("[data-escolha]").textContent = textoEscolha();
       const box = $("[data-planos]"); box.textContent = "";
       box.classList.toggle("opcoes--servicos", st.p.comMassagem);
-      if (st.p.comMassagem) $("[data-pergunta-plano]").textContent = "O que você quer reservar?";
-      st.p.planos.forEach((pl) => {
+      if (st.p.comMassagem) $("[data-pergunta-plano]").textContent = T("o_que");
+      st.p.planos.map(planoVisivel).forEach((pl) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "pill"; b.setAttribute("aria-pressed", pl.id === st.plano ? "true" : "false");
         b.innerHTML = pl.titulo ? `<strong>${pl.titulo}</strong><small>${pl.nome}</small><small class="tempo">${pl.tempo}</small>${euro(pl.valor)}` : `<small>${pl.nome}</small>${pl.tempo ? `<small class="tempo">${pl.tempo}</small>` : ""}${euro(pl.valor)}`;
@@ -474,11 +477,11 @@
       });
       const sel = $("[data-local]");
       if (!sel.options.length) {
-        Object.keys(st.cfg.locais || {}).filter((k) => st.cfg.locais[k]).forEach((k) => sel.append(new Option(k, k)));
-        sel.append(new Option("Combinamos depois", "A combinar"));
+        Object.keys(st.cfg.locais || {}).filter((k) => st.cfg.locais[k]).forEach((k) => sel.append(new Option(localVisivel(k), k)));
+        sel.append(new Option(T("combinamos"), "A combinar"));
         // Deslocações por zona (dez 2026): a pessoa diz onde fica a casa e vê logo o que isso muda.
         const zsel = $("[data-zona]"), zonas = zonasAtivas(st.cfg);
-        zonas.forEach((z) => zsel.append(new Option(`${z.nome} (${z.onde}): ${textoZona(z)}`, z.id)));
+        zonas.forEach((z) => zsel.append(new Option(`${zonaVisivel(z).nome} (${zonaVisivel(z).onde}): ${textoZona(z)}`, z.id)));
         zsel.addEventListener("change", notaPlano);
         const mostrarMorada = () => {
           const on = emCasa(sel.value);
@@ -504,38 +507,39 @@
       if (!n) return;
       n.hidden = !z || z.tipo === "fixo";
       n.textContent = !z ? "" : z.tipo === "viagem"
-        ? `${z.nome}: a viagem, o alojamento e a alimentação ficam por sua conta, além das sessões. Depois do pedido, falamos por chamada ou mensagem e fazemos o orçamento juntos; o sinal só se envia depois disso. Esta visita ocupa-me o dia inteiro.`
+        ? T("z_viagem", { z: zonaVisivel(z).nome })
         : z.tipo === "combinar"
-        ? `${z.nome}: o valor da deslocação combina-se por mensagem antes de confirmar. O sinal só se envia depois disso.`
+        ? T("z_comb", { z: zonaVisivel(z).nome })
         : "";
     }
     function notaPlano() {
       notaZona();
-      const pl = st.p.planos.find((x) => x.id === st.plano), sup = suplemento(), total = pl.valor + sup;
-      const casa = sup ? ` Inclui ${euro(sup)} de deslocação.` : "";
+      const pl = planoVisivel(st.p.planos.find((x) => x.id === st.plano)), sup = suplemento(), total = pl.valor + sup;
+      const casa = sup ? T("casa_inc", { v: euro(sup) }) : "";
       const sinal = sinalDe(st.cfg, pl);
-      const resto = ` Agora paga só o sinal de ${euro(sinal)}; no dia, os ${euro(total - sinal)} que faltam.`;
+      const resto = T("resto", { s: euro(sinal), r: euro(total - sinal) });
       let t;
-      if (pl.n === 1) t = `Uma ${pl.massagem ? "massagem" : "sessão individual"} de ${pl.min} minutos: ${euro(total)}.${casa}${resto}`;
-      else if (pl.visitas === 1) t = `${pl.frase} ${st.cfg.duracaoMassagem} minutos de massagem e, logo a seguir, ${st.cfg.duracao} de meditação. São ${st.cfg.duracaoMassagem + st.cfg.duracao} minutos na mesma visita: ${euro(total)}.${casa}${resto}`;
-      else t = `${pl.frase ? pl.frase + " " : ""}O pacote de ${st.p.comMassagem ? pl.nome : `${pl.n} sessões`} custa ${euro(pl.valor)}.${st.p.comMassagem ? ` Cada meditação dura ${st.cfg.duracao} minutos${pl.massagem ? ` e cada massagem, ${st.cfg.duracaoMassagem}` : ""}.` : ""} Este é o horário da primeira; as outras combinamos por mensagem.`
-        + (sup ? ` Em sua casa são mais ${euro(sup)} por visita: com a primeira, o total fica em ${euro(total)}.` : "")
-        + resto.replace("no dia,", "no dia da primeira,");
+      if (pl.n === 1) t = T("um", { o: pl.massagem ? T("o_mass") : T("o_ind"), min: pl.min, t: euro(total) }) + casa + resto;
+      else if (pl.visitas === 1) t = T("combo", { f: pl.frase, ma: st.cfg.duracaoMassagem, me: st.cfg.duracao, tot: st.cfg.duracaoMassagem + st.cfg.duracao, t: euro(total) }) + casa + resto;
+      else t = (pl.frase ? pl.frase + " " : "") + T("pacote", { nome: st.p.comMassagem ? pl.nome : T("n_sess", { n: pl.n }), v: euro(pl.valor) })
+        + (st.p.comMassagem ? T("cada_med", { me: st.cfg.duracao, mass: pl.massagem ? T("cada_mass", { ma: st.cfg.duracaoMassagem }) : "" }) : "") + T("primeira")
+        + (sup ? T("casa_mais", { v: euro(sup), t: euro(total) }) : "")
+        + T("resto1", { s: euro(sinal), r: euro(total - sinal) });
       $("[data-plano-nota]").textContent = t;
     }
     async function pedir() {
       const erro = $("[data-erro]"); erro.textContent = "";
       const tel = $("[data-tel]").value.trim();
-      if (tel.replace(/\D/g, "").length < 9) { erro.textContent = "Escreva o seu número de WhatsApp, por favor."; $("[data-tel]").focus(); return; }
+      if (tel.replace(/\D/g, "").length < 9) { erro.textContent = T("e_tel"); $("[data-tel]").focus(); return; }
       const pl = st.p.planos.find((x) => x.id === st.plano);
       const sup = suplemento(), total = pl.valor + sup, sinal = sinalDe(st.cfg, pl);
       const data = chaveDia(st.ano, st.mes, st.dia), hora = `${pad2(st.hora)}:00`;
       const slotId = `${prefixoSlot(PRO)}${data}_${pad2(st.hora)}`;
       const local = $("[data-local]").value;
       const morada = emCasa(local) ? $("[data-morada]").value.trim() : "";
-      if (emCasa(local) && !morada) { erro.textContent = "Falta a sua morada, para eu conseguir chegar até você."; $("[data-morada]").focus(); return; }
+      if (emCasa(local) && !morada) { erro.textContent = T("e_morada"); $("[data-morada]").focus(); return; }
       const zona = zonaEscolhida();
-      if (emCasa(local) && zonasAtivas(st.cfg).length && !zona) { erro.textContent = "Diga-me onde fica a sua casa, para eu saber quanto tempo demoro a chegar."; $("[data-zona]").focus(); return; }
+      if (emCasa(local) && zonasAtivas(st.cfg).length && !zona) { erro.textContent = T("e_zona"); $("[data-zona]").focus(); return; }
       // A viagem também ocupa a agenda: estas horas ficam presas com o pedido e soltam-se com ele.
       const slotsExtra = horasDaDeslocacao(zona, st.hora).map((h) => `${prefixoSlot(PRO)}${data}_${pad2(h)}`);
       const bRef = doc(collection(db, "bookings"));
@@ -550,25 +554,25 @@
         ...(zona ? { zona: zona.nome, deslocacao: zona.tipo } : {}), ...(slotsExtra.length ? { slotsExtra } : {}),
         ...(PRO ? { proId: PRO } : {}), ...(morada ? { moradaCliente: morada } : {})
       });
-      const pr = $("[data-principal]"); pr.disabled = true; pr.textContent = "Enviando…";
+      const pr = $("[data-principal]"); pr.disabled = true; pr.textContent = T("enviando");
       try {
         await lote.commit();
       } catch (e) {
-        pr.disabled = false; pr.textContent = "Pedir esta sessão";
+        pr.disabled = false; pr.textContent = T("pedir");
         erro.textContent = slotsExtra.length
-          ? `Para esta zona (${zona.nome}) preciso de mais tempo livre nesse dia, ${zona.bloco === "dia" ? "o dia inteiro" : "antes e depois da sessão"}, e já não o tenho. Volte e escolha outro dia, por favor.`
-          : "Este horário acabou de ser reservado por outra pessoa, ou houve um problema de ligação. Volte e escolha outro, por favor.";
+          ? T("e_zona_tempo", { z: zonaVisivel(zona).nome, q: zona.bloco === "dia" ? T("dia_inteiro") : T("antes_depois") })
+          : T("e_ocupado");
         st.mesCarregado = null; st.hora = null;
         return;
       }
       const escolha = textoEscolha();
       st.feito = true;
-      $("[data-feito-resumo]").textContent = `${escolha} · ${nomePlano(pl)} · ${euro(total)}`;
+      $("[data-feito-resumo]").textContent = `${escolha} · ${nomePlano(planoVisivel(pl))} · ${euro(total)}`;
       $("[data-feito-sinal]").textContent = zona && zona.tipo !== "fixo"
-        ? `Vou falar consigo por WhatsApp para combinarmos a deslocação (${zona.nome}${zona.tipo === "viagem" ? ": viagem, alojamento e alimentação" : ""}). Só depois disso envia o sinal de ${euro(sinal)} por MB Way.`
-        : `Para confirmar, envie o sinal de ${euro(sinal)} por MB Way para o ${st.cfg.mbway}. No dia, faltam ${euro(total - sinal)}.`;
+        ? T("f_desloc", { z: zonaVisivel(zona).nome, v: zona.tipo === "viagem" ? T("f_viagem") : "", s: euro(sinal) })
+        : T("f_sinal", { s: euro(sinal), mb: st.cfg.mbway, r: euro(total - sinal) });
       const a = $("[data-mbway-wa]");
-      a.href = waLink(`Olá, ${NOME}! Pedi a sessão de ${escolha}${st.p.comMassagem ? ` (${nomePlano(pl)})` : ""} e enviei o sinal de ${euro(sinal)} por MB Way.`);
+      a.href = waLink(T("wa_enviei", { n: NOME, e: escolha, pl: st.p.comMassagem ? ` (${nomePlano(planoVisivel(pl))})` : "", s: euro(sinal) }));
       a.target = "_blank"; a.rel = "noopener";
       st.mesCarregado = null; st.dia = null; st.hora = null;
       ir("feito");
@@ -581,7 +585,7 @@
         return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       } catch (e) { return null; }
     }
-    const ESTADO_ANTES = { realizada: "feita", falta: "não compareceu", cancelada: "cancelada", reembolsada: "cancelada, sinal devolvido", libertada: "não confirmada (sem sinal)" };
+    const ESTADO_ANTES = { realizada: T("st_feita"), falta: T("st_falta"), cancelada: T("st_cancelada"), reembolsada: T("st_reemb"), libertada: T("st_lib") };
     function desenharAnteriores(todas) {
       const antes = todas.filter((b) => !(["pedida", "confirmada"].includes(b.estado) && new Date(`${b.data}T${b.hora}`) > new Date()))
         .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora)).slice(0, 10);
@@ -589,11 +593,11 @@
       antes.forEach((b) => {
         const q = new Date(`${b.data}T${b.hora}`);
         const l = document.createElement("div"); l.className = "linha";
-        const a = document.createElement("span"); a.textContent = `${q.getDate()} de ${MESES[q.getMonth()]}, ${b.hora}`;
-        const c = document.createElement("span"); c.textContent = ESTADO_ANTES[b.estado] || (b.estado === "confirmada" ? "feita" : b.estado);
+        const a = document.createElement("span"); a.textContent = `${T("dia_mes", { n: q.getDate(), mes: MESES[q.getMonth()] })}, ${b.hora}`;
+        const c = document.createElement("span"); c.textContent = ESTADO_ANTES[b.estado] || (b.estado === "confirmada" ? T("st_feita") : b.estado);
         l.append(a, c); box.append(l);
         // Depoimento (nov 2026): só de uma sessão feita, com este profissional, uma vez por sessão.
-        if (["confirmada", "realizada"].includes(b.estado) && (b.proId || "") === PRO) box.append(depoimentoDe(b, `${q.getDate()} de ${MESES[q.getMonth()]}`));
+        if (["confirmada", "realizada"].includes(b.estado) && (b.proId || "") === PRO) box.append(depoimentoDe(b, T("dia_mes", { n: q.getDate(), mes: MESES[q.getMonth()] })));
       });
       $("[data-minhas-antes]").hidden = !antes.length;
     }
@@ -601,77 +605,77 @@
     /** "Deixar um depoimento" sobre uma sessão feita. Vai para o profissional aprovar antes de aparecer na página. */
     function depoimentoDe(b, quando) {
       const caixa = document.createElement("div"); caixa.className = "dep";
-      const abrir = document.createElement("button"); abrir.type = "button"; abrir.className = "btn btn--link dep-abrir"; abrir.textContent = "Deixar um depoimento";
+      const abrir = document.createElement("button"); abrir.type = "button"; abrir.className = "btn btn--link dep-abrir"; abrir.textContent = T("dep_abrir");
       const form = document.createElement("div"); form.className = "empilhar"; form.hidden = true;
-      const rot = document.createElement("label"); rot.className = "rotulo"; rot.textContent = `Como foi a sessão de ${quando}?`;
+      const rot = document.createElement("label"); rot.className = "rotulo"; rot.textContent = T("dep_como", { q: quando });
       const texto = document.createElement("textarea"); texto.className = "campo"; texto.rows = 3; texto.maxLength = 300;
       texto.style.padding = "12px 16px"; texto.style.minHeight = "0"; rot.append(texto);
-      const rotN = document.createElement("label"); rotN.className = "rotulo"; rotN.textContent = "Como quer assinar";
+      const rotN = document.createElement("label"); rotN.className = "rotulo"; rotN.textContent = T("dep_assinar");
       const nome = document.createElement("input"); nome.className = "campo"; nome.maxLength = 40;
       const partes = (st.user.displayName || "").trim().split(/\s+/);
       nome.value = partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0]}.` : (partes[0] || "");
       rotN.append(nome);
-      const nota = document.createElement("p"); nota.className = "nota"; nota.textContent = "Aparece na página depois de aprovado. Só com as suas palavras, e pode apagá-lo quando quiser.";
-      const enviar = document.createElement("button"); enviar.type = "button"; enviar.className = "btn btn--primary"; enviar.textContent = "Enviar depoimento";
+      const nota = document.createElement("p"); nota.className = "nota"; nota.textContent = T("dep_nota");
+      const enviar = document.createElement("button"); enviar.type = "button"; enviar.className = "btn btn--primary"; enviar.textContent = T("dep_enviar");
       const estado = document.createElement("p"); estado.className = "nota"; estado.setAttribute("aria-live", "polite");
       form.append(rot, rotN, nota, enviar);
       caixa.append(abrir, form, estado);
       const ref = doc(db, "depoimentos", b.id);
-      getDoc(ref).then((s) => { if (s.exists()) { abrir.hidden = true; estado.textContent = s.data().estado === "pendente" ? "Depoimento enviado. Obrigado!" : ""; } }).catch(() => {});
+      getDoc(ref).then((s) => { if (s.exists()) { abrir.hidden = true; estado.textContent = s.data().estado === "pendente" ? T("dep_ok") : ""; } }).catch(() => {});
       abrir.addEventListener("click", () => { form.hidden = !form.hidden; if (!form.hidden) texto.focus(); });
       enviar.addEventListener("click", async () => {
         const t = texto.value.trim(), n = nome.value.trim();
-        if (t.length < 10) { estado.textContent = "Escreva um pouco mais, por favor."; texto.focus(); return; }
+        if (t.length < 10) { estado.textContent = T("dep_mais"); texto.focus(); return; }
         if (!n) { nome.focus(); return; }
         enviar.disabled = true;
         try {
           await setDoc(ref, { bookingId: b.id, proId: b.proId || "", userId: st.user.uid, nome: n, texto: t, criadoEm: serverTimestamp(), estado: "pendente" });
-          form.hidden = true; abrir.hidden = true; estado.textContent = "Depoimento enviado. Obrigado!";
-        } catch (e) { enviar.disabled = false; estado.textContent = "Não consegui enviar agora. Tente de novo."; }
+          form.hidden = true; abrir.hidden = true; estado.textContent = T("dep_ok");
+        } catch (e) { enviar.disabled = false; estado.textContent = T("e_enviar"); }
       });
       return caixa;
     }
 
     async function desenharMinhas() {
       const intro = $("[data-minhas-intro]"), box = $("[data-minhas-lista]");
-      intro.textContent = "Um momento…"; box.textContent = "";
+      intro.textContent = T("carregar"); box.textContent = "";
       const todas = await lerMinhas();
-      if (todas === null) { intro.textContent = "Não consegui ler as suas sessões agora. Tente de novo daqui a pouco."; return; }
+      if (todas === null) { intro.textContent = T("e_ler"); return; }
       desenharAnteriores(todas);
       const lista = todas.filter((b) => ["pedida", "confirmada"].includes(b.estado) && new Date(`${b.data}T${b.hora}`) > new Date())
         .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
-      if (!lista.length) { intro.textContent = "Ainda não tem nenhuma sessão marcada comigo. Quando quiser, é só escolher um dia."; return; }
-      intro.textContent = lista.length === 1 ? "Esta é a sua sessão comigo:" : "Estas são as suas sessões comigo:";
+      if (!lista.length) { intro.textContent = T("nenhuma"); return; }
+      intro.textContent = lista.length === 1 ? T("esta") : T("estas");
       lista.forEach((b) => {
         const quando = new Date(`${b.data}T${b.hora}`);
         const card = document.createElement("div"); card.className = "card";
-        const titulo = `${cap(SEMANA[quando.getDay()])}, ${quando.getDate()} de ${MESES[quando.getMonth()]}, às ${b.hora}`;
-        card.innerHTML = `<div class="linha"><span></span><span>${b.estado === "pedida" ? "à espera do sinal" : "confirmada"}</span></div><div class="linha"><span>Lugar</span><span></span></div>`;
+        const titulo = T("escolha", { wd: cap(SEMANA[quando.getDay()]), n: quando.getDate(), mes: MESES[quando.getMonth()], h: b.hora.slice(0, 2) });
+        card.innerHTML = `<div class="linha"><span></span><span>${b.estado === "pedida" ? T("espera") : T("confirmada")}</span></div><div class="linha"><span>${T("lugar")}</span><span></span></div>`;
         if (b.servico) {
           const l = document.createElement("div"); l.className = "linha";
-          const r = document.createElement("span"); r.textContent = "Serviço";
+          const r = document.createElement("span"); r.textContent = T("servico");
           const v = document.createElement("span"); v.textContent = b.servico;
           l.append(r, v); card.append(l);
         }
         card.querySelectorAll(".linha span")[0].textContent = titulo;
-        card.querySelectorAll(".linha span")[3].textContent = b.local || "A combinar";
+        card.querySelectorAll(".linha span")[3].textContent = b.local === "A combinar" || !b.local ? T("combinamos") : localVisivel(b.local);
         const horasAntes = (quando - new Date()) / 3600000;
         const semCusto = horasAntes >= st.cfg.cancelarAteHoras;
         const acoes = document.createElement("div"); acoes.className = "empilhar"; acoes.style.marginTop = "12px";
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn--secondary"; btn.textContent = "Preciso cancelar";
-        const rem = document.createElement("a"); rem.className = "btn btn--link"; rem.textContent = "Prefiro remarcar"; rem.target = "_blank"; rem.rel = "noopener";
-        rem.href = waLink(`Olá, ${NOME}! Gostaria de remarcar a sessão de ${titulo}.`);
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn--secondary"; btn.textContent = T("cancelar");
+        const rem = document.createElement("a"); rem.className = "btn btn--link"; rem.textContent = T("remarcar"); rem.target = "_blank"; rem.rel = "noopener";
+        rem.href = waLink(T("wa_remarcar", { n: NOME, t: titulo }));
         const conf = document.createElement("div"); conf.hidden = true; conf.className = "empilhar";
         const nota = document.createElement("p"); nota.className = "nota";
         nota.textContent = semCusto
-          ? (b.estado === "confirmada" ? `Faltam mais de ${st.cfg.cancelarAteHoras} horas: devolvo o sinal de ${euro(b.sinal)}.` : "Ainda não enviou o sinal, por isso não há nada a devolver.")
-          : `Faltam menos de ${st.cfg.cancelarAteHoras} horas, por isso o sinal não é devolvido. Se preferir, posso remarcar uma vez.`;
-        const rot = document.createElement("label"); rot.className = "rotulo"; rot.textContent = "Quer contar o que aconteceu? (opcional)";
+          ? (b.estado === "confirmada" ? T("devolvo", { h: st.cfg.cancelarAteHoras, s: euro(b.sinal) }) : T("sem_sinal"))
+          : T("nao_devolve", { h: st.cfg.cancelarAteHoras });
+        const rot = document.createElement("label"); rot.className = "rotulo"; rot.textContent = T("motivo");
         const motivo = document.createElement("textarea"); motivo.className = "campo"; motivo.rows = 2; motivo.maxLength = 300;
         motivo.style.padding = "12px 16px"; motivo.style.minHeight = "0"; rot.append(motivo);
-        const sim = document.createElement("button"); sim.type = "button"; sim.className = "btn btn--primary"; sim.textContent = "Sim, cancelar";
+        const sim = document.createElement("button"); sim.type = "button"; sim.className = "btn btn--primary"; sim.textContent = T("sim");
         conf.append(nota, rot, sim);
-        btn.addEventListener("click", () => { conf.hidden = !conf.hidden; btn.textContent = conf.hidden ? "Preciso cancelar" : "Não, manter a sessão"; });
+        btn.addEventListener("click", () => { conf.hidden = !conf.hidden; btn.textContent = conf.hidden ? T("cancelar") : T("manter"); });
         sim.addEventListener("click", async () => {
           sim.disabled = true;
           try {
@@ -680,12 +684,12 @@
             for (const id of b.slotsExtra || []) await deleteDoc(doc(db, "slots", id)).catch(() => {});
             card.innerHTML = "";
             const p = document.createElement("p"); p.className = "nota";
-            p.textContent = `Sessão de ${titulo} cancelada. Tudo bem, acontece.` + (semCusto && b.estado === "confirmada" ? " Faço a devolução do sinal assim que puder." : "");
+            p.textContent = T("cancelada", { t: titulo }) + (semCusto && b.estado === "confirmada" ? T("devolucao") : "");
             card.append(p);
             st.mesCarregado = null;
           } catch (e) {
             sim.disabled = false;
-            nota.textContent = "Não consegui cancelar agora. Tente de novo, ou fale comigo no WhatsApp.";
+            nota.textContent = T("e_cancelar");
           }
         });
         acoes.append(btn, conf, rem);
@@ -705,7 +709,7 @@
         // Profissional que não existe ou ainda não foi aprovado: nada para reservar.
         st.cfg.receberPedidos = false;
         const pausa = $('[data-passo="pausa"]');
-        pausa.innerHTML = '<div class="bolha">Esta página de reserva não está disponível. Pode ainda não ter sido aprovada, ou o endereço mudou.</div><div class="empilhar"><a class="btn btn--secondary" href="home.html">Ir para o início</a></div>';
+        pausa.innerHTML = `<div class="bolha">${T("indisp")}</div><div class="empilhar"><a class="btn btn--secondary" href="home.html">${T("inicio")}</a></div>`;
       }
       if (perfil?.nome) {
         NOME = perfil.nome.split(" ")[0];
@@ -717,11 +721,11 @@
         linkPerfil.href = comPro("perfil.html", PRO);
         linkPerfil.textContent = perfil.nome;
         alvoNome.append(linkPerfil);
-        document.title = `Reservar com ${perfil.nome} · NeuroMedit`;
+        document.title = T("titulo_pro", { n: perfil.nome });
       }
       // Texto geral para outros profissionais; o aviso sobre a prática só aparece se o profissional o escreveu.
-      $("[data-oferta]").textContent = `Ofereço sessões individuais de ${st.cfg.duracao} minutos${perfil?.cidade ? `, em ${perfil.cidade}` : ""}.`;
-      if (st.cfg.avisoPratica) $("[data-aviso-pratica]").textContent = st.cfg.avisoPratica;
+      $("[data-oferta]").textContent = T("oferta_pro", { d: st.cfg.duracao, c: perfil?.cidade ? T("em_cid", { c: perfil.cidade }) : "" });
+      if (st.cfg.avisoPratica) $("[data-aviso-pratica]").textContent = st.cfg.avisoPratica === AVISO_BEM_ESTAR ? T("aviso_pratica") : st.cfg.avisoPratica;
       else $("[data-aviso-pratica]").hidden = true;
     }
     st.p = precos(st.cfg);
@@ -731,8 +735,8 @@
       $("[data-topo-conta]").hidden = !user;
       $("[data-aviso-conta]").hidden = !!user;
       const primeiro = (user?.displayName || "").split(" ")[0];
-      $("[data-ola]").textContent = primeiro ? `Que bom ter você aqui, ${primeiro}.` : "Que bom ter você aqui.";
-      $("[data-minhas-ola]").textContent = primeiro ? `Olá, ${primeiro}.` : "As suas sessões";
+      $("[data-ola]").textContent = primeiro ? T("ola_n", { n: primeiro }) : T("ola");
+      $("[data-minhas-ola]").textContent = primeiro ? T("ola_minhas", { n: primeiro }) : T("suas");
     }
     // Se o estado da conta não chegar a tempo (navegação privada, bloqueadores), tratamos como visitante.
     const semResposta = setTimeout(() => { if (st.user === undefined) { aplicarConta(null); mostrar(); } }, 4000);

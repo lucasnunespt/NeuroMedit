@@ -254,7 +254,7 @@
   <script type="module">
     import { lerPerfil, linkRota } from "./perfil-dados.js";
     import { pintarAulas } from "./aulas.js";
-    import { lerAjustes, lerAgenda, lerOcupados, horasLivres, precos, nomePlano, euro, pad2, proDaPagina, comPro } from "./reservas-dados.js";
+    import { lerAjustes, lerAgenda, lerOcupados, horasLivres, precos, nomePlano, planoVisivel, localVisivel, euro, pad2, proDaPagina, comPro } from "./reservas-dados.js";
     import { auth, db, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "./firebase-init.js";
     import { collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { prosAprovados } from "./conta-pro.js";
@@ -327,7 +327,7 @@
       const box = $("[data-sessoes]");
       box.textContent = "";
       box.append(el("span", "chip", T("chip_ind", { min: cfg.duracao, valor: euro(pr.planos[0].valor) })));
-      pr.planos.slice(1).forEach((pl) => box.append(el("span", "chip", `${nomePlano(pl)} · ${pl.tempo ? `${pl.tempo} · ` : ""}${euro(pl.valor)}`)));
+      pr.planos.slice(1).map(planoVisivel).forEach((pl) => box.append(el("span", "chip", `${nomePlano(pl)} · ${pl.tempo ? `${pl.tempo} · ` : ""}${euro(pl.valor)}`)));
       const ate = pr.ate ? pr.ate.toLocaleDateString(locale(), { day: "numeric", month: "long" }) : "";
       $("[data-preco]").textContent =
         T("preco", { min: cfg.duracao, valor: euro(pr.planos[0].valor) }) +
@@ -343,7 +343,7 @@
       // Local com morada: LocationCard com "Como chegar". Os outros juntos num só cartão, com a nota uma vez.
       nomes.filter((n) => moradas[n]).forEach((nome) => {
         const c = el("div", "cartao local");
-        const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(nome);
+        const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(localVisivel(nome));
         const a = el("a", "btn btn--secondary button"); a.href = linkRota(moradas[nome]); a.target = "_blank"; a.rel = "noopener";
         a.innerHTML = ICO.rota; a.append(T("chegar"));
         c.append(t, el("p", "texto", moradas[nome]), a);
@@ -361,7 +361,7 @@
         const c = el("div", "cartao local");
         const t = el("div", "local-nome"); t.innerHTML = ICO.pin; t.append(outros.length === nomes.length ? (p.cidade ? T("em", { cidade: p.cidade }) : T("encontramos")) : T("tambem"));
         const chips = el("div", "chips");
-        outros.forEach((n) => chips.append(el("span", "chip", n)));
+        outros.forEach((n) => chips.append(el("span", "chip", localVisivel(n))));
         c.append(t, chips, el("p", "texto", T("ponto")));
         box.append(c);
       }

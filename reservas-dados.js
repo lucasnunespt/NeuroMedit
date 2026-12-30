@@ -10,6 +10,7 @@
 import { db, doc, getDoc } from "./firebase-init.js";
 import { collection, getDocs, query, where, documentId } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { PADRAO, PADRAO_PRO, comServicosNovos } from "./painel-ajustes.js";
+import { lingua } from "./lingua.js";
 
 export const pad2 = (n) => String(n).padStart(2, "0");
 export const chaveMes = (a, m) => `${a}-${pad2(m + 1)}`;
@@ -94,10 +95,46 @@ export function horasDaDeslocacao(z, h) {
 /** Como a pessoa lê o custo da deslocação de uma zona. */
 export function textoZona(z, euroFn = euro) {
   if (!z) return "";
-  if (z.tipo === "viagem") return "orçamento a combinar: viagem, alojamento e alimentação por sua conta";
-  if (z.tipo === "combinar") return "deslocação a combinar";
+  const pt = lingua() === "pt";
+  if (z.tipo === "viagem") return pt ? "orçamento a combinar: viagem, alojamento e alimentação por sua conta" : "quote to be agreed: travel, accommodation and meals at your expense";
+  if (z.tipo === "combinar") return pt ? "deslocação a combinar" : "travel cost to be agreed";
   const a = acrescimoZona(z);
-  return a ? `+${euroFn(a)} de deslocação` : "sem acréscimo";
+  return a ? (pt ? `+${euroFn(a)} de deslocação` : `+${euroFn(a)} for travel`) : (pt ? "sem acréscimo" : "no extra cost");
+}
+
+/* ---------- O que a pessoa lê, na língua dela (dez 2026) ----------
+   Os planos e as zonas guardam-se em português (o pedido e o painel leem-nos assim); estas funções só mudam o que se mostra. */
+const PLANO_EN = [
+  [/^Começar$/, "Begin"], [/^Soltar$/, "Release"], [/^Cuidar$/, "Care"],
+  [/^Para criar o hábito de parar\.$/, "To build the habit of pausing."],
+  [/^O corpo solta primeiro\. A mente acompanha\.$/, "The body lets go first. The mind follows."],
+  [/^Um tempo só seu, que continua\.$/, "Time just for you, that keeps going."],
+  [/\bmassagens\b/g, "massages"], [/\bmassagem\b/g, "massage"], [/\bmeditações\b/g, "meditations"], [/\bmeditação\b/g, "meditation"],
+  [/\bsessões\b/g, "sessions"], [/\bsessão\b/g, "session"], [/ min cada$/, " min each"], [/, na mesma visita$/, ", same visit"]
+];
+const emIngles = (s) => (s ? PLANO_EN.reduce((r, [de, para]) => r.replace(de, para), s) : s);
+export function planoVisivel(pl) {
+  if (!pl || lingua() === "pt") return pl;
+  return { ...pl, nome: emIngles(pl.nome), titulo: emIngles(pl.titulo), frase: emIngles(pl.frase), tempo: emIngles(pl.tempo) };
+}
+const ZONAS_EN = {
+  lisboa: { nome: "Lisboa", onde: "Lisboa, Amadora, Oeiras, Loures, Odivelas" },
+  "margem-sul": { nome: "South Bank", onde: "Almada, Seixal, Barreiro, Moita, Montijo, Alcochete" },
+  setubal: { nome: "Setúbal", onde: "Setúbal, Palmela, Sesimbra" },
+  porto: { nome: "Porto", onde: "Porto and the North" },
+  fora: { nome: "Outside Portugal", onde: "Madrid and other cities" }
+};
+const LOCAIS_EN = { "No meu espaço": "In my space", "Parque ou natureza": "Park or nature", "Praia": "Beach",
+  "Em sua casa (eu vou até você)": "At your home (I come to you)", "Consultório": "Treatment room", "Ao ar livre": "Outdoors",
+  "Em casa do cliente": "At the client's home", "Online": "Online", "A combinar": "To be arranged" };
+/** O nome de um local na língua de quem lê (os nomes próprios, como "Casa do Ser", ficam iguais). */
+export const localVisivel = (n) => (lingua() === "pt" ? n : LOCAIS_EN[n] || n);
+/** As zonas que vêm por omissão têm nome em inglês; as que o profissional escreveu ficam como estão. */
+export function zonaVisivel(z) {
+  if (!z || lingua() === "pt") return z || {};
+  const en = ZONAS_EN[z.id];
+  const padrao = { lisboa: "Lisboa", "margem-sul": "Margem Sul", setubal: "Setúbal", porto: "Porto", fora: "Fora de Portugal" }[z.id];
+  return en && z.nome === padrao ? { ...z, ...en } : z;
 }
 
 /** O sinal de um plano: o da massagem para tudo o que a inclui, o normal para o resto. */

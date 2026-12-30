@@ -7,7 +7,8 @@
  */
 import { euro } from "./reservas-dados.js";
 
-const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const LOC = ((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt").startsWith("pt") ? "pt-PT" : "en-GB"; // painel em PT ou EN (dez 2026)
+const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(LOC, { month: "long" }).toLowerCase());
 
 export function iniciarDinheiro(raiz, obterLista) {
   const hoje = new Date();

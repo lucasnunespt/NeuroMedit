@@ -659,7 +659,7 @@
       if (chave === diaMostrado) return;
       diaMostrado = chave;
       document.querySelector("[data-hoje]").textContent =
-        agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
+        agora.toLocaleDateString(((localStorage.getItem("neuromedit-language") || "pt").startsWith("pt") ? "pt-PT" : "en-GB"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
       document.querySelector("[data-visao]").textContent = mensagemDoDia(agora);
       if (lista) desenharTudo();
     }
@@ -945,6 +945,7 @@
       setTimeout(ir, 300);
     }
   </script>
+  <script type="module" src="painel-en.js"></script>
   <script src="nav-global.js" defer></script>
 </body>
 </html>

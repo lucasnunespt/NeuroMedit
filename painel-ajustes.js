@@ -24,11 +24,11 @@ export const PADRAO = {
   combo23: 275, // Cuidar: 2 massagens + 3 meditações
   suplementoCasa: 20, // por visita, quando a sessão é em casa do cliente
   // Deslocações por zona (dez 2026), quando a sessão é em casa do cliente. Em cima do suplemento:
-  // fixo = acréscimo conhecido; combinar = o Lucas responde com o valor; viagem = a pessoa paga transporte e alojamento.
+  // fixo = acréscimo conhecido; combinar = o Lucas responde com o valor; viagem = a pessoa paga viagem, alojamento e alimentação, e o orçamento combina-se (sem o suplemento de casa).
   // bloco = o tempo que a deslocação tira da agenda: nada (só a folga normal), 1h antes e depois, meio dia, ou o dia inteiro.
   zonas: [
     { id: "lisboa", nome: "Lisboa", onde: "Lisboa, Amadora, Oeiras, Loures, Odivelas", tipo: "fixo", acrescimo: 0, bloco: "nada", ativa: true },
-    { id: "margem-sul", nome: "Margem Sul", onde: "Almada, Seixal, Barreiro, Moita, Montijo, Alcochete", tipo: "fixo", acrescimo: 10, bloco: "1h", ativa: true },
+    { id: "margem-sul", nome: "Margem Sul", onde: "Almada, Seixal, Barreiro, Moita, Montijo, Alcochete", tipo: "fixo", acrescimo: 20, bloco: "1h", ativa: true },
     { id: "setubal", nome: "Setúbal", onde: "Setúbal, Palmela, Sesimbra", tipo: "combinar", acrescimo: 0, bloco: "meio", ativa: true },
     { id: "porto", nome: "Porto", onde: "Porto e o Norte", tipo: "viagem", acrescimo: 0, bloco: "dia", ativa: true },
     { id: "fora", nome: "Fora de Portugal", onde: "Madrid e outras cidades", tipo: "viagem", acrescimo: 0, bloco: "dia", ativa: true }
@@ -221,7 +221,7 @@ export function iniciarAjustes(raiz) {
   // ---------- deslocações por zona (dez 2026)
   const zonasBox = raiz.querySelector("[data-aj-zonas]");
   if (pro) raiz.querySelector("[data-aj-zonas-bloco]")?.remove(); // por agora, só o Lucas
-  const TIPOS = [["fixo", "Acréscimo fixo"], ["combinar", "A combinar"], ["viagem", "Viagem paga pela pessoa"]];
+  const TIPOS = [["fixo", "Acréscimo fixo"], ["combinar", "A combinar"], ["viagem", "Viagem paga pela pessoa (orçamento)"]];
   const BLOCOS = [["nada", "Só a folga normal"], ["1h", "1 hora antes e depois"], ["meio", "Meio dia"], ["dia", "O dia inteiro"]];
   function pintarZonas() {
     if (!zonasBox || pro) return;

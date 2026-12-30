@@ -38,6 +38,10 @@
   --easing-calm: cubic-bezier(0.22, 1, 0.36, 1);
   --rise-distance: 12px;
   --duration-breath: 11s; /* a respiração-mestra: o único loop permitido */
+
+  /* Campanha "your new room" (dez 2026): verde-água, só na palavra "room" da room.html.
+     Misturado com --text para ter contraste em qualquer tema. Não usar noutros sítios. */
+  --room-mint: #79bbae;
 }
 
 /* accent-light e accent-light-hover (design system, nov 2026): o acento de cada tema, mais claro.

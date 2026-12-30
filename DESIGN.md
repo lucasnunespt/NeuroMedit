@@ -28,6 +28,10 @@ No artifact, os ficheiros que contam são:
 
 `tokens.css` (carregado antes de qualquer outra folha) define as variáveis dos tokens que não mudam com o tema: `--radius-pill`, `--radius-chip`, `--control-height`, `--button-pad-x`, `--font-sans`, `--font-serif`, `--luz-gold`, `--luz-gold-soft`, `--luz-glow-core`, `--luz-glow-mid` e `--glow-gold`. As cores e sombras por tema continuam em `theme-sync.css` e no CSS de cada página.
 
+### Token de campanha
+
+- `--room-mint` (#79bbae, igual em todos os temas). Proposto e aprovado pelo Lucas a 30 dez 2026 para a campanha "your new room" (`room.html`), dirigida a professores que ficam sem estúdio. Só pinta a palavra "room", sempre em `color-mix` com `--text`, para ter contraste de texto grande em temas claros e escuros. Não usar noutros componentes nem como acento. Se a campanha acabar, sai daqui.
+
 ## Temas
 
 Os nomes dos tokens são sempre os mesmos; só os valores mudam com o tema (`theme-sync.js`): `calm` (padrão), `dawn`, `day`, `evening`, `night`, `late-night` e `luz`. Uma regra de CSS nunca deve depender de um tema específico através de um valor literal.

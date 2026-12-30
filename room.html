@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NeuroMedit is your new room · Para professores</title>
+  <meta name="description" content="For yoga and meditation teachers in Lisbon: your own page with classes, schedules and bookings. No commissions.">
+  <meta property="og:title" content="NeuroMedit is your new room">
+  <meta property="og:description" content="Your page, your classes, your students. For yoga and meditation teachers in Lisbon.">
+  <meta property="og:image" content="assets/room/perfil.webp">
+  <link rel="icon" href="assets/neuromedit-symbol-vector.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="theme-sync.css">
+  <script src="theme-sync.js"></script>
+  <style>
+    /* Página de divulgação "your new room" (dez 2026), para professores que ficam sem estúdio.
+       Componentes do design system: Button, CartaoVitrine (imagem do produto sem texto), LinhaIcone, Chip. Só tokens.
+       A única cor nova é --room-mint, token de campanha proposto no DESIGN.md: só na palavra "room".
+       NN/g: um só botão primário por ecrã; títulos que se leem em diagonal; texto curto e concreto. */
+    body { margin: 0; font-family: var(--font-sans); color: var(--text); line-height: 1.6;
+      background: linear-gradient(to bottom, var(--bg), var(--bg-soft)); }
+    a { color: var(--link-text); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+    .room-pagina { box-sizing: border-box; width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter) 120px; }
+    section { padding: 56px 0; }
+    section + section { border-top: 1px solid var(--line); }
+    .rotulo { margin: 0 0 8px; color: var(--text-soft); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1, h2 { margin: 0; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+    h1 { font-size: clamp(2.3rem, 7vw, 4rem); }
+    h2 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); margin-bottom: 12px; }
+    .lead { margin: 16px 0 0; max-width: 34rem; color: var(--text-soft); font-size: 1.1rem; line-height: 1.7; }
+    .lead-centro { margin-left: auto; margin-right: auto; }
+
+    /* A palavra "room": o verde-água da campanha a passar para o tom do texto do tema.
+       Em temas claros escurece (contraste para texto grande); em temas escuros clareia até quase branco. */
+    .room { background: linear-gradient(100deg, color-mix(in srgb, var(--room-mint) 45%, var(--text)), color-mix(in srgb, var(--room-mint) 70%, var(--text)));
+      -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+    @supports not (background-clip: text) { .room { color: color-mix(in srgb, var(--room-mint) 50%, var(--text)); background: none; } }
+
+    /* Hero: centrado no telemóvel, duas colunas no ecrã grande. */
+    .hero { display: grid; gap: 40px; align-items: center; padding-top: 40px; text-align: center; }
+    .hero .lead { margin-left: auto; margin-right: auto; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 1.1fr 1fr; text-align: left; }
+      .hero .lead { margin-left: 0; }
+      .hero .acoes { justify-content: flex-start; }
+    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-height); padding: 0 var(--button-pad-x);
+      border-radius: var(--radius-pill); border: 1px solid transparent; font: inherit; font-weight: 600; text-decoration: none;
+      transition: transform var(--duration-quick) var(--easing-calm), box-shadow var(--duration-quick) var(--easing-calm); }
+    .btn--primary { background: var(--accent); color: var(--button-text); box-shadow: var(--shadow-soft); }
+    .btn--secondary { background: transparent; color: var(--text); border-color: var(--line); }
+    .btn:hover { transform: translateY(-1px); }
+
+    /* CartaoVitrine: o produto em imagem, sem texto por cima. Moldura com a proporção de um telemóvel. */
+    .ecras { position: relative; display: flex; justify-content: center; gap: 16px; }
+    .ecra { margin: 0; width: min(46%, 240px); aspect-ratio: 549 / 1118; border-radius: var(--radius-lg); overflow: hidden;
+      border: 6px solid var(--surface-strong); background: var(--surface); box-shadow: var(--shadow-card); }
+    .ecra img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .hero .ecra:nth-child(2) { transform: translateY(32px); }
+
+    /* LinhaIcone: ícone num círculo, nome e uma frase. */
+    .linhas { display: grid; gap: 24px; margin-top: 32px; }
+    @media (min-width: 720px) { .linhas--duas { grid-template-columns: 1fr 1fr; gap: 28px 40px; } }
+    .linha { display: grid; grid-template-columns: 44px 1fr; gap: 2px 16px; text-align: left; }
+    .linha .ic { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill);
+      background: var(--surface-strong); border: 1px solid var(--line); color: var(--accent-dark); }
+    .linha .ic svg { width: 20px; height: 20px; }
+    .linha h3 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+    .linha p { margin: 0; color: var(--text-soft); }
+
+    /* Exemplo: três ecrãs com legenda por baixo. */
+    .exemplo { display: grid; gap: 32px; margin-top: 36px; }
+    @media (min-width: 720px) { .exemplo { grid-template-columns: repeat(3, 1fr); } }
+    .exemplo figure { margin: 0; display: grid; justify-items: center; gap: 14px; text-align: center; }
+    .exemplo .ecra { width: min(70%, 240px); }
+    .exemplo figcaption strong { display: block; font-weight: 600; }
+    .exemplo figcaption span { color: var(--text-soft); font-size: 0.95rem; }
+
+    /* Jornada: passos numerados. */
+    .passos { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 20px; counter-reset: p; }
+    @media (min-width: 720px) { .passos { grid-template-columns: repeat(4, 1fr); } }
+    .passos li { counter-increment: p; padding: 20px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--glass-highlight); }
+    .passos li::before { content: counter(p); display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 12px; border-radius: var(--radius-pill);
+      background: var(--accent); color: var(--button-text); font-weight: 600; }
+    .passos h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; }
+    .passos p { margin: 0; color: var(--text-soft); font-size: 0.95rem; }
+
+    /* Feito / a caminho: Chip como etiqueta de estado, não clicável. */
+    .estado { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+    @media (min-width: 720px) { .estado { grid-template-columns: 1fr 1fr; } }
+    .estado li { display: flex; align-items: flex-start; gap: 12px; }
+    .chip { flex: none; padding: 2px 10px; border-radius: var(--radius-chip); border: 1px solid var(--line); background: var(--surface-strong); color: var(--text-soft); font-size: 0.8rem; white-space: nowrap; }
+    .chip--feito { color: var(--accent-dark); }
+
+    .perguntas { display: grid; gap: 12px; margin-top: 28px; max-width: 46rem; }
+    .perguntas details { padding: 16px 20px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+    .perguntas summary { cursor: pointer; font-weight: 600; }
+    .perguntas p { margin: 10px 0 0; color: var(--text-soft); }
+
+    .final { text-align: center; }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <main class="room-pagina">
+    <section class="hero">
+      <div>
+        <p class="rotulo" data-r="eyebrow">For yoga and meditation teachers in Lisbon</p>
+        <h1><span data-r="h1">NeuroMedit is your new</span> <span class="room">room</span>.</h1>
+        <p class="lead" data-r="lead">If your studio is closing, your students don't have to lose you. Get your own page with your classes, your schedule and your bookings, with no commissions.</p>
+        <div class="acoes">
+          <a class="btn btn--primary" href="profissional.html" data-r="cta">Create my page</a>
+          <a class="btn btn--secondary" href="#exemplo" data-r="cta2">See an example</a>
+        </div>
+      </div>
+      <div class="ecras" aria-hidden="true">
+        <figure class="ecra"><img src="assets/room/perfil.webp" alt="" width="549" height="1118"></figure>
+        <figure class="ecra"><img src="assets/room/aulas.webp" alt="" width="549" height="1118" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-problema">
+      <p class="rotulo" data-r="prob_rot">The problem</p>
+      <h2 id="t-problema" data-r="prob_t">When a studio closes, the classes don't have to.</h2>
+      <div class="linhas linhas--duas">
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+          <h3 data-r="p1_t">Students lose track of you</h3><p data-r="p1">Without the studio's schedule, they don't know where or when you teach now.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+          <h3 data-r="p2_t">Everything ends up in messages</h3><p data-r="p2">Times, places and prices get lost in group chats and stories.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+          <h3 data-r="p3_t">No place to book</h3><p data-r="p3">Private sessions and deposits have nowhere to live.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7M15 15.2c2.6-.5 4.8.9 5.5 3.8"/></svg></span>
+          <h3 data-r="p4_t">The community scatters</h3><p data-r="p4">The people who practised together stop meeting.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-solucao">
+      <p class="rotulo" data-r="sol_rot">The solution</p>
+      <h2 id="t-solucao" data-r="sol_t">Everything you need to keep teaching, in one place.</h2>
+      <div class="linhas linhas--duas">
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>
+          <h3 data-r="s1_t">Your own page</h3><p data-r="s1">Your name, what you teach, where, and a verified badge. One link for Instagram and WhatsApp.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <h3 data-r="s2_t">Your weekly classes</h3><p data-r="s2">Grouped by day, with directions and "Add to calendar". Students message you to book.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8.5 14.5l2.2 2 4.8-4.5"/></svg></span>
+          <h3 data-r="s3_t">Private sessions with a calendar</h3><p data-r="s3">Your available hours, your prices, and a deposit paid straight to you by MB Way.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+          <h3 data-r="s4_t">Messages and questions</h3><p data-r="s4">Students write to you inside NeuroMedit, and you choose which answers become public.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.3-3.6-8.5S9.6 6 12 3.5z"/></svg></span>
+          <h3 data-r="s5_t">A Lisbon community</h3><p data-r="s5">Weekly gatherings and groups, with no likes and no follower counts.</p></div>
+        <div class="linha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+          <h3 data-r="s6_t">Guided meditations between classes</h3><p data-r="s6">Your students can keep practising at home with NeuroMedit's library.</p></div>
+      </div>
+    </section>
+
+    <section id="exemplo" aria-labelledby="t-exemplo">
+      <p class="rotulo" data-r="ex_rot">How it looks</p>
+      <h2 id="t-exemplo" data-r="ex_t">A teacher's page, from the student's phone.</h2>
+      <p class="lead" data-r="ex_lead">Example with a fictional teacher. Your page uses your own name, photo, classes and prices.</p>
+      <div class="exemplo">
+        <figure><div class="ecra"><img src="assets/room/perfil.webp" alt="Teacher page: name, what she teaches, Lisbon, verified, and the next available times" width="549" height="1118" loading="lazy" data-r="ex1_alt" data-r-attr="alt"></div>
+          <figcaption><strong data-r="ex1_t">Your page</strong><span data-r="ex1">Who you are and when you're available.</span></figcaption></figure>
+        <figure><div class="ecra"><img src="assets/room/aulas.webp" alt="Group classes grouped by day, each with time, place, level, languages and a button to book by message" width="549" height="1118" loading="lazy" data-r="ex2_alt" data-r-attr="alt"></div>
+          <figcaption><strong data-r="ex2_t">Your classes</strong><span data-r="ex2">Every week, with place, level and language.</span></figcaption></figure>
+        <figure><div class="ecra"><img src="assets/room/reservar.webp" alt="Booking page: a short conversation and the list of sessions and prices" width="549" height="1118" loading="lazy" data-r="ex3_alt" data-r-attr="alt"></div>
+          <figcaption><strong data-r="ex3_t">Bookings</strong><span data-r="ex3">One question at a time, with a deposit by MB Way.</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-jornada">
+      <p class="rotulo" data-r="jor_rot">The journey</p>
+      <h2 id="t-jornada" data-r="jor_t">From closed studio to new room in four steps.</h2>
+      <ol class="passos">
+        <li><h3 data-r="j1_t">Ask for your page</h3><p data-r="j1">Tap "Create my page" or ask Lucas for an invite.</p></li>
+        <li><h3 data-r="j2_t">Fill it in</h3><p data-r="j2">About five minutes, one question at a time.</p></li>
+        <li><h3 data-r="j3_t">Lucas approves</h3><p data-r="j3">Every page is checked by a person before it goes public.</p></li>
+        <li><h3 data-r="j4_t">Share the link</h3><p data-r="j4">In your bio, your groups and on a QR code at your classes.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="t-feito">
+      <p class="rotulo" data-r="feito_rot">What's ready</p>
+      <h2 id="t-feito" data-r="feito_t">Built and working today.</h2>
+      <ul class="estado">
+        <li><span class="chip chip--feito" data-r="ok">Ready</span><span data-r="f1">Teacher pages with invite and approval</span></li>
+        <li><span class="chip chip--feito" data-r="ok">Ready</span><span data-r="f2">Weekly group classes with directions and calendar</span></li>
+        <li><span class="chip chip--feito" data-r="ok">Ready</span><span data-r="f3">Private bookings with calendar and MB Way deposit</span></li>
+        <li><span class="chip chip--feito" data-r="ok">Ready</span><span data-r="f4">Messages, questions and the Lisbon community</span></li>
+        <li><span class="chip" data-r="breve">Coming</span><span data-r="f5">Sign-up with spots for group classes</span></li>
+        <li><span class="chip" data-r="breve">Coming</span><span data-r="f6">Teacher pages and bookings in English</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-perguntas">
+      <p class="rotulo" data-r="faq_rot">Questions</p>
+      <h2 id="t-perguntas" data-r="faq_t">Before you start.</h2>
+      <div class="perguntas">
+        <details><summary data-r="q1">How much does it cost?</summary><p data-r="a1">Creating your page is free right now, and NeuroMedit takes no commission on your classes or sessions.</p></details>
+        <details><summary data-r="q2">Do students pay through NeuroMedit?</summary><p data-r="a2">No. The deposit goes straight to you by MB Way, and the rest is paid on the day, as you prefer.</p></details>
+        <details><summary data-r="q3">I teach in English. Does that work?</summary><p data-r="a3">Yes. Each class shows its languages. The pages for students are being translated into English now.</p></details>
+        <details><summary data-r="q4">Can I keep teaching in other places?</summary><p data-r="a4">Of course. Each class has its own place and its own booking link, wherever you teach.</p></details>
+      </div>
+    </section>
+
+    <section class="final" aria-labelledby="t-final">
+      <h2 id="t-final"><span data-r="fin_t">Ready for your new</span> <span class="room">room</span>?</h2>
+      <p class="lead lead-centro" data-r="fin_lead">Create your page today, or talk to Lucas first. He'll help you set it up.</p>
+      <div class="acoes">
+        <a class="btn btn--primary" href="profissional.html" data-r="cta">Create my page</a>
+        <a class="btn btn--secondary" href="comunidade.html#escrever=lucas" data-r="falar">Talk to Lucas</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* Textos desta página em PT e EN. Os outros idiomas mostram o inglês (a língua dos estúdios de Lisboa).
+       Segue a língua escolhida no cabeçalho (neuromedit-language) e muda quando ela muda. */
+    (() => {
+      const PT = {
+        eyebrow: "Para professores de yoga e meditação em Lisboa",
+        h1: "O NeuroMedit é a sua nova",
+        lead: "Se o seu estúdio está a fechar, os seus alunos não precisam de o perder. Tenha uma página sua, com as suas aulas, os seus horários e as suas marcações, sem comissões.",
+        cta: "Criar a minha página", cta2: "Ver um exemplo",
+        prob_rot: "O problema", prob_t: "Quando um estúdio fecha, as aulas não precisam de fechar.",
+        p1_t: "Os alunos perdem-lhe o rasto", p1: "Sem o horário do estúdio, não sabem onde nem quando dá aulas agora.",
+        p2_t: "Tudo acaba em mensagens", p2: "Horas, lugares e preços perdem-se em grupos e stories.",
+        p3_t: "Não há onde marcar", p3: "As sessões individuais e os sinais ficam sem sítio.",
+        p4_t: "A comunidade dispersa-se", p4: "Quem praticava junto deixa de se encontrar.",
+        sol_rot: "A solução", sol_t: "Tudo o que precisa para continuar a dar aulas, num só lugar.",
+        s1_t: "A sua página", s1: "O seu nome, o que ensina, onde, e o selo de verificado. Um só link para o Instagram e o WhatsApp.",
+        s2_t: "As suas aulas da semana", s2: "Agrupadas por dia, com \"Como chegar\" e \"Adicionar ao calendário\". Os alunos marcam por mensagem.",
+        s3_t: "Sessões individuais com agenda", s3: "As suas horas livres, os seus preços e um sinal pago diretamente a si por MB Way.",
+        s4_t: "Mensagens e perguntas", s4: "Os alunos escrevem-lhe dentro do NeuroMedit, e escolhe que respostas ficam públicas.",
+        s5_t: "Uma comunidade em Lisboa", s5: "Encontros semanais e grupos, sem likes nem contagem de seguidores.",
+        s6_t: "Meditações guiadas entre aulas", s6: "Os seus alunos continuam a praticar em casa com a biblioteca do NeuroMedit.",
+        ex_rot: "Como fica", ex_t: "A página de um professor, no telemóvel do aluno.",
+        ex_lead: "Exemplo com uma professora fictícia. A sua página usa o seu nome, foto, aulas e preços.",
+        ex1_t: "A sua página", ex1: "Quem é e quando está disponível.",
+        ex2_t: "As suas aulas", ex2: "Todas as semanas, com lugar, nível e língua.",
+        ex3_t: "Marcações", ex3: "Uma pergunta de cada vez, com sinal por MB Way.",
+        ex1_alt: "Página da professora: nome, o que ensina, Lisboa, verificado e os próximos horários",
+        ex2_alt: "Aulas de grupo agrupadas por dia, cada uma com hora, lugar, nível, línguas e botão para marcar por mensagem",
+        ex3_alt: "Página de reserva: uma conversa curta e a lista de sessões e preços",
+        jor_rot: "A jornada", jor_t: "Do estúdio fechado à nova room, em quatro passos.",
+        j1_t: "Peça a sua página", j1: "Toque em \"Criar a minha página\" ou peça um convite ao Lucas.",
+        j2_t: "Preencha", j2: "Cerca de cinco minutos, uma pergunta de cada vez.",
+        j3_t: "O Lucas aprova", j3: "Cada página é vista por uma pessoa antes de ficar pública.",
+        j4_t: "Partilhe o link", j4: "Na bio, nos grupos e num QR Code nas suas aulas.",
+        feito_rot: "O que já existe", feito_t: "Feito e a funcionar hoje.",
+        ok: "Pronto", breve: "A caminho",
+        f1: "Páginas de professores, com convite e aprovação",
+        f2: "Aulas de grupo semanais, com \"Como chegar\" e calendário",
+        f3: "Marcações individuais com agenda e sinal por MB Way",
+        f4: "Mensagens, perguntas e a comunidade de Lisboa",
+        f5: "Inscrição com vagas nas aulas de grupo",
+        f6: "Páginas de professores e marcações em inglês",
+        faq_rot: "Perguntas", faq_t: "Antes de começar.",
+        q1: "Quanto custa?", a1: "Criar a página é gratuito neste momento, e o NeuroMedit não fica com nenhuma comissão das suas aulas ou sessões.",
+        q2: "Os alunos pagam pelo NeuroMedit?", a2: "Não. O sinal vai diretamente para si por MB Way, e o resto paga-se no dia, como preferir.",
+        q3: "Dou aulas em inglês. Funciona?", a3: "Sim. Cada aula mostra as línguas em que é dada. As páginas para os alunos estão a ser traduzidas para inglês.",
+        q4: "Posso continuar a dar aulas noutros sítios?", a4: "Claro. Cada aula tem o seu lugar e o seu link de marcação, onde quer que dê aulas.",
+        fin_t: "Pronto para a sua nova", fin_lead: "Crie a sua página hoje, ou fale primeiro com o Lucas. Ele ajuda a montar tudo.",
+        falar: "Falar com o Lucas"
+      };
+      const EN = {};
+      document.querySelectorAll("[data-r]").forEach((el) => {
+        const attr = el.dataset.rAttr;
+        EN[el.dataset.r] = attr ? el.getAttribute(attr) : el.textContent;
+      });
+      const TITULO = { pt: "O NeuroMedit é a sua nova room · Para professores", en: document.title };
+      function aplicar(lang) {
+        const pt = String(lang || "").startsWith("pt"); const dic = pt ? PT : EN;
+        document.querySelectorAll("[data-r]").forEach((el) => {
+          const v = dic[el.dataset.r]; if (v == null) return;
+          if (el.dataset.rAttr) el.setAttribute(el.dataset.rAttr, v); else el.textContent = v;
+        });
+        document.title = TITULO[pt ? "pt" : "en"];
+      }
+      const lingua = () => {
+        try { const s = localStorage.getItem("neuromedit-language"); if (s) return s; } catch (e) {}
+        return (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+      };
+      aplicar(lingua());
+      window.addEventListener("neuromedit:languagechange", (e) => aplicar(e.detail?.language));
+      // O translations.js põe o lang do documento depois de carregar: voltamos a aplicar quando muda.
+      new MutationObserver(() => aplicar(document.documentElement.lang)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    })();
+  </script>
+  <script src="nav-global.js" defer></script>
+</body>
+</html>

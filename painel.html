@@ -153,6 +153,10 @@
     .aj-sug label:has(input:checked) { border-color: var(--accent); background: var(--surface-strong); }
     .aj-sug label input { accent-color: var(--accent); }
     .ag-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .aj-zonas { display: grid; gap: 16px; margin-top: 16px; }
+    .aj-zona { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .aj-zona:first-child { padding-top: 0; border-top: 0; }
+    .aj-zona-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
     .ag-confirmar { box-sizing: border-box; width: min(100% - 32px, 420px); padding: 1.6rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
       background: linear-gradient(var(--surface-strong), var(--surface-strong)), var(--bg); color: var(--text); box-shadow: var(--shadow-soft);
       transition: opacity var(--duration-calm) var(--easing-calm), transform var(--duration-calm) var(--easing-calm), display var(--duration-calm) allow-discrete, overlay var(--duration-calm) allow-discrete; }
@@ -458,6 +462,14 @@
           </div>
           <p class="muted aj-largo">Preço 0: não aparece na reserva.</p>
           <p class="muted aj-largo" data-aj-resumo></p>
+        </div>
+      </div>
+
+      <div class="bloco" data-aj-zonas-bloco>
+        <p class="label">Deslocações</p>
+        <div class="card">
+          <p class="muted">Quando a sessão é em casa da pessoa, ela escolhe a zona na reserva. O acréscimo soma-se ao suplemento de ir a casa. "A combinar" e "Viagem paga pela pessoa" chegam-lhe como pedido, e o valor combina-se por mensagem antes do sinal.</p>
+          <div class="aj-zonas" data-aj-zonas></div>
         </div>
       </div>
 

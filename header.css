@@ -1012,3 +1012,12 @@ body.is-meditating .site-footer {
     background: linear-gradient(to bottom, var(--bg) 70%, transparent) !important;
   }
 }
+
+/* Comunidade com nome na barra do computador (dez 2026): o círculo com o ícone só aparece no telemóvel. */
+@media (min-width: 941px) {
+  .header-dot--comunidade { display: none; }
+}
+/* Entre 941 e 1160 px os quatro destinos cabem só com o nome: o texto é o que orienta, o ícone é acessório. */
+@media (min-width: 941px) and (max-width: 1160px) {
+  .header-nav-desktop .header-nav-icon { display: none; }
+}

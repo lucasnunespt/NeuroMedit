@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/neuromedit-symbol-vector.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="theme-sync.css">
+  <link rel="stylesheet" href="aulas.css">
   <script src="theme-sync.js"></script>
   <script src="translations-en.js"></script>
   <script src="translations-pt.js"></script>
@@ -35,14 +36,35 @@
     .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
     .pill { min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--text-muted); background: var(--surface-strong); color: var(--text); }
     .pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--button-text); box-shadow: var(--shadow-soft); }
-    .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .filtros-rot { margin: 0 0 8px; color: var(--text-soft); font-size: 0.9rem; }
+    /* Cartão com a foto em destaque (dez 2026). NN/g: fotos de pessoas reais criam confiança quando são
+       grandes o bastante para ver o rosto, com o mesmo enquadramento em todos os cartões; sem foto, as iniciais
+       (nunca o logótipo, que parece conteúdo). O cartão inteiro é a ligação: um alvo grande, um destino. */
+    .cartao-foto { position: relative; margin: -24px -20px 4px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      background: linear-gradient(to bottom, var(--luz-glow-core), var(--surface-strong)); }
+    .cartao-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+    .iniciais { display: grid; place-items: center; width: 100%; height: 100%; font-size: 3rem; font-weight: 600; letter-spacing: -0.03em; color: var(--accent-dark); }
+    .proxima { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-strong);
+      border: 1px solid var(--line); color: var(--text); font-size: 0.92rem; }
+    .proxima svg { width: 18px; height: 18px; flex: none; color: var(--accent-dark); }
+    /* Aulas de grupo de todos os professores, as próximas primeiro. */
+    .aulas { margin: 0 0 48px; }
+    .aulas h2 { font-size: 1.5rem; margin-bottom: 4px; }
+    .aulas .lead { margin-bottom: 16px; }
+    .aulas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .aula { display: grid; gap: 8px; align-content: start; }
+    .aula-prof { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 500; }
+    .aula-prof:hover { text-decoration: underline; }
+    .aula-prof .mini { width: 32px; height: 32px; border-radius: var(--radius-pill); object-fit: cover; flex: none; background: var(--luz-glow-core);
+      display: grid; place-items: center; font-size: 0.85rem; font-weight: 600; color: var(--accent-dark); }
+    .aula-quando { color: var(--text-soft); font-weight: 400; }
+    .secao-t { margin: 0 0 4px; font-size: 1.5rem; }
     .cartao { box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 24px 20px; border-radius: var(--radius-lg); background: var(--surface);
       border: 1px solid var(--line); box-shadow: var(--shadow-card), var(--glass-highlight); color: var(--text); text-decoration: none;
       transition: background-color var(--duration-quick) var(--easing-calm); }
     .cartao:hover { background: var(--surface-strong); }
-    .quem { display: flex; align-items: center; gap: 14px; }
-    .foto { flex: none; width: 64px; height: 64px; border-radius: var(--radius-pill); object-fit: cover; background: var(--luz-glow-core); box-shadow: 0 0 0 3px var(--luz-glow-core); }
-    .foto--simbolo { padding: 12px; box-sizing: border-box; object-fit: contain; }
+    .quem { display: grid; gap: 2px; }
     h2 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; color: var(--text); }
     .cartao p { margin: 0; color: var(--text-soft); }
     .factos { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-soft); font-size: 0.9rem; }
@@ -69,6 +91,16 @@
   <main class="pagina">
     <h1 data-i18n="col_title">Colaboradores</h1>
     <p class="lead" data-i18n="col_lead">Pessoas que oferecem sessões pelo NeuroMedit. Cada perfil foi visto e aprovado antes de aparecer aqui.</p>
+    <div data-cidades-caixa hidden>
+      <p class="filtros-rot" id="rot-cidade" data-i18n="col_city">Cidade</p>
+      <div class="filtros" role="group" aria-labelledby="rot-cidade" data-cidades></div>
+    </div>
+    <section class="aulas" id="aulas" aria-labelledby="t-aulas" data-aulas-caixa hidden>
+      <h2 id="t-aulas" data-i18n="col_classes_t">Aulas de grupo esta semana</h2>
+      <p class="lead" data-i18n="col_classes_lead">As próximas aulas dos professores do NeuroMedit. Marque diretamente com quem dá a aula.</p>
+      <div class="aulas-lista" data-aulas></div>
+    </section>
+    <h2 class="secao-t" data-i18n="col_people_t">Professores</h2>
     <div class="filtros" role="group" aria-label="Filtrar por forma de trabalhar" data-i18n="col_filter_aria" data-i18n-attr="aria-label" data-filtros hidden></div>
     <div class="lista" data-lista aria-live="polite"><p class="lead" data-i18n="col_loading">Carregando…</p></div>
     <section class="convite">
@@ -83,6 +115,7 @@
     import { lerPerfil } from "./perfil-dados.js";
     import { lerAjustes, comPro } from "./reservas-dados.js";
     import { prosAprovados } from "./conta-pro.js";
+    import { cartaoAula, normalizar, proximaData, emPausa, DIAS } from "./aulas.js";
 
     const tr = (k, reserva) => {
       if (typeof getTranslation !== "function") return reserva;
@@ -107,30 +140,98 @@
     const forma = (n) => (/online|v[ií]deo/i.test(n) ? "Online" : /casa d[oa] cliente|em sua casa|domic/i.test(n) ? "Em casa" : /ar livre|parque|natureza|jardim|praia/i.test(n) ? "Ao ar livre" : "Num espaço");
     const formasDe = (p) => [...new Set(locaisDe(p).map(forma))];
 
+    const RELOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+    const iniciais = (n) => String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "·";
+    const aulasDe = (p) => (p.perfil.aulas || []).map(normalizar).filter((a) => a.titulo && a.inicio && !emPausa(a));
+    const proximaAula = (p) => aulasDe(p).map((a) => ({ a, d: proximaData(a) })).sort((x, y) => x.d - y.d)[0] || null;
+    const hora = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const quandoCurto = (d) => {
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const dias = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - hoje) / 86400000);
+      const dia = dias === 0 ? tr("col_today", "Hoje") : dias === 1 ? tr("col_tomorrow", "Amanhã") : DIAS[d.getDay()];
+      return `${dia}, ${hora(d)}`;
+    };
+    const cidadeDe = (p) => (p.perfil.cidade || "").trim();
+    const normal = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    // A cidade pode vir no endereço (?cidade=Lisboa), por exemplo a partir da Comunidade.
+    const pedida = new URLSearchParams(location.search).get("cidade") || "";
+    const cidades = [...new Set(pessoas.map(cidadeDe).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    let cidade = cidades.find((c) => normal(c) === normal(pedida)) || "";
     let filtro = "";
     const lista = document.querySelector("[data-lista]");
+    const naCidade = (p) => !cidade || normal(cidadeDe(p)) === normal(cidade);
+
+    function foto(pf, cls) {
+      if (pf.foto) {
+        const img = el("img", cls); img.src = pf.foto; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+        return img;
+      }
+      return el("span", cls === "mini" ? "mini" : "iniciais", iniciais(pf.nome));
+    }
+
     function pintar() {
       lista.textContent = "";
-      const visiveis = pessoas.filter((p) => !filtro || formasDe(p).includes(filtro));
+      const visiveis = pessoas.filter((p) => naCidade(p) && (!filtro || formasDe(p).includes(filtro)));
       if (!visiveis.length) { lista.append(el("p", "lead", tr("col_none", "Ninguém com esta forma de trabalhar, por agora."))); return; }
       visiveis.forEach((p) => {
         const pf = p.perfil;
         const a = el("a", "cartao"); a.href = comPro("perfil.html", p.id);
-        const quem = el("div", "quem");
-        const foto = el("img", "foto" + (pf.foto ? "" : " foto--simbolo"));
-        foto.src = pf.foto || "assets/neuromedit-symbol-vector.svg"; foto.alt = ""; foto.width = 64; foto.height = 64; foto.loading = "lazy"; foto.referrerPolicy = "no-referrer";
-        const txt = el("div"); txt.append(el("h2", "", pf.nome), el("p", "", pf.profissao || ""));
-        quem.append(foto, txt);
+        const caixaFoto = el("div", "cartao-foto"); caixaFoto.append(foto(pf, ""));
+        const quem = el("div", "quem"); quem.append(el("h2", "", pf.nome), el("p", "", pf.profissao || ""));
         const factos = el("div", "factos");
         if (pf.cidade) { const s = el("span"); s.innerHTML = PIN; s.append(pf.cidade); factos.append(s); }
         if (pf.verificado) { const s = el("span", "verificado"); s.innerHTML = VER; s.append(tr("col_verified", "Verificado")); factos.append(s); }
+        a.append(caixaFoto, quem, factos);
+        // A próxima aula de grupo: a informação que mais ajuda a escolher (NN/g, "information scent").
+        const prox = proximaAula(p);
+        if (prox) {
+          const s = el("p", "proxima"); s.innerHTML = RELOGIO;
+          s.append(`${tr("col_next", "Próxima aula")}: ${prox.a.titulo} · ${quandoCurto(prox.d)}`);
+          a.append(s);
+        }
         const chips = el("div", "chips");
         formasDe(p).forEach((n) => chips.append(el("span", "chip", nomeForma(n))));
+        if (chips.children.length) a.append(chips);
         const ver = el("span", "ver"); ver.append(tr("col_see_profile", "Ver o perfil")); ver.insertAdjacentHTML("beforeend", SETA);
-        a.append(quem, factos, chips, ver);
+        a.append(ver);
         lista.append(a);
       });
     }
+
+    // Aulas de grupo: as próximas de todos, nos próximos 7 dias, até 6. Cada uma diz com quem é.
+    function pintarAulasTodas() {
+      const caixa = document.querySelector("[data-aulas]");
+      const limite = new Date(Date.now() + 7 * 86400000);
+      const todas = pessoas.filter(naCidade).flatMap((p) => aulasDe(p).map((a) => ({ p, a, d: proximaData(a) })))
+        .filter((x) => x.d <= limite).sort((x, y) => x.d - y.d).slice(0, 6);
+      caixa.textContent = "";
+      document.querySelector("[data-aulas-caixa]").hidden = !todas.length;
+      todas.forEach(({ p, a, d }) => {
+        const item = el("div", "aula");
+        const prof = el("a", "aula-prof"); prof.href = comPro("perfil.html", p.id);
+        prof.append(foto(p.perfil, "mini"), el("span", "", p.perfil.nome), el("span", "aula-quando", "· " + quandoCurto(d)));
+        item.append(prof, cartaoAula(a, { nomePro: p.perfil.nome }));
+        caixa.append(item);
+      });
+    }
+
+    // Cidades: só aparecem quando há professores em mais de uma.
+    const boxCid = document.querySelector("[data-cidades]");
+    if (cidades.length > 1) {
+      document.querySelector("[data-cidades-caixa]").hidden = false;
+      ["", ...cidades].forEach((v) => {
+        const b = el("button", "pill", v || tr("col_all_cities", "Todas")); b.type = "button"; b.dataset.cidade = v;
+        b.setAttribute("aria-pressed", v === cidade ? "true" : "false");
+        b.addEventListener("click", () => {
+          cidade = v; boxCid.querySelectorAll(".pill").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+          const u = new URL(location.href); if (v) u.searchParams.set("cidade", v); else u.searchParams.delete("cidade"); history.replaceState(null, "", u);
+          pintar(); pintarAulasTodas();
+        });
+        boxCid.append(b);
+      });
+    }
+    pintarAulasTodas();
 
     // Filtros pelas formas de trabalhar que existem (só aparecem quando há mais de uma pessoa).
     const formas = ["Num espaço", "Ao ar livre", "Em casa", "Online"].filter((f) => pessoas.some((p) => formasDe(p).includes(f)));
@@ -145,7 +246,8 @@
     }
     pintar();
     window.addEventListener("neuromedit:languagechange", () => {
-      pintar();
+      pintar(); pintarAulasTodas();
+      boxCid.querySelector('[data-cidade=""]')?.replaceChildren(tr("col_all_cities", "Todas"));
       box.querySelectorAll(".pill").forEach((b) => { b.textContent = nomeForma(b.dataset.forma); });
     });
 

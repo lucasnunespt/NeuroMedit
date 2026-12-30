@@ -1209,3 +1209,11 @@ a.com-vit-linha:focus-visible { outline: 2px solid var(--accent-dark); outline-o
   .com-vit-outros .com-vit-foto { flex: none; aspect-ratio: 4 / 3; }
   .com-vit-fim .com-pri { width: 100%; }
 }
+
+/* Encontrar professores no telemóvel: uma linha fixa por baixo da barra, em todas as telas (dez 2026). */
+.com-prof-m { display: flex; align-items: center; gap: 0.6rem; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 0.5rem;
+  padding: 0 1rem; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface-strong);
+  color: var(--text); font-weight: 600; text-decoration: none; }
+.com-prof-m svg { flex: none; width: 20px; height: 20px; color: var(--accent-dark); }
+.com-prof-m span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 941px) { .com-prof-m { display: none; } }

@@ -18,41 +18,69 @@
       path.replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop().replace(/\.html$/i, "");
     const current = basename(window.location.pathname);
     if (item.key === "contributors" && current === "about-lucas") return true;
+    if (item.key === "teachers" && (current === "perfil" || current === "room")) return true;
     return current === basename(item.href);
   }
 
-  function buildContributorsLink(kind) {
+  // Comunidade e Professores com nome escrito na barra do computador (dez 2026, NN/g: ícones sozinhos
+  // escondem o destino; a navegação principal fica visível e com rótulos de texto).
+  const communityNavItem = {
+    href: "comunidade.html",
+    key: "community",
+    i18n: "header_community",
+    text: "Comunidade",
+    icon: '<svg viewBox="0 0 24 24" fill="none" focusable="false"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"></circle><path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.3-3.6-8.5S9.6 6 12 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>'
+  };
+  const teachersNavItem = {
+    href: "colaboradores.html",
+    key: "teachers",
+    i18n: "nav.teachers",
+    text: "Professores",
+    icon: '<svg viewBox="0 0 24 24" fill="none" focusable="false"><circle cx="12" cy="5.6" r="2.1" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 9.5v5.2M6 11.2l6 1.6 6-1.6M8.6 20l3.4-5.3 3.4 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+  };
+
+  function buildNavLink(item, kind) {
     const link = document.createElement("a");
-    link.href = contributorsNavItem.href;
+    link.href = item.href;
     link.className = kind === "mobile"
       ? "header-mobile-link nav-link"
       : "header-nav-link nav-link";
-    link.dataset.navKey = contributorsNavItem.key;
-    link.setAttribute("aria-label", contributorsNavItem.text);
-    link.setAttribute("title", contributorsNavItem.text);
-    link.dataset.i18n = contributorsNavItem.i18n;
+    link.dataset.navKey = item.key;
+    link.setAttribute("aria-label", item.text);
+    link.setAttribute("title", item.text);
+    link.dataset.i18n = item.i18n;
     link.dataset.i18nAttr = "aria-label,title";
 
-    if (isCurrentPage(contributorsNavItem)) {
+    if (isCurrentPage(item)) {
       link.classList.add("active");
       link.setAttribute("aria-current", "page");
     }
 
     link.innerHTML = `
-      <span class="header-nav-icon" aria-hidden="true">${contributorsNavItem.icon}</span>
-      <span class="${kind === "mobile" ? "header-mobile-text" : "header-nav-text"}" data-i18n="${contributorsNavItem.i18n}">${contributorsNavItem.text}</span>
+      <span class="header-nav-icon" aria-hidden="true">${item.icon}</span>
+      <span class="${kind === "mobile" ? "header-mobile-text" : "header-nav-text"}" data-i18n="${item.i18n}">${item.text}</span>
     `;
 
     return link;
+  }
+  const buildContributorsLink = (kind) => buildNavLink(contributorsNavItem, kind);
+
+  /** Comunidade e Professores logo a seguir à Biblioteca (ou no fim, se a página não a tiver). */
+  function addMainItems(nav, kind) {
+    if (!nav || nav.querySelector('[data-nav-key="teachers"]')) return;
+    const depois = nav.querySelector('[data-nav-key="library"]');
+    const itens = [communityNavItem, teachersNavItem].filter((i) => !nav.querySelector(`[data-nav-key="${i.key}"]`)).map((i) => buildNavLink(i, kind));
+    if (depois) depois.after(...itens); else nav.append(...itens);
   }
 
   function ensureGlobalNavItems() {
     const desktopNav = header.querySelector(".header-nav-desktop");
     const mobileNav = header.querySelector(".header-mobile-nav");
 
-    if (desktopNav && !desktopNav.querySelector('[data-nav-key="contributors"]')) {
-      desktopNav.appendChild(buildContributorsLink("desktop"));
-    }
+    // Creators saiu da barra do computador (dez 2026) para dar lugar a Comunidade e Professores sem tapar a marca:
+    // continua no menu, no rodapé e na busca.
+    desktopNav?.querySelector('[data-nav-key="contributors"]')?.remove();
+    addMainItems(desktopNav, "desktop");
 
     // Filosofia e Ciência saíram da barra do computador (dez 2026): vivem no menu, na Comunidade, no rodapé e na busca.
     const about = mobileNav?.querySelector('[data-nav-key="about"]');
@@ -73,6 +101,7 @@
       about.after(science);
     }
 
+    addMainItems(mobileNav, "mobile");
     if (mobileNav && !mobileNav.querySelector('[data-nav-key="contributors"]')) {
       mobileNav.appendChild(buildContributorsLink("mobile"));
     }
@@ -709,7 +738,8 @@
 
   // Comunidade: abre a página da comunidade.
   const community = document.createElement("a");
-  community.className = "header-dot header-soon";
+  // No computador a Comunidade já está escrita na barra; este círculo fica só para o telemóvel (header.css).
+  community.className = "header-dot header-soon header-dot--comunidade";
   community.href = "comunidade.html";
   community.dataset.i18n = "header_community";
   community.dataset.i18nAttr = "aria-label,title";

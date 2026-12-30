@@ -37,7 +37,8 @@
     .pill { min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--text-muted); background: var(--surface-strong); color: var(--text); }
     .pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--button-text); box-shadow: var(--shadow-soft); }
     .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-    .filtros-rot { margin: 0 0 8px; color: var(--text-soft); font-size: 0.9rem; }
+    .filtros-rot { display: block; margin: 0 0 8px; color: var(--text-soft); font-size: 0.9rem; }
+    .col-pais { min-height: 44px; margin-bottom: 16px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--text-muted); background: var(--surface-strong); color: var(--text); font: inherit; }
     /* Cartão com a foto em destaque (dez 2026). NN/g: fotos de pessoas reais criam confiança quando são
        grandes o bastante para ver o rosto, com o mesmo enquadramento em todos os cartões; sem foto, as iniciais
        (nunca o logótipo, que parece conteúdo). O cartão inteiro é a ligação: um alvo grande, um destino. */
@@ -91,6 +92,10 @@
   <main class="pagina">
     <h1 data-i18n="col_title">Colaboradores</h1>
     <p class="lead" data-i18n="col_lead">Pessoas que oferecem sessões pelo NeuroMedit. Cada perfil foi visto e aprovado antes de aparecer aqui.</p>
+    <div data-paises-caixa hidden>
+      <label class="filtros-rot" for="col-pais" data-i18n="col_country">País</label>
+      <select id="col-pais" class="col-pais" data-pais></select>
+    </div>
     <div data-cidades-caixa hidden>
       <p class="filtros-rot" id="rot-cidade" data-i18n="col_city">Cidade</p>
       <div class="filtros" role="group" aria-labelledby="rot-cidade" data-cidades></div>
@@ -116,6 +121,7 @@
     import { lerAjustes, comPro } from "./reservas-dados.js";
     import { prosAprovados } from "./conta-pro.js";
     import { cartaoAula, normalizar, proximaData, emPausa, diaPublico } from "./aulas.js";
+    import { CIDADES_INICIAIS } from "./cidades-lista.js";
 
     const tr = (k, reserva) => {
       if (typeof getTranslation !== "function") return reserva;
@@ -156,11 +162,21 @@
 
     // A cidade pode vir no endereço (?cidade=Lisboa), por exemplo a partir da Comunidade.
     const pedida = new URLSearchParams(location.search).get("cidade") || "";
-    const cidades = [...new Set(pessoas.map(cidadeDe).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    let cidade = cidades.find((c) => normal(c) === normal(pedida)) || "";
+    const pedidoPais = (new URLSearchParams(location.search).get("pais") || "").toUpperCase();
+    // País (dez 2026): o do perfil, se existir; senão, o da cidade na lista da Comunidade (Lisboa → PT, Londres → GB…).
+    const PAIS_DA_CIDADE = Object.fromEntries(CIDADES_INICIAIS.map((c) => [normal(c.nome), c.pais]));
+    const paisDe = (p) => p.perfil.pais || PAIS_DA_CIDADE[normal(cidadeDe(p))] || "";
+    const nomePais = (cc) => { try { return new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" }).of(cc) || cc; } catch { return cc; } };
+    // Aulas online valem em qualquer cidade: não as escondemos com o filtro.
+    const online = (a) => /online|zoom|meet|v[ií]deo/i.test(`${a.lugar || ""} ${a.bairro || ""}`);
+    const paises = [...new Set(pessoas.map(paisDe).filter(Boolean))];
+    let pais = paises.includes(pedidoPais) ? pedidoPais : "";
+    const cidadesDe = () => [...new Set(pessoas.filter((p) => !pais || paisDe(p) === pais).map(cidadeDe).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    let cidade = cidadesDe().find((c) => normal(c) === normal(pedida)) || "";
+    if (cidade && !pais) pais = paisDe(pessoas.find((p) => normal(cidadeDe(p)) === normal(cidade))) || "";
     let filtro = "";
     const lista = document.querySelector("[data-lista]");
-    const naCidade = (p) => !cidade || normal(cidadeDe(p)) === normal(cidade);
+    const naCidade = (p) => (!pais || paisDe(p) === pais) && (!cidade || normal(cidadeDe(p)) === normal(cidade));
 
     function foto(pf, cls) {
       if (pf.foto) {
@@ -203,7 +219,7 @@
     function pintarAulasTodas() {
       const caixa = document.querySelector("[data-aulas]");
       const limite = new Date(Date.now() + 7 * 86400000);
-      const todas = pessoas.filter(naCidade).flatMap((p) => aulasDe(p).map((a) => ({ p, a, d: proximaData(a) })))
+      const todas = pessoas.flatMap((p) => aulasDe(p).filter((a) => naCidade(p) || online(a)).map((a) => ({ p, a, d: proximaData(a) })))
         .filter((x) => x.d <= limite).sort((x, y) => x.d - y.d).slice(0, 6);
       caixa.textContent = "";
       document.querySelector("[data-aulas-caixa]").hidden = !todas.length;
@@ -216,10 +232,26 @@
       });
     }
 
-    // Cidades: só aparecem quando há professores em mais de uma.
+    // País: só aparece quando há professores em mais de um. Cidades: as do país escolhido, quando são mais de uma.
+    const selPais = document.querySelector("[data-pais]");
+    function pintarPaises() {
+      document.querySelector("[data-paises-caixa]").hidden = paises.length < 2;
+      selPais.textContent = "";
+      selPais.append(new Option(tr("col_all_countries", "Todos os países"), ""));
+      paises.map((cc) => [cc, nomePais(cc)]).sort((a, b) => a[1].localeCompare(b[1])).forEach(([cc, n]) => { const o = new Option(n, cc); o.selected = cc === pais; selPais.append(o); });
+    }
+    selPais.addEventListener("change", () => {
+      pais = selPais.value; cidade = "";
+      const u = new URL(location.href); u.searchParams.delete("cidade"); if (pais) u.searchParams.set("pais", pais); else u.searchParams.delete("pais"); history.replaceState(null, "", u);
+      pintarCidades(); pintar(); pintarAulasTodas();
+    });
+    pintarPaises();
     const boxCid = document.querySelector("[data-cidades]");
+    function pintarCidades() {
+    const cidades = cidadesDe();
+    boxCid.textContent = "";
+    document.querySelector("[data-cidades-caixa]").hidden = cidades.length < 2;
     if (cidades.length > 1) {
-      document.querySelector("[data-cidades-caixa]").hidden = false;
       ["", ...cidades].forEach((v) => {
         const b = el("button", "pill", v || tr("col_all_cities", "Todas")); b.type = "button"; b.dataset.cidade = v;
         b.setAttribute("aria-pressed", v === cidade ? "true" : "false");
@@ -231,6 +263,8 @@
         boxCid.append(b);
       });
     }
+    }
+    pintarCidades();
     pintarAulasTodas();
 
     // Filtros pelas formas de trabalhar que existem (só aparecem quando há mais de uma pessoa).
@@ -246,7 +280,7 @@
     }
     pintar();
     window.addEventListener("neuromedit:languagechange", () => {
-      pintar(); pintarAulasTodas();
+      pintar(); pintarAulasTodas(); pintarPaises();
       boxCid.querySelector('[data-cidade=""]')?.replaceChildren(tr("col_all_cities", "Todas"));
       box.querySelectorAll(".pill").forEach((b) => { b.textContent = nomeForma(b.dataset.forma); });
     });

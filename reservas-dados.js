@@ -92,14 +92,22 @@ export function horasDaDeslocacao(z, h) {
   for (let x = h - a; x <= h + d; x++) if (x !== h && x >= 6 && x <= 22) r.push(x);
   return r;
 }
+const TEXTO_ZONA = {
+  pt: { viagem: "orçamento a combinar: viagem, alojamento e alimentação por sua conta", combinar: "deslocação a combinar", mais: "+{v} de deslocação", sem: "sem acréscimo" },
+  en: { viagem: "quote to be agreed: travel, accommodation and meals at your expense", combinar: "travel cost to be agreed", mais: "+{v} for travel", sem: "no extra cost" },
+  fr: { viagem: "devis à convenir : voyage, hébergement et repas à votre charge", combinar: "déplacement à convenir", mais: "+{v} de déplacement", sem: "sans supplément" },
+  es: { viagem: "presupuesto a convenir: viaje, alojamiento y comidas de tu cuenta", combinar: "desplazamiento a convenir", mais: "+{v} de desplazamiento", sem: "sin coste extra" },
+  it: { viagem: "preventivo da concordare: viaggio, alloggio e pasti a carico tuo", combinar: "spostamento da concordare", mais: "+{v} di spostamento", sem: "senza costi extra" },
+  ru: { viagem: "смета по договорённости: дорога, проживание и питание за ваш счёт", combinar: "стоимость дороги по договорённости", mais: "+{v} за дорогу", sem: "без доплаты" }
+};
 /** Como a pessoa lê o custo da deslocação de uma zona. */
 export function textoZona(z, euroFn = euro) {
   if (!z) return "";
-  const l = lingua(), pt = l === "pt", fr = l === "fr";
-  if (z.tipo === "viagem") return pt ? "orçamento a combinar: viagem, alojamento e alimentação por sua conta" : fr ? "devis à convenir : voyage, hébergement et repas à votre charge" : "quote to be agreed: travel, accommodation and meals at your expense";
-  if (z.tipo === "combinar") return pt ? "deslocação a combinar" : fr ? "déplacement à convenir" : "travel cost to be agreed";
+  const T = TEXTO_ZONA[lingua()] || TEXTO_ZONA.en;
+  if (z.tipo === "viagem") return T.viagem;
+  if (z.tipo === "combinar") return T.combinar;
   const a = acrescimoZona(z);
-  return a ? (pt ? `+${euroFn(a)} de deslocação` : fr ? `+${euroFn(a)} de déplacement` : `+${euroFn(a)} for travel`) : (pt ? "sem acréscimo" : fr ? "sans supplément" : "no extra cost");
+  return a ? T.mais.replace("{v}", euroFn(a)) : T.sem;
 }
 
 /* ---------- O que a pessoa lê, na língua dela (dez 2026) ----------
@@ -120,7 +128,32 @@ const PLANO_FR = [
   [/\bmassagens\b/g, "massages"], [/\bmassagem\b/g, "massage"], [/\bmeditações\b/g, "méditations"], [/\bmeditação\b/g, "méditation"],
   [/\bsessões\b/g, "séances"], [/\bsessão\b/g, "séance"], [/ min cada$/, " min chacune"], [/, na mesma visita$/, ", même visite"]
 ];
-const traduzirPlano = (s) => (s ? (lingua() === "fr" ? PLANO_FR : PLANO_EN).reduce((r, [de, para]) => r.replace(de, para), s) : s);
+const PLANO_ES = [
+  [/^Começar$/, "Empezar"], [/^Soltar$/, "Soltar"], [/^Cuidar$/, "Cuidar"],
+  [/^Para criar o hábito de parar\.$/, "Para crear el hábito de parar."],
+  [/^O corpo solta primeiro\. A mente acompanha\.$/, "El cuerpo suelta primero. La mente acompaña."],
+  [/^Um tempo só seu, que continua\.$/, "Un tiempo solo tuyo, que continúa."],
+  [/\bmassagens\b/g, "masajes"], [/\bmassagem\b/g, "masaje"], [/\bmeditações\b/g, "meditaciones"], [/\bmeditação\b/g, "meditación"],
+  [/\bsessões\b/g, "sesiones"], [/\bsessão\b/g, "sesión"], [/ min cada$/, " min cada una"], [/, na mesma visita$/, ", en la misma visita"]
+];
+const PLANO_IT = [
+  [/^Começar$/, "Iniziare"], [/^Soltar$/, "Lasciare andare"], [/^Cuidar$/, "Prendersi cura"],
+  [/^Para criar o hábito de parar\.$/, "Per creare l'abitudine di fermarsi."],
+  [/^O corpo solta primeiro\. A mente acompanha\.$/, "Prima si scioglie il corpo. La mente segue."],
+  [/^Um tempo só seu, que continua\.$/, "Un tempo tutto tuo, che continua."],
+  [/\bmassagens\b/g, "massaggi"], [/\bmassagem\b/g, "massaggio"], [/\bmeditações\b/g, "meditazioni"], [/\bmeditação\b/g, "meditazione"],
+  [/\bsessões\b/g, "sessioni"], [/\bsessão\b/g, "sessione"], [/ min cada$/, " min ciascuna"], [/, na mesma visita$/, ", nella stessa visita"]
+];
+const PLANO_RU = [
+  [/^Começar$/, "Начать"], [/^Soltar$/, "Отпустить"], [/^Cuidar$/, "Забота"],
+  [/^Para criar o hábito de parar\.$/, "Чтобы появилась привычка останавливаться."],
+  [/^O corpo solta primeiro\. A mente acompanha\.$/, "Сначала отпускает тело. Ум следует за ним."],
+  [/^Um tempo só seu, que continua\.$/, "Время только для вас, которое продолжается."],
+  [/\bmassagens\b/g, "массажа"], [/\bmassagem\b/g, "массаж"], [/\bmeditações\b/g, "медитации"], [/\bmeditação\b/g, "медитация"],
+  [/\bsessões\b/g, "сессии"], [/\bsessão\b/g, "сессия"], [/ min cada$/, " мин каждая"], [/, na mesma visita$/, ", за один визит"], [/ min\b/g, " мин"]
+];
+const PLANOS = { en: PLANO_EN, fr: PLANO_FR, es: PLANO_ES, it: PLANO_IT, ru: PLANO_RU };
+const traduzirPlano = (s) => (s ? (PLANOS[lingua()] || PLANO_EN).reduce((r, [de, para]) => r.replace(de, para), s) : s);
 export function planoVisivel(pl) {
   if (!pl || lingua() === "pt") return pl;
   return { ...pl, nome: traduzirPlano(pl.nome), titulo: traduzirPlano(pl.titulo), frase: traduzirPlano(pl.frase), tempo: traduzirPlano(pl.tempo) };
@@ -145,12 +178,44 @@ const ZONAS_FR = {
   porto: { nome: "Porto", onde: "Porto et le Nord" },
   fora: { nome: "Hors du Portugal", onde: "Madrid et d'autres villes" }
 };
+const LOCAIS_ES = { "No meu espaço": "En mi espacio", "Parque ou natureza": "Parque o naturaleza", "Praia": "Playa",
+  "Em sua casa (eu vou até você)": "En tu casa (voy hasta ti)", "Consultório": "Consulta", "Ao ar livre": "Al aire libre",
+  "Em casa do cliente": "En casa del cliente", "Online": "Online", "A combinar": "A convenir" };
+const LOCAIS_IT = { "No meu espaço": "Nel mio spazio", "Parque ou natureza": "Parco o natura", "Praia": "Spiaggia",
+  "Em sua casa (eu vou até você)": "A casa tua (vengo io)", "Consultório": "Studio", "Ao ar livre": "All'aperto",
+  "Em casa do cliente": "A casa del cliente", "Online": "Online", "A combinar": "Da concordare" };
+const LOCAIS_RU = { "No meu espaço": "В моём пространстве", "Parque ou natureza": "Парк или природа", "Praia": "Пляж",
+  "Em sua casa (eu vou até você)": "У вас дома (я приеду)", "Consultório": "Кабинет", "Ao ar livre": "На открытом воздухе",
+  "Em casa do cliente": "У клиента дома", "Online": "Онлайн", "A combinar": "По договорённости" };
+const LOCAIS = { en: LOCAIS_EN, fr: LOCAIS_FR, es: LOCAIS_ES, it: LOCAIS_IT, ru: LOCAIS_RU };
+const ZONAS_ES = {
+  lisboa: { nome: "Lisboa", onde: "Lisboa, Amadora, Oeiras, Loures, Odivelas" },
+  "margem-sul": { nome: "Margen Sur", onde: "Almada, Seixal, Barreiro, Moita, Montijo, Alcochete" },
+  setubal: { nome: "Setúbal", onde: "Setúbal, Palmela, Sesimbra" },
+  porto: { nome: "Oporto", onde: "Oporto y el Norte" },
+  fora: { nome: "Fuera de Portugal", onde: "Madrid y otras ciudades" }
+};
+const ZONAS_IT = {
+  lisboa: { nome: "Lisbona", onde: "Lisbona, Amadora, Oeiras, Loures, Odivelas" },
+  "margem-sul": { nome: "Sponda Sud", onde: "Almada, Seixal, Barreiro, Moita, Montijo, Alcochete" },
+  setubal: { nome: "Setúbal", onde: "Setúbal, Palmela, Sesimbra" },
+  porto: { nome: "Porto", onde: "Porto e il Nord" },
+  fora: { nome: "Fuori dal Portogallo", onde: "Madrid e altre città" }
+};
+const ZONAS_RU = {
+  lisboa: { nome: "Лиссабон", onde: "Лиссабон, Амадора, Оэйраш, Лоуреш, Одивелаш" },
+  "margem-sul": { nome: "Южный берег", onde: "Алмада, Сейшал, Баррейру, Мойта, Монтижу, Алкошете" },
+  setubal: { nome: "Сетубал", onde: "Сетубал, Палмела, Сезимбра" },
+  porto: { nome: "Порту", onde: "Порту и север" },
+  fora: { nome: "За пределами Португалии", onde: "Мадрид и другие города" }
+};
+const ZONAS = { en: ZONAS_EN, fr: ZONAS_FR, es: ZONAS_ES, it: ZONAS_IT, ru: ZONAS_RU };
 /** O nome de um local na língua de quem lê (os nomes próprios, como "Casa do Ser", ficam iguais). */
-export const localVisivel = (n) => { const l = lingua(); return l === "pt" ? n : (l === "fr" ? LOCAIS_FR : LOCAIS_EN)[n] || n; };
+export const localVisivel = (n) => { const l = lingua(); return l === "pt" ? n : (LOCAIS[l] || LOCAIS_EN)[n] || n; };
 /** As zonas que vêm por omissão têm nome em inglês; as que o profissional escreveu ficam como estão. */
 export function zonaVisivel(z) {
   if (!z || lingua() === "pt") return z || {};
-  const en = (lingua() === "fr" ? ZONAS_FR : ZONAS_EN)[z.id];
+  const en = (ZONAS[lingua()] || ZONAS_EN)[z.id];
   const padrao = { lisboa: "Lisboa", "margem-sul": "Margem Sul", setubal: "Setúbal", porto: "Porto", fora: "Fora de Portugal" }[z.id];
   return en && z.nome === padrao ? { ...z, ...en } : z;
 }

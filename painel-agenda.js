@@ -11,10 +11,10 @@ import { lerSemanaPadrao } from "./painel-ajustes.js";
 import { proPainel } from "./conta-pro.js";
 
 const H0 = 6, H1 = 21;              // roda de horas: 06:00 a 21:00
-const LOC = ((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt").startsWith("pt") ? "pt-PT" : "en-GB"; // painel em PT ou EN (dez 2026)
+const LOC = { pt: "pt-PT", fr: "fr-FR", es: "es-ES", it: "it-IT", ru: "ru-RU" }[(((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt")).slice(0, 2)] || "en-GB"; // a língua do painel (dez 2026)
 const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(LOC, { month: "long" }).toLowerCase());
 const SEMANA = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(2024, 0, 7 + i).toLocaleDateString(LOC, { weekday: "long" }).toLowerCase());
-const DE = LOC === "pt-PT" ? " de " : " ";
+const DE = LOC === "pt-PT" || LOC === "es-ES" ? " de " : " ";
 
 // Novembro de 2026, como combinado na sessão de 7 nov: usado só se o mês ainda não existir no Firebase.
 const NOVEMBRO_2026 = (() => {

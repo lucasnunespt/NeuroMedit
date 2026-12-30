@@ -33,3 +33,11 @@
 /* Badge: "Por confirmar" pede atenção (tom destaque); "Em pausa" só informa (tom neutro). */
 .cc-badge--destaque { gap: 6px; align-items: center; background: var(--accent-light); border-color: transparent; color: var(--button-text); }
 .cc-badge--destaque::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* ClassCard com foto e vidro (aprovado a 31 dez 2026): a foto enche o cartão; o texto num painel de vidro. */
+.cc--foto { position: relative; overflow: hidden; padding: 42% 0 0; gap: 0; align-content: end; isolation: isolate; }
+.cc-foto { position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center; }
+.cc-foto--prof { filter: var(--vidro-blur); transform: scale(1.3); }
+.cc-vidro { display: grid; gap: 8px; margin: 10px; padding: 16px 18px; border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--glass-highlight);
+  backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur); }
+@media (prefers-reduced-transparency: reduce) { .cc-vidro { background: var(--surface-strong); backdrop-filter: none; -webkit-backdrop-filter: none; } }

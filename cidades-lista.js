@@ -408,3 +408,24 @@ export const PAISES_GLOBO = [
   { id: "VC", lat: 13.2, lon: -61.2, zoom: 6.0, continente: "AM" },
   { id: "VE", lat: 10.2, lon: -67.5, zoom: 4.2, continente: "AM" }
 ];
+
+/* ---------- Fuso horário de uma cidade (31 dez 2026)
+   As cidades novas trazem o fuso; as primeiras (PT, ES, FR, IT, BR) usam o do país, com as exceções das ilhas
+   e dos estados do Brasil com outra hora. Serve para mostrar as aulas online na hora de quem vê. */
+const FUSO_PAIS = { PT: "Europe/Lisbon", ES: "Europe/Madrid", FR: "Europe/Paris", IT: "Europe/Rome", BR: "America/Sao_Paulo" };
+const FUSO_EXCECAO = {
+  funchal: "Atlantic/Madeira", "ponta-delgada": "Atlantic/Azores", "las-palmas": "Atlantic/Canary",
+  "rio-branco": "America/Rio_Branco", manaus: "America/Manaus", "boa-vista": "America/Boa_Vista", "porto-velho": "America/Porto_Velho",
+  cuiaba: "America/Cuiaba", "campo-grande": "America/Campo_Grande", belem: "America/Belem", macapa: "America/Belem",
+  fortaleza: "America/Fortaleza", recife: "America/Recife", salvador: "America/Bahia", maceio: "America/Maceio", aracaju: "America/Maceio",
+  "joao-pessoa": "America/Fortaleza", natal: "America/Fortaleza", teresina: "America/Fortaleza", "sao-luis": "America/Fortaleza", palmas: "America/Araguaina"
+};
+const semAcento = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+/** O fuso de uma cidade pelo nome (como o professor a escreveu) e, se houver, o país. "" se não se souber. */
+export function fusoDaCidade(nome, pais = "") {
+  const n = semAcento(nome);
+  if (!n) return FUSO_PAIS[pais] || "";
+  const c = CIDADES_INICIAIS.find((x) => semAcento(x.nome) === n && (!pais || x.pais === pais)) || CIDADES_INICIAIS.find((x) => semAcento(x.nome) === n);
+  if (!c) return FUSO_PAIS[pais] || "";
+  return c.fuso || FUSO_EXCECAO[c.id] || FUSO_PAIS[c.pais] || "";
+}

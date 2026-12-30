@@ -262,7 +262,7 @@ export function iniciarAjustes(raiz) {
       ? ` Massagem ${euro(cfg.precoMassagem)}${pacote("Soltar", cfg.combo11)}${pacote("Cuidar", cfg.combo23)}.`
       : "";
     const f = 1 - (cfg.descontoLancamento || 0) / 100;
-    const ate = cfg.descontoAte ? new Date(cfg.descontoAte + "T00:00:00").toLocaleDateString(((localStorage.getItem("neuromedit-language") || "pt").startsWith("pt") ? "pt-PT" : "en-GB"), { day: "numeric", month: "long" }) : "";
+    const ate = cfg.descontoAte ? new Date(cfg.descontoAte + "T00:00:00").toLocaleDateString(({ pt: "pt-PT", fr: "fr-FR", es: "es-ES", it: "it-IT", ru: "ru-RU" }[((localStorage.getItem("neuromedit-language")) || "pt").slice(0, 2)] || "en-GB"), { day: "numeric", month: "long" }) : "";
     resumo.textContent = cfg.descontoLancamento > 0
       ? `Até ${ate}, quem reserva vê: sessão ${euro(cfg.precoAvulsa * f)}, pacote de 3 ${euro(cfg.pacote3 * f)}${pacote("pacote de 4", cfg.pacote4)}. Restante a pagar na hora numa sessão avulsa: ${euro(cfg.precoAvulsa * f - cfg.sinal)}.${massagem}`
       : `Quem reserva vê: sessão ${euro(cfg.precoAvulsa)}${pacote("pacote de 3", cfg.pacote3)}${pacote("pacote de 4", cfg.pacote4)}.${massagem}`;

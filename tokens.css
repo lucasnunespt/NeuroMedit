@@ -32,6 +32,10 @@
   --luz-glow-mid: #ffe4a8;
   --glow-gold: 0 0 22px rgba(233, 196, 106, 0.22), inset 0 0 14px rgba(233, 196, 106, 0.12);
 
+  /* Vidro fosco (aprovado pelo Lucas a 31 dez 2026): o painel de texto sobre uma foto, no ClassCard com foto.
+     Igual em todos os temas; o fundo do painel continua a ser --surface do tema. */
+  --vidro-blur: blur(18px) saturate(130%);
+
   /* Movimento (design system, nov 2026): só opacidade e pequenas deslocações */
   --duration-quick: 160ms;
   --duration-calm: 700ms;

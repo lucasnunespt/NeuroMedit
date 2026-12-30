@@ -7,7 +7,7 @@
  */
 import { euro } from "./reservas-dados.js";
 
-const LOC = ((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt").startsWith("pt") ? "pt-PT" : "en-GB"; // painel em PT ou EN (dez 2026)
+const LOC = { pt: "pt-PT", fr: "fr-FR", es: "es-ES", it: "it-IT", ru: "ru-RU" }[(((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt")).slice(0, 2)] || "en-GB"; // a língua do painel (dez 2026)
 const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(LOC, { month: "long" }).toLowerCase());
 
 export function iniciarDinheiro(raiz, obterLista) {

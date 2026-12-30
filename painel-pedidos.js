@@ -22,7 +22,7 @@ function linkRotaSessao(b) {
   return a;
 }
 
-const LOC = ((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt").startsWith("pt") ? "pt-PT" : "en-GB"; // painel em PT ou EN (dez 2026)
+const LOC = { pt: "pt-PT", fr: "fr-FR", es: "es-ES", it: "it-IT", ru: "ru-RU" }[(((typeof localStorage !== "undefined" && localStorage.getItem("neuromedit-language")) || "pt")).slice(0, 2)] || "en-GB"; // a língua do painel (dez 2026)
 const MESES = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString(LOC, { month: "short" }).replace(".", "").toLowerCase());
 const SEMANA = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(2024, 0, 7 + i).toLocaleDateString(LOC, { weekday: "short" }).replace(".", "").toLowerCase());
 const quando = (b) => { const d = new Date(`${b.data}T${b.hora}`); return `${SEMANA[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]} · ${b.hora}`; };

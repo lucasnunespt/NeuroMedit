@@ -118,6 +118,8 @@
     .aulas-item { flex-wrap: wrap; gap: 8px; }
     .aulas-item .dep-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
     .aulas-form .dep-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .aulas-foto { display: grid; gap: 8px; justify-items: start; }
+    .aulas-foto-pre { width: 100%; max-width: 320px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
     .aj-erro { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 0.88rem; line-height: 1.4; color: var(--accent-dark); }
     .aj-erro svg, .ag-estado svg { width: 18px; height: 18px; flex: none; vertical-align: -4px; margin-right: 6px; }
     .aj-erro svg { margin-right: 0; }
@@ -577,7 +579,7 @@
 
         <div class="card">
           <p class="aj-titulo">Aulas de grupo</p>
-          <p class="muted">Aulas que dá noutros sítios (estúdios, ginásios, parques). Aparecem na sua página com um botão para marcar onde a pessoa paga: no estúdio, por mensagem ou aqui. Sem vagas nem contagens.</p>
+          <p class="muted">Aulas de grupo que dá noutros sítios (estúdios, ginásios, parques) e aulas particulares. Aparecem na sua página: as de grupo com um botão para a aplicação onde se marcam, as particulares para uma mensagem. Sem vagas nem contagens.</p>
           <div data-pf-aulas></div>
         </div>
 
@@ -659,7 +661,7 @@
       if (chave === diaMostrado) return;
       diaMostrado = chave;
       document.querySelector("[data-hoje]").textContent =
-        agora.toLocaleDateString(((localStorage.getItem("neuromedit-language") || "pt").startsWith("pt") ? "pt-PT" : "en-GB"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
+        agora.toLocaleDateString(({ pt: "pt-PT", fr: "fr-FR", es: "es-ES", it: "it-IT", ru: "ru-RU" }[((localStorage.getItem("neuromedit-language")) || "pt").slice(0, 2)] || "en-GB"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
       document.querySelector("[data-visao]").textContent = mensagemDoDia(agora);
       if (lista) desenharTudo();
     }

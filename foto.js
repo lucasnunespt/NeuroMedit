@@ -24,3 +24,26 @@ export function encolherFoto(file, lado = 480) {
     img.src = url;
   });
 }
+
+/** Foto de uma aula: horizontal (16:10), cortada ao centro, pequena o bastante para caberem várias no perfil. */
+export const FOTO_AULA_MAXIMO = 90 * 1024;
+export function encolherFotoAula(file, largura = 640) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const alto = Math.round(largura * 10 / 16);
+      const escala = Math.max(largura / img.width, alto / img.height);
+      const w = largura / escala, h = alto / escala;
+      const tela = document.createElement("canvas");
+      tela.width = largura; tela.height = alto;
+      tela.getContext("2d").drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, largura, alto);
+      let fora = "";
+      for (const q of [0.8, 0.68, 0.56, 0.45]) { fora = tela.toDataURL("image/jpeg", q); if (fora.length <= FOTO_AULA_MAXIMO) break; }
+      if (fora.length > FOTO_AULA_MAXIMO) reject(new Error("grande")); else resolve(fora);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("imagem")); };
+    img.src = url;
+  });
+}

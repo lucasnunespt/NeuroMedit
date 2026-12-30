@@ -28,6 +28,10 @@ No artifact, os ficheiros que contam são:
 
 `tokens.css` (carregado antes de qualquer outra folha) define as variáveis dos tokens que não mudam com o tema: `--radius-pill`, `--radius-chip`, `--control-height`, `--button-pad-x`, `--font-sans`, `--font-serif`, `--luz-gold`, `--luz-gold-soft`, `--luz-glow-core`, `--luz-glow-mid` e `--glow-gold`. As cores e sombras por tema continuam em `theme-sync.css` e no CSS de cada página.
 
+### Token de vidro
+
+- `--vidro-blur` (`blur(18px) saturate(130%)`, igual em todos os temas). Proposto e aprovado pelo Lucas a 31 dez 2026 para o ClassCard com foto: o painel de texto sobre a foto (com fundo `--surface` do tema) e a foto do professor desfocada quando a aula não tem foto. Com "reduzir transparência", o painel fica opaco (`--surface-strong`). Está em `tokens.css`.
+
 ### Token de campanha
 
 - `--room-mint` (#79bbae, igual em todos os temas). Proposto e aprovado pelo Lucas a 30 dez 2026 para a campanha "your new room" (`room.html`), dirigida a professores que dão aulas em vários sítios. Só pinta a palavra "room", sempre em `color-mix` com `--text`, para ter contraste de texto grande em temas claros e escuros. Não usar noutros componentes nem como acento. Se a campanha acabar, sai daqui.
@@ -55,6 +59,7 @@ Antes de criar um componente novo, usa um destes:
 | **SessionCard** | Cartão da biblioteca: disponível (link), "Em breve" (bloqueado, com ícone `lock`) ou com o botão redondo "i" no canto, que leva à explicação ou aos estudos. O cartão nunca abre nem muda de tamanho; "Por que funciona" dobrado foi retirado em dez 2026. Sempre dentro de `nm-session-grid`. | `library.html`, `library.css` (alinhamento em curso, ver Roadmap › Para o site) |
 | **Copo** | Progresso que enche como água num copo, com o ritmo esperado tracejado; variante **Cofre** para dinheiro (meta e quanto já guardou). Superfície ondula ao ritmo de `duration-breath`, parada com menos movimento. | `comunidade-dias.js` (`copoSvg`), `comunidade.css` (`.com-copo*`) |
 | **Folha** (ramo) | Ramo de folhas pequenas a contornar cada partilha por dentro, diferente em cada uma (gerado a partir do id). Só traço, 32% de opacidade, atrás do texto. | `comunidade-folha.js`, `.com-ramo*` |
+| **ClassCard** | Cartão de uma aula: hora, título, lugar ("Como chegar"; nada nas aulas online), chips, botão de marcar e "Adicionar ao calendário". Marcar: aula de grupo → "Marcar em {aplicação}" direto para a aplicação da professora (Momence, Mindbody, Eversports, site do estúdio; Zoom/Meet → "Entrar no…"), com "ou marcar por mensagem" se houver WhatsApp; aula particular → só "Marcar por mensagem". Com foto: a foto enche o cartão e o texto vai num painel de vidro (`--vidro-blur`); sem foto da aula, a foto do professor desfocada; sem nenhuma, o cartão simples. Aulas online noutro fuso: a hora de quem vê, com a da cidade do professor por baixo. "Em pausa" sem botão; "Por confirmar" depois de 30 dias. | `aulas.js`, `aulas.css` |
 | **FolhaPartilha** | Compartilhar um post: enviar a quem já conversa no NeuroMedit e grelha de apps (sem logótipos). No telemóvel sobe de baixo. | `comunidade-partilhar.js`, `.com-fp-*` |
 
 Fora do design system por agora (não copiar como modelo sem o propor antes): cabeçalho, folha "Menu", painel de definições e ecrã de feedback. Estão por documentar, por esta ordem, em `project/07-roadmap.md` do design system.

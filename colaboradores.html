@@ -121,8 +121,8 @@
     import { lerPerfil } from "./perfil-dados.js";
     import { lerAjustes, comPro } from "./reservas-dados.js";
     import { prosAprovados } from "./conta-pro.js";
-    import { cartaoAula, normalizar, proximaData, emPausa, diaPublico } from "./aulas.js";
-    import { CIDADES_INICIAIS } from "./cidades-lista.js";
+    import { cartaoAula, normalizar, proximaData, emPausa, diaPublico, horaDeQuemVe, ehOnline } from "./aulas.js";
+    import { CIDADES_INICIAIS, fusoDaCidade } from "./cidades-lista.js";
 
     const tr = (k, reserva) => {
       if (typeof getTranslation !== "function") return reserva;
@@ -220,7 +220,7 @@
     function pintarAulasTodas() {
       const caixa = document.querySelector("[data-aulas]");
       const limite = new Date(Date.now() + 7 * 86400000);
-      const todas = pessoas.flatMap((p) => aulasDe(p).filter((a) => naCidade(p) || online(a)).map((a) => ({ p, a, d: proximaData(a) })))
+      const todas = pessoas.flatMap((p) => aulasDe(p).filter((a) => naCidade(p) || online(a)).map((a) => ({ p, a, d: (ehOnline(a) && horaDeQuemVe(a, fusoDaCidade(cidadeDe(p), paisDe(p)))?.ini) || proximaData(a) })))
         .filter((x) => x.d <= limite).sort((x, y) => x.d - y.d).slice(0, 6);
       caixa.textContent = "";
       document.querySelector("[data-aulas-caixa]").hidden = !todas.length;
@@ -228,7 +228,7 @@
         const item = el("div", "aula");
         const prof = el("a", "aula-prof"); prof.href = comPro("perfil.html", p.id);
         prof.append(foto(p.perfil, "mini"), el("span", "", p.perfil.nome), el("span", "aula-quando", "· " + quandoCurto(d)));
-        item.append(prof, cartaoAula(a, { nomePro: p.perfil.nome }));
+        item.append(prof, cartaoAula(a, { nomePro: p.perfil.nome, fotoPro: p.perfil.foto, fuso: fusoDaCidade(cidadeDe(p), paisDe(p)), cidade: cidadeDe(p) }));
         caixa.append(item);
       });
     }
